@@ -1,6 +1,6 @@
 # Docker (本番)
 
-`Dockerfile` はマルチステージビルドで、linux/amd64 と linux/arm64 に対応する。GitHub Release の公開で GHCR に publish する（`.github/workflows/publish-docker.yml`）。
+`Dockerfile` はマルチステージビルドで、linux/amd64 と linux/arm64 に対応する。main への push で `latest` タグを、GitHub Release の公開でバージョンタグ（例 `0.10.2`）を GHCR に publish する。`latest` は main の最新で、リリース版ではない（`.github/workflows/publish-docker.yml`）。
 
 ## 起動経路
 
