@@ -2,6 +2,7 @@ import type { CSSOptions } from "vite";
 
 // vite.config.ts・vitest.config.ts・.storybook/vite.config.ts は互いを読まないため、
 // CSS の変換設定をここに集めて 3 つから読む。
+// 本体 (vite.config.ts) は cssTarget を build.cssTarget へ、Storybook は build.target へ渡す。
 //
 // 対象ブラウザの版。light-dark() をネイティブ対応した最初の版を指す。
 // build.cssTarget と lightningcss.targets の両方をここから作る。

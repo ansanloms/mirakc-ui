@@ -49,7 +49,7 @@
   cursor: pointer;
   display: grid;
   place-items: center;
-  box-shadow: 0 0.4rem 1.6rem rgb(0 0 0 / 32%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 32%);
   opacity: 0;
   pointer-events: none;
   transition:

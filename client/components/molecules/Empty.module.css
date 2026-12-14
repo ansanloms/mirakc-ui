@@ -27,7 +27,7 @@
   border-radius: 2.4rem;
   background: var(--color-surface);
   color: var(--color-text-faint);
-  box-shadow: 0 0 0.4rem rgb(0 0 0 / 8%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
 }
 
 .title {

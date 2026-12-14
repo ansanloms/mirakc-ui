@@ -12,7 +12,7 @@
   background: #05070b;
   border-radius: 1.6rem;
   overflow: hidden;
-  box-shadow: 0 1.2rem 4rem rgb(0 0 0 / 35%);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 35%);
 
   /* design .player { --fsw } — コメントオーバーレイの幅 */
   --comments-width: min(34rem, 40%);
@@ -129,7 +129,7 @@
   border: none;
   border-radius: 1.2rem 0 0 1.2rem;
   background: rgb(8 10 14 / 55%);
-  backdrop-filter: blur(0.8rem);
+  backdrop-filter: blur(6px);
   color: #fff;
   cursor: pointer;
   display: grid;
@@ -239,11 +239,11 @@
   right: 0;
   min-width: 13.2rem;
   background: rgb(18 22 30 / 96%);
-  backdrop-filter: blur(0.8rem);
+  backdrop-filter: blur(8px);
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 1.2rem;
   padding: 0.8rem;
-  box-shadow: 0 1.6rem 4rem rgb(0 0 0 / 50%);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 50%);
 }
 
 .popHead {
@@ -323,7 +323,7 @@
   font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: 0.03em;
-  text-shadow: 0 0 0.4rem rgb(0 0 0 / 50%);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 50%);
 }
 
 .bufDots {

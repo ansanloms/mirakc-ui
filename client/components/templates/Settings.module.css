@@ -61,7 +61,7 @@
   &:hover {
     border-color: var(--color-border-strong);
     box-shadow: var(--shadow-modal);
-    transform: translateY(-2px);
+    transform: translateY(-0.4rem);
 
     & .cardArrow {
       transform: translateX(0.4rem);
