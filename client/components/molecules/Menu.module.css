@@ -28,6 +28,16 @@
   box-shadow: var(--shadow-overlay);
   overflow-y: auto;
 
+  &.top {
+    top: auto;
+    bottom: calc(100% + var(--space-2));
+  }
+
+  &.end {
+    left: auto;
+    right: 0;
+  }
+
   @media (--mobile) {
     position: fixed;
     inset: auto 0 0;
@@ -37,7 +47,26 @@
     border: none;
     border-radius: var(--radius-4) var(--radius-4) 0 0;
     box-shadow: var(--shadow-dialog);
+
+    &.top,
+    &.end {
+      inset: auto 0 0;
+    }
   }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+.heading {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
 }
 
 .option {

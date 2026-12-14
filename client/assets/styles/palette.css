@@ -80,6 +80,12 @@
   );
   --color-surface-glass: light-dark(oklch(100% 0 0deg / 62%), oklch(21.3% 0.019 262.066deg / 55%));
 
+  /* 映像の上で使う色。テーマで変えない固定の値。 */
+  --color-video-bg: #05070b;
+  --color-on-video: #fff;
+  --color-on-video-dim: rgb(255 255 255 / 80%);
+  --color-video-scrim: rgb(0 0 0 / 60%);
+
   /* 映画記号 [映] 用。genre-movie とは別の専用トーン。 */
   --color-mark-movie: light-dark(oklch(55.9% 0.205 291.272deg), oklch(71.3% 0.166 293.675deg));
 

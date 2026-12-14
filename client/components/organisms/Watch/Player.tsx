@@ -6,6 +6,7 @@ import type { LiveComment } from "../../../lib/live-comment.ts";
 import type { CommentSourceId } from "../../../../server/lib/comments/types.ts";
 import { t } from "../../../locales/i18n.ts";
 import Icon from "../../atoms/Icon.tsx";
+import Menu from "../../molecules/Menu.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import CommentFeed from "./CommentFeed.tsx";
 import styles from "./Player.module.css";
@@ -147,7 +148,8 @@ export default function WatchPlayer(props: Props) {
   // マウスが controls の上にある間は非表示タイマーを張らない。
   const controlsHoverRef = useRef(false);
   // 音声 / 画質のポップメニュー。
-  const [menu, setMenu] = useState<"audio" | "quality" | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuAnchorRef = useRef<HTMLButtonElement>(null);
 
   // captionVisible prop の変化を aribb24 コントローラーに反映
   useEffect(() => {
@@ -423,25 +425,25 @@ export default function WatchPlayer(props: Props) {
 
   // 非表示タイマーを張り直す。メニューを開いている間と、マウスが controls の
   // 上にある間は張らない。
-  const armHideTimer = (menuOpen: boolean) => {
+  const armHideTimer = (menuIsOpen: boolean) => {
     if (hideTimerRef.current !== undefined) {
       clearTimeout(hideTimerRef.current);
       hideTimerRef.current = undefined;
     }
-    if (menuOpen || controlsHoverRef.current) {
+    if (menuIsOpen || controlsHoverRef.current) {
       return;
     }
     hideTimerRef.current = setTimeout(() => {
       hideTimerRef.current = undefined;
       setControlsVisible(false);
-      setMenu(null);
+      setMenuOpen(false);
     }, 2600);
   };
 
   // ポインタ操作で controls を表示し、2.6 秒操作が無ければ自動で隠す。
   const revealControls = () => {
     setControlsVisible(true);
-    armHideTimer(menu !== null);
+    armHideTimer(menuOpen);
   };
 
   // マウスがプレイヤーの外へ出たら、メニューを閉じてすぐ隠す。
@@ -455,7 +457,7 @@ export default function WatchPlayer(props: Props) {
       hideTimerRef.current = undefined;
     }
     setControlsVisible(false);
-    setMenu(null);
+    setMenuOpen(false);
   };
 
   // マウスが controls の上にある間はタイマーを止め、出たら (プレイヤー内なら) 張り直す。
@@ -475,7 +477,7 @@ export default function WatchPlayer(props: Props) {
       return;
     }
     controlsHoverRef.current = false;
-    armHideTimer(menu !== null);
+    armHideTimer(menuOpen);
   };
 
   // video 領域のタップ (touch) は controls の表示を反転する。
@@ -489,11 +491,11 @@ export default function WatchPlayer(props: Props) {
   // メニューを開いたら非表示タイマーを止め、閉じたら張り直す。
   // 張り直すのは「開いていたメニューを閉じた」ときだけで、タッチで開いた
   // controls (タイマー無し) には新たにタイマーを張らない。
-  const prevMenuRef = useRef(menu);
+  const prevMenuRef = useRef(menuOpen);
   useEffect(() => {
-    const wasOpen = prevMenuRef.current !== null;
-    prevMenuRef.current = menu;
-    if (menu !== null) {
+    const wasOpen = prevMenuRef.current;
+    prevMenuRef.current = menuOpen;
+    if (menuOpen) {
       if (hideTimerRef.current !== undefined) {
         clearTimeout(hideTimerRef.current);
         hideTimerRef.current = undefined;
@@ -502,22 +504,7 @@ export default function WatchPlayer(props: Props) {
       // プレイヤーの外へ出て既に隠した場合は張らない。
       armHideTimer(false);
     }
-  }, [menu]);
-
-  // メニューを開いている間、メニュー (トリガーとポップメニュー) の外を押したら閉じる。
-  useEffect(() => {
-    if (menu === null) {
-      return;
-    }
-    const onPointerDown = (e: PointerEvent) => {
-      if (e.target instanceof Element && e.target.closest(`.${styles.menuWrap}`)) {
-        return;
-      }
-      setMenu(null);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [menu]);
+  }, [menuOpen]);
 
   // アンマウント時に自動非表示タイマーを掃除する。
   useEffect(() => {
@@ -688,6 +675,8 @@ export default function WatchPlayer(props: Props) {
               />
             </div>
 
+            <span className={styles.spacer} />
+
             <button
               type="button"
               className={`${styles.cbtn} ${styles.cc} ${props.captionVisible ? styles.ccOn : ""}`}
@@ -698,68 +687,42 @@ export default function WatchPlayer(props: Props) {
               <Icon name="captions" size={24} />
             </button>
 
-            <span className={styles.spacer} />
-
             <div className={styles.menuWrap}>
               <button
+                ref={menuAnchorRef}
                 type="button"
                 className={`${styles.cbtn} ${styles.txt}`}
-                onClick={() => setMenu((m) => (m === "audio" ? null : "audio"))}
-                aria-label={t("watch.audio.label")}
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={t("watch.settings.label")}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
               >
-                {audioLabel(props.audioTrackIndex)}
-              </button>
-              {menu === "audio" && (
-                <div className={styles.popmenu} onMouseLeave={() => setMenu(null)}>
-                  <div className={styles.popHead}>{t("watch.audio.label")}</div>
-                  {audioOptions.map((i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      className={`${styles.popOpt} ${
-                        i === props.audioTrackIndex ? styles.popOptActive : ""
-                      }`}
-                      onClick={() => {
-                        props.onAudioTrackChange(i);
-                        setMenu(null);
-                      }}
-                    >
-                      {audioLabel(i)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className={styles.menuWrap}>
-              <button
-                type="button"
-                className={`${styles.cbtn} ${styles.txt}`}
-                onClick={() => setMenu((m) => (m === "quality" ? null : "quality"))}
-                aria-label={t("watch.quality.label")}
-              >
+                <Icon name="sliders-horizontal" size={22} />
                 {props.quality}
               </button>
-              {menu === "quality" && (
-                <div className={styles.popmenu} onMouseLeave={() => setMenu(null)}>
-                  <div className={styles.popHead}>{t("watch.quality.label")}</div>
-                  {qualities.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      className={`${styles.popOpt} ${
-                        q === props.quality ? styles.popOptActive : ""
-                      }`}
-                      onClick={() => {
-                        props.onQualityChange(q);
-                        setMenu(null);
-                      }}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <Menu
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+                label={t("watch.settings.label")}
+                placement="top"
+                align="end"
+                anchorRef={menuAnchorRef}
+                groups={[
+                  {
+                    label: t("watch.quality.label"),
+                    // qualities は低い順。メニューは高い順 (canvas と同じ) に並べる。
+                    options: [...qualities].reverse().map((q) => ({ value: q, label: q })),
+                    value: props.quality,
+                    onSelect: (value) => props.onQualityChange(value as Quality),
+                  },
+                  {
+                    label: t("watch.audio.label"),
+                    options: audioOptions.map((i) => ({ value: String(i), label: audioLabel(i) })),
+                    value: String(props.audioTrackIndex),
+                    onSelect: (value) => props.onAudioTrackChange(Number(value)),
+                  },
+                ]}
+              />
             </div>
 
             <button
