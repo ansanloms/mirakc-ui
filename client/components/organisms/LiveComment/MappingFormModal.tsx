@@ -162,20 +162,27 @@ export default function MappingFormModal(props: Props) {
         },
       }}
       footer={
-        <>
-          <Button onClick={props.onClose}>{t("liveComment.modal.cancel")}</Button>
-          <form.Subscribe selector={(s) => s.values}>
-            {(values) => (
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={!validate(values).valid || props.busy}
-              >
-                {t("liveComment.modal.save")}
-              </Button>
-            )}
-          </form.Subscribe>
-        </>
+        <div className={styles.footer}>
+          {props.error !== undefined && (
+            <p className={styles.saveError} role="alert">
+              {props.error}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <Button onClick={props.onClose}>{t("liveComment.modal.cancel")}</Button>
+            <form.Subscribe selector={(s) => s.values}>
+              {(values) => (
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={!validate(values).valid || props.busy}
+                >
+                  {t("liveComment.modal.save")}
+                </Button>
+              )}
+            </form.Subscribe>
+          </div>
+        </div>
       }
     >
       <form.Field name="channel">
@@ -272,12 +279,6 @@ export default function MappingFormModal(props: Props) {
           );
         }}
       </form.Field>
-
-      {props.error !== undefined && (
-        <p className={styles.saveError} role="alert">
-          {props.error}
-        </p>
-      )}
     </Dialog>
   );
 }

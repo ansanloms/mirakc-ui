@@ -31,6 +31,14 @@ export const Title: Story = {
   ],
 };
 
+/** 番組表セル内で 2 文字以上の短縮表記 (PPV・SS・HV・SD・MV) が枠に収まるか。 */
+export const GridMultiChar: Story = {
+  args: {
+    variant: "grid",
+    marks: extractProgramMarks("[PPV][SS][HV][SD][MV][字]").marks,
+  },
+};
+
 /** max で表示数を制限する。 */
 export const Limited: Story = { args: { variant: "grid", max: 3 } };
 
