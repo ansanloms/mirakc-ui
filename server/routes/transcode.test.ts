@@ -44,11 +44,12 @@ function fakeProcessOf(
   };
 }
 
-/** 呼び出しを記録する deps を作る。fetchFn の指定が無ければ 500 を返す。指定した fetchFn の呼び出しも記録する。 */
+/** 呼び出しを記録する deps を作る。fetchFn の指定が無ければ 500 を返す。指定した fetchFn の呼び出しも記録する。sleep の既定は、待ち時間を記録して即 resolve する。 */
 function depsOf(overrides: Partial<TranscodeRouteDeps> = {}) {
   const fetchCalls: string[] = [];
   const fetchSignals: (AbortSignal | null | undefined)[] = [];
   const spawned: FakeProcess[] = [];
+  const sleeps: number[] = [];
   const innerFetch: typeof fetch =
     overrides.fetchFn ?? (() => Promise.resolve(new Response("unexpected", { status: 500 })));
   const deps: TranscodeRouteDeps = {
@@ -59,6 +60,10 @@ function depsOf(overrides: Partial<TranscodeRouteDeps> = {}) {
       spawned.push(child);
       return child;
     },
+    sleep: (ms) => {
+      sleeps.push(ms);
+      return Promise.resolve();
+    },
     ...overrides,
     fetchFn: ((input: RequestInfo | URL, init?: RequestInit) => {
       fetchCalls.push(String(input));
@@ -66,7 +71,23 @@ function depsOf(overrides: Partial<TranscodeRouteDeps> = {}) {
       return innerFetch(input, init);
     }) as typeof fetch,
   };
-  return { deps, fetchCalls, fetchSignals, spawned };
+  return { deps, fetchCalls, fetchSignals, spawned, sleeps };
+}
+
+/** 呼び出しごとに、指定した status で新しい body を持つ応答を返す fetch。body の cancel を数える。 */
+function statusFetch(statuses: number[]) {
+  const state = { cancels: 0 };
+  let i = 0;
+  const fetchFn = (() => {
+    const status = statuses[Math.min(i++, statuses.length - 1)];
+    const body = new ReadableStream<Uint8Array>({
+      cancel() {
+        state.cancels++;
+      },
+    });
+    return Promise.resolve(new Response(body, { status }));
+  }) as typeof fetch;
+  return { state, fetchFn };
 }
 
 test("MIRAKC_URL 未設定なら 503 を text/plain で返す", async () => {
@@ -116,19 +137,94 @@ test("上流への fetch が失敗したら 502 を text/plain で返し、子�
 });
 
 test("mirakc の 404 は 404 のまま返し、上流の body を cancel して子プロセスを起動しない", async () => {
-  let cancelled = false;
-  const body = new ReadableStream<Uint8Array>({
-    cancel() {
-      cancelled = true;
-    },
-  });
-  const { deps, spawned } = depsOf({
-    fetchFn: (() => Promise.resolve(new Response(body, { status: 404 }))) as typeof fetch,
-  });
+  const { state, fetchFn } = statusFetch([404]);
+  const { deps, fetchCalls, spawned } = depsOf({ fetchFn });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
   assert.equal(res.status, 404);
   await res.body?.cancel();
-  assert.equal(cancelled, true);
+  assert.equal(state.cancels, fetchCalls.length);
+  assert.equal(spawned.length, 0);
+});
+
+test("上流が 404 を 2 回返したあと 200 なら、再試行して配信を始め、先の応答の body を cancel する", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const ac = new AbortController();
+  const { state, fetchFn } = statusFetch([404, 404, 200]);
+  const { deps, fetchCalls, spawned, sleeps } = depsOf({ fetchFn });
+  const res = await createTranscodeRoutes(deps).request("/services/1024", { signal: ac.signal });
+  assert.equal(res.status, 200);
+  assert.equal(fetchCalls.length, 3);
+  assert.equal(state.cancels, 2);
+  assert.deepEqual(sleeps, [100, 150]);
+  assert.equal(spawned.length, 2);
+  ac.abort();
+  t.mock.timers.tick(3000);
+  await res.body?.cancel().catch(() => {});
+});
+
+test("上流が常に 404 なら、待ち時間の和が 3000ms 以内で再試行し、最後は 404 を返す", async () => {
+  const { state, fetchFn } = statusFetch([404]);
+  const { deps, fetchCalls, spawned, sleeps } = depsOf({ fetchFn });
+  const res = await createTranscodeRoutes(deps).request("/services/1024");
+  assert.equal(res.status, 404);
+  assert.deepEqual(sleeps.slice(0, 6), [100, 150, 225, 337.5, 500, 500]);
+  assert.ok(
+    sleeps.slice(4).every((ms) => ms === 500),
+    "500ms で頭打ちになっていない",
+  );
+  const total = sleeps.reduce((a, b) => a + b, 0);
+  assert.ok(total <= 3000, `待ち時間の和 ${total}`);
+  assert.ok(total + 500 > 3000, `まだ待てる状態で打ち切っている (和 ${total})`);
+  assert.equal(fetchCalls.length, sleeps.length + 1);
+  // 再試行した応答も最終応答も cancel される。
+  assert.equal(state.cancels, fetchCalls.length);
+  assert.equal(spawned.length, 0);
+});
+
+test("上流が常に 503 なら、再試行したうえで 502 を返す", async () => {
+  const { fetchFn } = statusFetch([503]);
+  const { deps, fetchCalls, sleeps } = depsOf({ fetchFn });
+  const res = await createTranscodeRoutes(deps).request("/services/1024");
+  assert.equal(res.status, 502);
+  assert.equal(await res.text(), "mirakc responded with 503");
+  assert.ok(sleeps.length > 0);
+  assert.equal(fetchCalls.length, sleeps.length + 1);
+});
+
+for (const status of [400, 500]) {
+  test(`上流が ${status} なら再試行しない`, async () => {
+    const { fetchFn } = statusFetch([status]);
+    const { deps, fetchCalls, sleeps } = depsOf({ fetchFn });
+    const res = await createTranscodeRoutes(deps).request("/services/1024");
+    assert.equal(res.status, 502);
+    assert.equal(fetchCalls.length, 1);
+    assert.deepEqual(sleeps, []);
+  });
+}
+
+test("上流への fetch が例外なら再試行しない", async () => {
+  const { deps, fetchCalls, sleeps } = depsOf({
+    fetchFn: (() => Promise.reject(new TypeError("fetch failed"))) as typeof fetch,
+  });
+  const res = await createTranscodeRoutes(deps).request("/services/1024");
+  assert.equal(res.status, 502);
+  assert.equal(fetchCalls.length, 1);
+  assert.deepEqual(sleeps, []);
+});
+
+test("再試行の待ちの間に client が切断したら 499 を返し、子プロセスを起動しない", async () => {
+  const ac = new AbortController();
+  const { fetchFn } = statusFetch([404]);
+  const { deps, fetchCalls, spawned } = depsOf({
+    fetchFn,
+    sleep: (_ms, signal) => {
+      ac.abort();
+      return Promise.reject(signal.reason);
+    },
+  });
+  const res = await createTranscodeRoutes(deps).request("/services/1024", { signal: ac.signal });
+  assert.equal(res.status, 499);
+  assert.equal(fetchCalls.length, 1);
   assert.equal(spawned.length, 0);
 });
 
@@ -265,20 +361,13 @@ test("上流が 500 のときは 502 を text/plain で返す", async () => {
 
 for (const status of [400, 503]) {
   test(`上流が ${status} なら 502 を返し、body に元の status を入れて、子プロセスを起動しない`, async () => {
-    let cancelled = false;
-    const body = new ReadableStream<Uint8Array>({
-      cancel() {
-        cancelled = true;
-      },
-    });
-    const { deps, spawned } = depsOf({
-      fetchFn: (() => Promise.resolve(new Response(body, { status }))) as typeof fetch,
-    });
+    const { state, fetchFn } = statusFetch([status]);
+    const { deps, fetchCalls, spawned } = depsOf({ fetchFn });
     const res = await createTranscodeRoutes(deps).request("/services/1024");
     assert.equal(res.status, 502);
     assert.match(res.headers.get("Content-Type") ?? "", /^text\/plain/);
     assert.equal(await res.text(), `mirakc responded with ${status}`);
-    assert.equal(cancelled, true);
+    assert.equal(state.cancels, fetchCalls.length);
     assert.equal(spawned.length, 0);
   });
 }

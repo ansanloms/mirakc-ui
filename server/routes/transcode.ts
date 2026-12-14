@@ -83,6 +83,31 @@ export function responseBodyHighWaterMark(quality: Quality): number {
   return Math.ceil((bitsPerSecond / 8) * RESPONSE_BODY_QUEUE_SECONDS);
 }
 
+/** チューナー解放待ちの再試行。待ち時間は INITIAL から BACKOFF 倍ずつ増え、MAX で頭打ちになる。 */
+const RETRY_INITIAL_DELAY_MS = 100;
+const RETRY_BACKOFF = 1.5;
+const RETRY_MAX_DELAY_MS = 500;
+/** 再試行の待ち時間の和の上限。 */
+const RETRY_TOTAL_BUDGET_MS = 3000;
+
+function sleepUntilAbort(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 export type TranscodeRouteDeps = {
   /** mirakc の Web API ベース URL。undefined (MIRAKC_URL 未設定) なら 503。 */
   mirakcApiUrl: string | undefined;
@@ -92,6 +117,8 @@ export type TranscodeRouteDeps = {
   fetchFn?: typeof fetch;
   /** 既定は同ファイルの spawnPiped。 */
   spawnPiped?: (command: string, args: string[]) => PipedProcess;
+  /** 再試行の待ち。signal の abort で reject する。既定は setTimeout による待ち。 */
+  sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 };
 
 /**
@@ -106,6 +133,7 @@ export type TranscodeRouteDeps = {
 export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
   const detect = deps.detectVideoEncoder ?? detectVideoEncoder;
   const spawnChild = deps.spawnPiped ?? spawnPiped;
+  const sleep = deps.sleep ?? sleepUntilAbort;
   return new Hono().get(
     "/services/:id",
     describeRoute({
@@ -160,7 +188,8 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
           },
         },
         404: {
-          description: "mirakc がサービスを見つけられない場合。",
+          description:
+            "mirakc がサービスを見つけられない場合、または再試行してもチューナーが空かない場合。",
           content: {
             "text/plain": {
               schema: resolver(responseErrorPlainSchema),
@@ -170,7 +199,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         },
         502: {
           description:
-            "mirakc の上流ストリームに接続できなかった場合、mirakc が 404 以外の非 OK を返した場合、上流の応答に本文が無い場合、または `MIRAKC_URL` が URL として不正な場合。",
+            "mirakc の上流ストリームに接続できなかった場合、mirakc が 404 以外の非 OK を返した場合 (503 は再試行しても続いた場合)、上流の応答に本文が無い場合、または `MIRAKC_URL` が URL として不正な場合。",
           content: {
             "text/plain": {
               schema: resolver(responseErrorPlainSchema),
@@ -262,19 +291,44 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
 
       const signal = c.req.raw.signal;
       let mirakcResponse: Response;
-      try {
-        mirakcResponse = await (deps.fetchFn ?? globalThis.fetch)(streamUrl.toString(), { signal });
-      } catch (e) {
-        if (signal.aborted) {
-          // client の切断による中断。応答は client に届かないので status は何でもよいが、
-          // ログとテストで区別できるよう nginx 慣例の 499 (Client Closed Request) にする。
-          return new Response(null, { status: 499 });
+      // チャンネル切り替えの直後は旧ストリームのチューナーが解放されていない。mirakc は
+      // それをサービスが無い場合と同じ 404 で返すので、404 と 503 は区別せず再試行する。
+      let waitedMs = 0;
+      let delayMs = RETRY_INITIAL_DELAY_MS;
+      for (;;) {
+        try {
+          mirakcResponse = await (deps.fetchFn ?? globalThis.fetch)(streamUrl.toString(), {
+            signal,
+          });
+        } catch (e) {
+          if (signal.aborted) {
+            // client の切断による中断。応答は client に届かないので status は何でもよいが、
+            // ログとテストで区別できるよう nginx 慣例の 499 (Client Closed Request) にする。
+            return new Response(null, { status: 499 });
+          }
+          console.error(`[transcode] serviceId=${serviceId} upstream fetch failed:`, e);
+          return new Response("Failed to fetch stream from mirakc", {
+            status: 502,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          });
         }
-        console.error(`[transcode] serviceId=${serviceId} upstream fetch failed:`, e);
-        return new Response("Failed to fetch stream from mirakc", {
-          status: 502,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        if (
+          (mirakcResponse.status !== 404 && mirakcResponse.status !== 503) ||
+          waitedMs + delayMs > RETRY_TOTAL_BUDGET_MS
+        ) {
+          break;
+        }
+        await mirakcResponse.body?.cancel();
+        try {
+          await sleep(delayMs, signal);
+        } catch (e) {
+          if (signal.aborted) {
+            return new Response(null, { status: 499 });
+          }
+          throw e;
+        }
+        waitedMs += delayMs;
+        delayMs = Math.min(delayMs * RETRY_BACKOFF, RETRY_MAX_DELAY_MS);
       }
 
       if (!mirakcResponse.ok || !mirakcResponse.body) {
