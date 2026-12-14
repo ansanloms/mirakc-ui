@@ -73,7 +73,7 @@ export const transcode = new Hono().get(
         in: "path",
         name: "id",
         required: true,
-        description: "mirakc のサービス id。",
+        description: "mirakc の複合サービス id。",
         schema: { type: "string" },
         example: "3273601024",
       },
@@ -104,12 +104,24 @@ export const transcode = new Hono().get(
         description: "トランスコード済みの MPEG-TS ストリーム (チャンク応答)。",
         content: { "video/mp2t": { schema: resolver(responseGetTranscodeServicesIdSchema) } },
       },
-      503: {
-        description: "利用可能な H.264 エンコーダーが無い場合。",
+      400: {
+        description: "サービス id が不正な場合。",
         content: {
           "text/plain": {
             schema: resolver(responseErrorPlainSchema),
-            examples: { noEncoder: { value: "No usable H.264 encoder found" } },
+            examples: { invalidId: { value: "invalid service id" } },
+          },
+        },
+      },
+      503: {
+        description: "`MIRAKC_URL` が未設定の場合、または利用可能な H.264 エンコーダーが無い場合。",
+        content: {
+          "text/plain": {
+            schema: resolver(responseErrorPlainSchema),
+            examples: {
+              noMirakcUrl: { value: "MIRAKC_URL is not set" },
+              noEncoder: { value: "No usable H.264 encoder found" },
+            },
           },
         },
       },
@@ -127,8 +139,22 @@ export const transcode = new Hono().get(
   }),
   async (c) => {
     const mirakcUrl = process.env.MIRAKC_URL ?? "";
-    const mirakcApiUrl = mirakcUrl === "" ? "" : mirakcApiUrlOf(mirakcUrl);
-    const serviceId = c.req.param("id");
+    if (mirakcUrl === "") {
+      return new Response("MIRAKC_URL is not set", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+    const mirakcApiUrl = mirakcApiUrlOf(mirakcUrl);
+    // 生の path パラメータを上流の URL に埋めない (`../` で別のエンドポイントを叩けるため)。
+    const id = Number(c.req.param("id"));
+    if (!Number.isSafeInteger(id)) {
+      return new Response("invalid service id", {
+        status: 400,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+    const serviceId = String(id);
 
     const url = new URL(c.req.url);
     const audioTrackParam = url.searchParams.get("audioTrack");
