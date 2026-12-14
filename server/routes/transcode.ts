@@ -244,6 +244,9 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         "nobuffer",
         "-analyzeduration",
         "0",
+        // 入力解析を 500KB で打ち切り、最初の出力までの時間を縮める。
+        "-probesize",
+        "500000",
         "-i",
         "pipe:0",
         "-map",
@@ -252,6 +255,9 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         `0:a:${audioTrackIndex}?`,
         "-map",
         "0:d?",
+        // EPG (PID 0x12) を出力に含めると最初の映像が約 10 秒遅れる。字幕と ID3 は残す。
+        "-map",
+        "-0:#0x12",
         "-ignore_unknown",
         "-max_delay",
         "250000",
