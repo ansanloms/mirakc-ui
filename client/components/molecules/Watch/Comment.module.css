@@ -1,6 +1,7 @@
 /* design .cmt — 実況コメント 1 行 */
 .comment {
   display: grid;
+
   /* 時刻列 | 本文領域。本文が長くても時刻列を巻き込んで折り返さない */
   grid-template-columns: auto 1fr;
   column-gap: 0.8rem;
@@ -30,7 +31,7 @@
   .source {
     display: inline-block;
     margin-right: 0.4rem;
-    padding: 1px 0.4rem;
+    padding: 0 0.4rem;
     border-radius: 0.4rem;
     font-size: 0.9rem;
     font-weight: 800;
@@ -49,27 +50,27 @@
 
   .text {
     color: var(--color-text);
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   /* design .fs-comments .cmt — 映像上のオーバーレイ表示 (白文字 + 影) */
   &.onVideo {
     &.me {
-      background: rgba(255, 255, 255, 0.13);
+      background: rgb(255 255 255 / 13%);
     }
 
     .time {
-      color: rgba(255, 255, 255, 0.5);
+      color: rgb(255 255 255 / 50%);
     }
 
     .name {
       filter: brightness(1.35) saturate(0.92);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
     }
 
     .text {
       color: #fff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
     }
   }
 }

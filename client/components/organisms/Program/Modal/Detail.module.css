@@ -1,4 +1,4 @@
-@import "../../../../assets/styles/media.css";
+@import url("../../../../assets/styles/media.css");
 
 /* デザイン .modal の中身。カード chrome (surface/border/影/閉じるボタン/
    モバイル下シート) は Modal 側が持つため、ここは内部のみ。 */
@@ -36,6 +36,7 @@
   line-height: 1.3;
   letter-spacing: 0.02rem;
   text-wrap: balance;
+
   /* 閉じるボタン (Modal 提供) に重ならないよう右に余白。 */
   padding-right: 3.2rem;
 }
@@ -159,7 +160,7 @@
   height: 1.2rem;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 30%);
 }
 
 .ghostBtn {

@@ -1,4 +1,4 @@
-@import "../../../assets/styles/media.css";
+@import url("../../../assets/styles/media.css");
 
 .scroll {
   flex: 1 1 auto;
@@ -12,6 +12,7 @@
   position: relative;
   width: max-content;
   min-width: 100%;
+
   /*
    * サービス 1 列の幅。grid-template-columns 自体 (列数) は Table.tsx が services 数に
    * 応じて組み立て、1 列の幅にこの変数を参照する。PC 既定を広めに取り、モバイル
@@ -39,7 +40,6 @@
   height: 6rem;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface-glass);
-  -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   font-size: 1rem;
   font-weight: 600;
@@ -61,7 +61,6 @@
   padding: 0.8rem 0.4rem;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface-glass);
-  -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   text-decoration: none;
   color: inherit;
@@ -95,7 +94,6 @@
   border-right: 1px solid var(--color-border);
   border-top: 1px solid var(--color-gridline);
   background: var(--color-surface-glass);
-  -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 
@@ -117,10 +115,12 @@
   margin: 0;
   padding: 0.4rem 0.8rem;
   border: 1px solid transparent;
+
   /* 同ジャンルの番組が縦に続くと塗りが繋がって 1 本に見えるため、境界を薄く見せる。 */
-  border-color: color-mix(in srgb, currentColor 18%, transparent);
+  border-color: color-mix(in srgb, currentcolor 18%, transparent);
   border-left: 4px solid transparent;
   border-radius: 0.4rem;
+
   /*
    * overflow: hidden ではなく clip。hidden はスクロールコンテナを生成し、
    * 中の .programContent の sticky が外側 (.scroll) 基準で効かなくなる。
@@ -174,61 +174,73 @@
   border-left-color: var(--color-genre-news-strong);
   color: var(--color-genre-news-ink);
 }
+
 .genreSports {
   background: var(--color-genre-sports-fill);
   border-left-color: var(--color-genre-sports-strong);
   color: var(--color-genre-sports-ink);
 }
+
 .genreWideshow {
   background: var(--color-genre-wideshow-fill);
   border-left-color: var(--color-genre-wideshow-strong);
   color: var(--color-genre-wideshow-ink);
 }
+
 .genreDrama {
   background: var(--color-genre-drama-fill);
   border-left-color: var(--color-genre-drama-strong);
   color: var(--color-genre-drama-ink);
 }
+
 .genreMusic {
   background: var(--color-genre-music-fill);
   border-left-color: var(--color-genre-music-strong);
   color: var(--color-genre-music-ink);
 }
+
 .genreVariety {
   background: var(--color-genre-variety-fill);
   border-left-color: var(--color-genre-variety-strong);
   color: var(--color-genre-variety-ink);
 }
+
 .genreMovie {
   background: var(--color-genre-movie-fill);
   border-left-color: var(--color-genre-movie-strong);
   color: var(--color-genre-movie-ink);
 }
+
 .genreAnime {
   background: var(--color-genre-anime-fill);
   border-left-color: var(--color-genre-anime-strong);
   color: var(--color-genre-anime-ink);
 }
+
 .genreDocumentary {
   background: var(--color-genre-documentary-fill);
   border-left-color: var(--color-genre-documentary-strong);
   color: var(--color-genre-documentary-ink);
 }
+
 .genrePerformance {
   background: var(--color-genre-performance-fill);
   border-left-color: var(--color-genre-performance-strong);
   color: var(--color-genre-performance-ink);
 }
+
 .genreEducation {
   background: var(--color-genre-education-fill);
   border-left-color: var(--color-genre-education-strong);
   color: var(--color-genre-education-ink);
 }
+
 .genreWelfare {
   background: var(--color-genre-welfare-fill);
   border-left-color: var(--color-genre-welfare-strong);
   color: var(--color-genre-welfare-ink);
 }
+
 .genreOther {
   background: var(--color-genre-other-fill);
   border-left-color: var(--color-genre-other-strong);

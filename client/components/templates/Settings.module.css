@@ -1,4 +1,4 @@
-@import "../../assets/styles/media.css";
+@import url("../../assets/styles/media.css");
 
 /* ---- ページ本体 ---- */
 .page {
@@ -61,7 +61,7 @@
   &:hover {
     border-color: var(--color-border-strong);
     box-shadow: var(--shadow-modal);
-    transform: translateY(-2px);
+    transform: translateY(-0.4rem);
 
     & .cardArrow {
       transform: translateX(0.4rem);

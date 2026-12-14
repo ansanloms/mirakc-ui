@@ -1,4 +1,4 @@
-@import "../../../assets/styles/media.css";
+@import url("../../../assets/styles/media.css");
 
 /* デザイン .search-modal の中身。カード chrome (surface/border/影/シート) は
    Modal 側が持つため、ここは内部レイアウトのみを担う。 */
@@ -99,7 +99,7 @@
 .filterTabActive {
   background: var(--color-surface);
   color: var(--color-accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
 }
 
 .filterCount {

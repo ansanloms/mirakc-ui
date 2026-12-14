@@ -1,4 +1,4 @@
-@import "../../../assets/styles/media.css";
+@import url("../../../assets/styles/media.css");
 
 /* design .ch-row */
 .row {
@@ -27,6 +27,7 @@
 .thumb {
   position: relative;
   flex: 0 0 auto;
+
   /* 親 .row は flex で align-items が既定の stretch のため、タイトルが 2 行に
      なって行が高くなるとサムネが縦に伸びて 16:9 が崩れる。align-self で stretch
      を打ち消し、aspect-ratio を効かせる。 */
@@ -51,7 +52,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgb(0 0 0 / 25%);
 }
 
 /* design .eq — 視聴中イコライザ */
@@ -88,6 +89,7 @@
   100% {
     transform: scaleY(0.4);
   }
+
   50% {
     transform: scaleY(1);
   }
