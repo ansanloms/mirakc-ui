@@ -4,13 +4,13 @@
 
 ## 起動経路
 
-起動経路は 2 つあり、並行して運用する。
+本番の起動経路は、公開イメージ (`ghcr.io/ansanloms/mirakc-ui`) からの起動だけ。手順は `README.md` の Install。
 
-- 公開イメージ (`ghcr.io/ansanloms/mirakc-ui`) から起動する: 手順は `README.md` の Install。
-- clone したリポジトリから起動する: `.env` に `MIRAKC_URL` を設定し、`docker compose up -d --build` で起動する。
-  - `--build` を付けないと、`git pull` の後もキャッシュ済みの古いイメージが動き続ける。
-  - `MIRAKC_URL` が未設定または空だと、compose は変数展開の段階でエラーにする。`down`・`logs` 等の他のサブコマンドでも同じ。
-  - `.env` からコンテナへ渡すのは `MIRAKC_URL` と `TZ` だけ。`API_PORT` 等を `.env` に書いても、コンテナには渡らない。
+リポジトリ直下の `compose.yaml` は開発・テスト用で、clone したリポジトリからイメージをビルドして起動する（`docker compose up -d --build`）。
+
+- `--build` を付けないと、`git pull` の後もキャッシュ済みの古いイメージが動き続ける。
+- `MIRAKC_URL` が未設定または空だと、compose は変数展開の段階でエラーにする。`down`・`logs` 等の他のサブコマンドでも同じ。
+- `.env` からコンテナへ渡すのは `MIRAKC_URL` と `TZ` だけ。`API_PORT` 等を `.env` に書いても、コンテナには渡らない。
 
 ## タイムゾーン
 
