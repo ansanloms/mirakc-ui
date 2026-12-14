@@ -10,9 +10,10 @@
 
 ## 決めごと
 
-- 純粋共有モジュール: `server/lib/` のうち client も実行時に import するモジュール（`quality.ts`・`keyword-rules.ts`・`notification-settings.ts`・`live-comment-settings.ts`・`comments/types.ts`・`schemas/*` 等）は、ブラウザでも動くよう、`node:` モジュールなどランタイム固有の API に依存させない。入力の検証と判定は、server と client で同じロジックを使う。
+- 純粋共有モジュール: `server/lib/` のうち client も実行時に import するモジュールは、ブラウザでも動くよう、`node:` モジュールなどランタイム固有の API に依存させない。入力の検証と判定は、server と client で同じロジックを使う。
+  - 該当するモジュール: `quality.ts`・`keyword-rules.ts`・`notification-settings.ts`・`live-comment-settings.ts`・`comments/types.ts`・`schemas/*` 等。
 - 内部 API の単一ソース: 内部 API の型と構造検証は、`server/lib/schemas/` の valibot スキーマを単一ソースとする。スキーマは `valibot`・`server/lib/quality.ts`・同ディレクトリ以外を import しない。理由: client も実行時に import するため。
-- OpenAPI: route の `describeRoute` から `dist/openapi.json`（gitignore 対象）に書き出し、redocly（`redocly.yaml`）と textlint（`.textlintrc.cjs`）で検査する。
+- OpenAPI: route の `describeRoute` から `dist/openapi.json`（gitignore 対象）に書き出す。検査には redocly（`redocly.yaml`）と textlint（`.textlintrc.cjs`）を使う。
   - 説明文の書き方: textlint は JSON の文字列を直接読むので、エスケープで書かれる文字（`"` と改行）は rule から見えない。`"` を含む説明文では、文字そのものへの指摘の位置が当てにならない（plugin の README の `quoted` の節）。
 - 入力スキーマの検証: `v.trim`・`v.check`・`v.partialCheck` + `v.forward` は入力スキーマに入れる。JSON Schema には出ない (`minLength` 等は残る) ので、該当フィールドの `v.description` に書く。型が変わる `v.transform` は入れない。理由: 入出力の型がずれ、`@valibot/to-json-schema` も変換できないため。
 - route を組む関数の型注釈: `createXxxRoutes`・`createApp` の戻り値に `: Hono` と書かない。理由: 書くと route の型が空になり、client の `hc<AppType>` が使う型が失われるため。
@@ -34,4 +35,4 @@
 - 生成物の扱い: `client/routeTree.gen.ts`・`client/lib/api/schema.d.ts` は oxfmt・oxlint から除外するが、型チェックには含める。理由: TanStack Router の Register 拡張と `paths` 型が型解決に要る。
 - mpegts.js: `1.8.2` 以上を使う（`1.8.0` は `github:` 依存を持ち、npm で入らない）。
 - Node のバージョン: `.node-version`、`Dockerfile` の `FROM docker.io/node:<version>-bookworm-slim`（2 箇所）、`package.json` の `engines` を揃える。上げる際は同時に更新する。CI（`.github/workflows/check.yml`）は `.node-version` を読む。
-- `@ansanloms/redocly-plugins`・`@ansanloms/textlint-plugin-yaml-keys`: git 依存（`github:ansanloms/<repo>#<tag>`）。版を上げるときは、`package.json` のタグを手で書き換えて `npm install` で `package-lock.json` を更新する。
+- `@ansanloms/redocly-plugins`・`@ansanloms/textlint-plugin-yaml-keys`: git 依存（`github:ansanloms/<repo>#<tag>`）。バージョンを上げるときは、`package.json` のタグを手で書き換えて `npm install` で `package-lock.json` を更新する。

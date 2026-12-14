@@ -4,7 +4,7 @@
 
 ## 起動経路
 
-本番の起動経路は、公開イメージ (`ghcr.io/ansanloms/mirakc-ui`) からの起動だけ。手順は `README.md` の Install。
+本番の起動経路は公開イメージ (`ghcr.io/ansanloms/mirakc-ui`) からの起動だけ。手順は `README.md` の Install。
 
 リポジトリ直下の `compose.yaml` は開発・テスト用で、clone したリポジトリからイメージをビルドして起動する（`docker compose up -d --build`）。
 
@@ -30,8 +30,8 @@
 
 ライブ視聴のエンコーダは `server/lib/encoder.ts` が実 probe で選ぶ（`h264_vaapi` → `h264_v4l2m2m` → `libx264`）。環境変数 `VIDEO_ENCODER` で 1 つに固定でき、固定したエンコーダが使えないときは他へ落とさず 503 を返す。
 
-- VAAPI の処理範囲: デコード・`yadif`・`scale` は CPU のまま、末尾の `format=nv12,hwupload` でエンコードだけを GPU に渡す。エンコーダに渡る時点でプログレッシブなので、Mesa の「エンコードとインターレースが両立しない」問題を踏まない。`-bf 0` は `h264_vaapi` の既定が `bf=2` で、低遅延用途では B フレームを切る必要があるため。
+- VAAPI の処理範囲: デコード・`yadif`・`scale` は CPU のまま、末尾の `format=nv12,hwupload` でエンコードだけを GPU に渡す。エンコーダに渡る時点でプログレッシブなので、Mesa の「エンコードとインターレースが両立しない」問題は起きない。`-bf 0` は `h264_vaapi` の既定が `bf=2` で、低遅延用途では B フレームを無効にする必要があるため。
 - デバイスパス: コンテナ内は `/dev/dri/renderD128` に固定する。環境変数でパスを受けない。ホストに GPU が複数ある場合は `--device <ホスト側パス>:/dev/dri/renderD128` で対応付ける。render node の番号が入れ替わる環境では、ホスト側を `/dev/dri/by-path/...` で指す。
-- ドライバ: 最終ステージに `mesa-va-drivers` を同梱する。`--no-install-recommends ffmpeg` で入るのは `libva2` までで、ドライバは入らないため。Debian bookworm の Mesa 22.3.6 が AMD Radeon 760M で H.264 の `VAEntrypointEncSlice` を通すことを実機で確認した。イメージの増分は amd64 で約 17MB (2026-11-16 実測)。`libllvm15` は ffmpeg の依存で元から入っているため、増分は小さい。同梱するのは Mesa (AMD) のドライバだけで、Intel GPU 用のドライバは入れていない (未対応)。増分が小さいので、アーキテクチャで分けず全イメージに入れる。
+- ドライバ: 最終ステージに `mesa-va-drivers` を同梱する。理由: `--no-install-recommends ffmpeg` で入るのは `libva2` までで、ドライバは入らない。Debian bookworm の Mesa 22.3.6 が AMD Radeon 760M で H.264 の `VAEntrypointEncSlice` を通すことを実機で確認した。イメージの増分は amd64 で約 17MB (2026-11-16 実測)。`libllvm15` は ffmpeg の依存で元から入っているため、増分は小さい。同梱するのは Mesa (AMD) のドライバだけ。Intel GPU 用のドライバは入れていない (未対応)。増分が小さいので、アーキテクチャで分けず全イメージに入れる。
 - 既存環境への影響: デバイスが無い、またはドライバが対応しない環境では `h264_vaapi` の probe が失敗し、従来どおり `h264_v4l2m2m` → `libx264` に落ちる。
 - 未対応: NVENC（`h264_nvenc`）。実機で検証できるようになってから別途扱う。
