@@ -18,6 +18,8 @@ export const Rescheduling: Story = { args: { state: "rescheduling" } };
 export const Finished: Story = { args: { state: "finished" } };
 export const Failed: Story = { args: { state: "failed" } };
 
+export const Small: Story = { args: { state: "scheduled", size: "sm" } };
+
 export const All: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap" }}>

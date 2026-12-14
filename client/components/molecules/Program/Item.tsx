@@ -25,7 +25,7 @@ export default function ProgramItem({ program, state }: Props) {
     <div className={styles.container}>
       {state && (
         <span className={styles.flagSlot}>
-          <RecordingStatusBadge state={state} />
+          <RecordingStatusBadge state={state} size="sm" />
         </span>
       )}
       <div className={styles.meta}>

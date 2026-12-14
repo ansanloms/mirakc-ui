@@ -49,33 +49,6 @@
   overflow-wrap: anywhere;
 }
 
-.matchPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  padding: 0.2rem 0.8rem;
-  border-radius: 999px;
-  white-space: nowrap;
-
-  &.matchZero {
-    color: var(--color-text-faint);
-    background: var(--color-surface-2);
-  }
-}
-
-.offPill {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-text-faint);
-  background: var(--color-surface-2);
-  padding: 0.2rem 0.8rem;
-  border-radius: 999px;
-}
-
 /* ---- 条件チップ ---- */
 .conds {
   display: flex;

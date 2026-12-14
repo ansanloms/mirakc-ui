@@ -1,0 +1,51 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-1);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.md {
+  height: 2rem;
+  padding: 0 var(--space-2);
+  line-height: 2rem;
+}
+
+.sm {
+  height: 1.6rem;
+  padding: 0 var(--space-1);
+  line-height: 1.6rem;
+}
+
+.default {
+  background-color: var(--color-surface-2);
+  color: var(--color-text-dim);
+}
+
+.reserved {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+.recording {
+  background-color: var(--color-now);
+  color: var(--color-on-now);
+}
+
+.ok {
+  background-color: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+.fail {
+  background-color: var(--color-now-soft);
+  color: var(--color-now);
+}
+
+.warn {
+  background-color: var(--color-warn-soft);
+  color: var(--color-warn);
+}

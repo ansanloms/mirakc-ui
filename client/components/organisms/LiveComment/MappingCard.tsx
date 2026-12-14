@@ -8,6 +8,7 @@ import {
 } from "../../../lib/comment-source.ts";
 import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
+import Badge from "../../atoms/Badge.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
@@ -65,7 +66,7 @@ export default function MappingCard(props: Props) {
         <div className={styles.top}>
           {service && <ChannelBadge service={service} size="xs" />}
           <span className={styles.channel}>{channelName}</span>
-          {!mapping.enabled && <span className={styles.offPill}>{t("liveComment.card.off")}</span>}
+          {!mapping.enabled && <Badge>{t("liveComment.card.off")}</Badge>}
         </div>
         <div className={styles.conds}>
           {assignments.length === 0 ? (

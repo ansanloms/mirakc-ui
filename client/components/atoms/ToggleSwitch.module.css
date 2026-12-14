@@ -1,37 +1,50 @@
 .sw {
-  flex: 0 0 auto;
-  width: 3.6rem;
-  height: 2rem;
-  border-radius: 999px;
-  border: none;
-  cursor: pointer;
   position: relative;
-  background: var(--color-border-strong);
-  transition: background 0.15s;
+  flex: 0 0 auto;
+  width: 4.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: var(--radius-3);
+  background-color: var(--color-switch-off);
+  cursor: pointer;
+  transition: background-color var(--duration-fast);
+
+  /* 見た目は 2.4rem のまま、押せる範囲を縦に --control-height まで広げる。 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc((2.4rem - var(--control-height)) / 2) 0;
+  }
 
   &::after {
     content: "";
     position: absolute;
-    top: calc((2rem - 1.6rem) / 2);
-    left: calc((2rem - 1.6rem) / 2);
+    top: 0.4rem;
+    left: 0.4rem;
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
-    transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.3, 1);
+    background-color: var(--color-accent-text);
+    transition: transform var(--duration-fast);
   }
 
   &.on {
-    background: var(--color-accent);
+    background-color: var(--color-accent);
 
     &::after {
-      transform: translateX(1.6rem);
+      transform: translateX(2rem);
     }
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::after {
+      transition: none;
+    }
   }
 }

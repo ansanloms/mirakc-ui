@@ -5,6 +5,7 @@ import { genreByLv1 } from "../../../lib/genre.ts";
 import Icon from "../../atoms/Icon.tsx";
 import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
+import Badge from "../../atoms/Badge.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import GenreTag from "../../atoms/GenreTag.tsx";
@@ -125,13 +126,11 @@ export default function RuleCard(props: Props) {
       <div className={styles.main}>
         <div className={styles.top}>
           <span className={styles.keyword}>「{rule.keyword}」</span>
-          {!rule.enabled && <span className={styles.offPill}>{t("keyword.card.off")}</span>}
+          {!rule.enabled && <Badge>{t("keyword.card.off")}</Badge>}
           {rule.enabled && (
-            <span
-              className={`${styles.matchPill} ${props.matchCount === 0 ? styles.matchZero : ""}`}
-            >
+            <Badge variant={props.matchCount === 0 ? "default" : "reserved"}>
               {t("keyword.card.matches", { count: props.matchCount })}
-            </span>
+            </Badge>
           )}
         </div>
         <div className={styles.conds}>

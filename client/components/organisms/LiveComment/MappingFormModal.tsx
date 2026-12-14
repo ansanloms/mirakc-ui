@@ -16,6 +16,8 @@ import Modal from "../../atoms/Modal.tsx";
 import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
 import Input from "../../atoms/Input.tsx";
+import Chip from "../../atoms/Chip.tsx";
+import Badge from "../../atoms/Badge.tsx";
 import Select from "../../atoms/Select.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
@@ -133,7 +135,7 @@ export default function MappingFormModal(props: Props) {
               <div className={styles.field}>
                 <div className={styles.fieldHead}>
                   <span className={styles.fieldLabel}>{t("liveComment.modal.channel")}</span>
-                  <span className={styles.reqTag}>{t("liveComment.modal.channelRequired")}</span>
+                  <Badge variant="reserved">{t("liveComment.modal.channelRequired")}</Badge>
                   <span className={styles.fieldHint}>{t("liveComment.modal.channelHint")}</span>
                 </div>
                 {CHANNEL_TYPES.map((channelType) => {
@@ -146,19 +148,16 @@ export default function MappingFormModal(props: Props) {
                       <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
                       <div className={styles.channelGrid}>
                         {group.map((channel) => (
-                          <button
-                            type="button"
+                          <Chip
                             key={channel.id}
-                            className={`${styles.channelOption} ${
-                              field.state.value === channel.id ? styles.channelOn : ""
-                            }`}
+                            selected={field.state.value === channel.id}
                             onClick={() => field.handleChange(channel.id)}
                           >
                             {channel.services[0] && (
                               <ChannelBadge service={channel.services[0]} size="xs" />
                             )}
                             <span className={styles.channelName}>{channel.name}</span>
-                          </button>
+                          </Chip>
                         ))}
                       </div>
                     </div>
@@ -192,9 +191,7 @@ export default function MappingFormModal(props: Props) {
                 <div className={styles.field}>
                   <div className={styles.fieldHead}>
                     <span className={styles.fieldLabel}>{t("liveComment.modal.assignments")}</span>
-                    <span className={styles.optTag}>
-                      {t("liveComment.modal.assignmentsOptional")}
-                    </span>
+                    <Badge>{t("liveComment.modal.assignmentsOptional")}</Badge>
                   </div>
 
                   {rows.length === 0 ? (
