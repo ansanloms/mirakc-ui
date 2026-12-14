@@ -23,37 +23,59 @@ describe("DefaultsButton", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("select とボタンを描画する", () => {
+  it("閉じている間は開くボタンだけを出す", () => {
     setup();
     expect(screen.getByText(t("liveComment.defaults.button"))).toBeTruthy();
-    expect(screen.getByLabelText(t("liveComment.defaults.regionLabel"))).toBeTruthy();
+    expect(screen.queryByLabelText(t("liveComment.defaults.regionLabel"))).toBeNull();
   });
 
-  it("ボタン押下で確認を出し、実行で選択中の地域を onApply に渡す", () => {
+  it("開くと地域の選択と「追加」「キャンセル」を出し、追加で選択中の地域を onApply に渡す", () => {
     const { props } = setup();
     fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
-    expect(screen.getByText(t("liveComment.defaults.confirm"))).toBeTruthy();
+    expect(screen.getByLabelText(t("liveComment.defaults.regionLabel"))).toBeTruthy();
     expect(props.onApply).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText(t("liveComment.defaults.apply")));
     expect(props.onApply).toHaveBeenCalledWith("kanto");
+    // 渡したら閉じる。
+    expect(screen.queryByLabelText(t("liveComment.defaults.regionLabel"))).toBeNull();
   });
 
   it("地域を変えると onApply にその地域が渡る", () => {
     const { props } = setup();
+    fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
     fireEvent.change(screen.getByLabelText(t("liveComment.defaults.regionLabel")), {
       target: { value: "kansai" },
     });
-    fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
     fireEvent.click(screen.getByText(t("liveComment.defaults.apply")));
     expect(props.onApply).toHaveBeenCalledWith("kansai");
   });
 
-  it("確認はキャンセルで戻せる", () => {
+  it("キャンセルで閉じ、onApply は呼ばない", () => {
     const { props } = setup();
     fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
     fireEvent.click(screen.getByText(t("liveComment.defaults.cancel")));
-    expect(screen.queryByText(t("liveComment.defaults.confirm"))).toBeNull();
+    expect(screen.queryByLabelText(t("liveComment.defaults.regionLabel"))).toBeNull();
     expect(props.onApply).not.toHaveBeenCalled();
+  });
+
+  it("onBeforeOpen が false を返すと開かない", () => {
+    const onBeforeOpen = vi.fn(() => false);
+    setup({ onBeforeOpen });
+    fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
+    expect(onBeforeOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText(t("liveComment.defaults.regionLabel"))).toBeNull();
+  });
+
+  it("開くと説明の 1 行を出す", () => {
+    setup();
+    fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
+    expect(screen.getByText(t("liveComment.defaults.confirm"))).toBeTruthy();
+  });
+
+  it("適用中は開くボタンを押せない", () => {
+    setup({ busy: true });
+    const button = screen.getByText(t("liveComment.defaults.button")).closest("button")!;
+    expect(button.disabled).toBe(true);
   });
 });

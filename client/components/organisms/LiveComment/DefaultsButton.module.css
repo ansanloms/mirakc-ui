@@ -1,25 +1,23 @@
 .bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8rem;
-
-  /* Select は幅 100% が既定。ここでは中身の幅にする。 */
-  & > .select {
-    width: auto;
-  }
-}
-
-/* ---- インライン確認 ---- */
-.confirm {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.confirmText {
-  font-size: 1.2rem;
-  font-weight: 600;
+/* Select は幅 100% が既定。ここでは中身の幅にする。 */
+.select {
+  width: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-caption);
   color: var(--color-text-dim);
 }

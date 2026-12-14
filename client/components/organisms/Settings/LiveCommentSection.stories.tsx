@@ -36,7 +36,7 @@ const meta = {
     ],
     channels: sampleChannelGroups,
     regions: [{ id: "kanto", label: "関東" }],
-    onApplyDefaults: () => {},
+    onApplyDefaults: () => Promise.resolve({ added: 2, failed: false }),
     onAdd: () => {},
     onEdit: () => {},
     onToggle: () => Promise.resolve(),
@@ -99,4 +99,16 @@ export const RemovePending: Story = {
       }),
     );
   },
+};
+
+/** 地域の既定値の追加を開いたところ。 */
+export const DefaultsOpen: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByText(t("liveComment.defaults.button")));
+  },
+};
+
+/** 既定値の追加の結果を待っているところ。操作は無効になる。 */
+export const DefaultsApplying: Story = {
+  args: { applyingDefaults: true },
 };

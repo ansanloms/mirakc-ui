@@ -12,6 +12,10 @@ export default {
     disabled: "停止しました",
     removeFailed: "削除できませんでした",
     toggleFailed: "切り替えできませんでした",
+    added: "追加しました",
+    saved: "保存しました",
+    addFailed: "追加できませんでした",
+    saveFailed: "保存できませんでした",
   },
   separator: {
     caption: "・",

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useToast } from "../../hooks/use-toast.ts";
+import { ToastContext, useToast } from "../../hooks/use-toast.ts";
 import { t } from "../../locales/i18n.ts";
 import Button from "../atoms/Button.tsx";
 import SectionTitle from "../atoms/SectionTitle.tsx";
@@ -133,7 +133,7 @@ export default function Settings(props: Props) {
         </div>
       </main>
 
-      {props.children}
+      <ToastContext.Provider value={show}>{props.children}</ToastContext.Provider>
 
       {toast !== null && (
         <Toast

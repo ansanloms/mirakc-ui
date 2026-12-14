@@ -1,128 +1,40 @@
-@import url("../../../assets/styles/media.css");
-
-.lead {
-  margin: 0;
-  font-size: var(--font-size-caption);
-  color: var(--color-text-dim);
-  font-weight: 500;
-}
-
-/* ---- フィールド共通 ---- */
-.fieldHead {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  margin-bottom: 0.8rem;
-}
-
-.fieldLabel {
-  font-size: var(--font-size-caption);
-  font-weight: 700;
-  color: var(--color-text-faint);
-  letter-spacing: 0.1rem;
-}
-
-.fieldHint {
-  font-size: 1.1rem;
-  color: var(--color-text-faint);
-  font-weight: 500;
-  margin-left: auto;
-}
-
-/* ---- チャンネル選択 (単一選択グリッド) ---- */
-.bandGroup {
-  margin-top: 1.2rem;
-
-  &:first-of-type {
-    margin-top: 0;
-  }
-}
-
-.bandLabel {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-text-faint);
-  margin-bottom: 0.4rem;
-  letter-spacing: 0.04rem;
-}
-
-.channelGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 0.4rem;
-}
-
-.channelName {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.takenTag {
-  margin-left: auto;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-text-faint);
-}
-
-/* ---- 割り当て行 ---- */
-.rows {
+/* 取得元と ID の欄。Field は入力 1 つ用なので、同じ見た目で自前に組む。 */
+.group {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-body);
+  font-weight: 600;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: var(--space-2);
 }
 
-.sourceSelect {
-  flex: 0 0 14rem;
-  min-width: 0;
-}
-
-.separator {
-  flex: 0 0 auto;
-  color: var(--color-text-faint);
-  font-weight: 700;
-}
-
-.idInput {
+.source,
+.id {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.empty {
-  padding: 2rem;
-  border: 1.5px dashed var(--color-border-strong);
-  border-radius: var(--radius-3);
-  text-align: center;
-  font-size: var(--font-size-caption);
-  color: var(--color-text-faint);
-  font-weight: 500;
+.add {
+  align-self: flex-start;
 }
 
-.addRow {
-  margin-top: 1.2rem;
-}
-
-.fieldError {
+.error {
+  margin: 0;
   font-size: var(--font-size-caption);
-  font-weight: 600;
+  line-height: 1.6rem;
   color: var(--color-now);
-  margin: 0.8rem 0 0;
 }
 
-/* ===== mobile ===== */
-@media (--mobile) {
-  .sourceSelect {
-    flex: 0 0 36%;
-  }
-
-  .separator {
-    display: none;
-  }
+.saveError {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-now);
 }
