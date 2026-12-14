@@ -5,11 +5,14 @@ type Props = {
   /** 表示するメッセージ。 */
   message: string;
 
-  /** 成功 / 失敗の見た目。 */
+  /** 成功 / 失敗の見た目。失敗は role=alert、成功は role=status。 */
   variant: "success" | "error";
 
   /** 退場アニメーションを再生する (アンマウントは呼び出し側が行う)。 */
   leaving?: boolean;
+
+  /** メッセージの右に置く操作 (「再試行」等)。 */
+  action?: { label: string; onClick: () => void };
 };
 
 /**
@@ -20,13 +23,18 @@ type Props = {
 export default function Toast(props: Props) {
   return (
     <div
-      role="status"
-      className={`${styles.toast} ${
-        props.variant === "error" ? styles.error : styles.success
-      } ${props.leaving ? styles.leaving : ""}`}
+      role={props.variant === "error" ? "alert" : "status"}
+      className={`${styles.toast} ${props.action ? "" : styles.plain} ${
+        props.leaving ? styles.leaving : ""
+      }`}
     >
       <Icon name={props.variant === "error" ? "circle-alert" : "circle-check"} size={16} />
-      {props.message}
+      <span className={styles.message}>{props.message}</span>
+      {props.action && (
+        <button type="button" className={styles.action} onClick={props.action.onClick}>
+          {props.action.label}
+        </button>
+      )}
     </div>
   );
 }

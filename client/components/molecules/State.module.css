@@ -1,0 +1,49 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  background-color: var(--color-surface);
+}
+
+/* 枠と地なし。親の残りをいっぱいに使って中央に置く。 */
+.bare {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 50%;
+  background-color: var(--color-now-soft);
+  color: var(--color-now);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-subheading);
+  font-weight: 600;
+}
+
+.description {
+  max-width: 36rem;
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-dim);
+  text-wrap: pretty;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

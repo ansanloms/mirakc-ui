@@ -78,7 +78,7 @@ describe("SelectTab", () => {
     expect(onSelect.mock.calls[0][0].name).toBe("NHK総合");
   });
 
-  it("放送局が無い channel type は Empty (空状態) を出す", () => {
+  it("放送局が無い channel type は State (空状態) を出す", () => {
     render(
       <SelectTab
         channelType="BS"

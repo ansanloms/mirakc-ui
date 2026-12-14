@@ -69,4 +69,47 @@ describe("useToast", () => {
     });
     expect(result.current.toast).toBeNull();
   });
+
+  it("表示時間を省くと成功は 3 秒、失敗は 6 秒で消える", () => {
+    const { result } = renderHook(() => useToast());
+
+    act(() => {
+      result.current.show("ok", "success");
+    });
+    act(() => {
+      vi.advanceTimersByTime(3000 + 200);
+    });
+    expect(result.current.toast).toBeNull();
+
+    act(() => {
+      result.current.show("ng", "error");
+    });
+    act(() => {
+      vi.advanceTimersByTime(3000 + 200);
+    });
+    expect(result.current.toast?.leaving).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(2800);
+    });
+    expect(result.current.toast?.leaving).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(result.current.toast).toBeNull();
+  });
+
+  it("action を渡すと toast に載る", () => {
+    const { result } = renderHook(() => useToast());
+    const action = { label: "再試行", onClick: vi.fn() };
+
+    act(() => {
+      result.current.show("ng", "error", action);
+    });
+    expect(result.current.toast?.action).toBe(action);
+
+    act(() => {
+      result.current.show("ok", "success");
+    });
+    expect(result.current.toast?.action).toBeUndefined();
+  });
 });

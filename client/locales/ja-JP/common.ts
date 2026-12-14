@@ -3,6 +3,16 @@ export default {
   search: "検索",
   close: "閉じる",
   cancel: "キャンセル",
+  loading: "読み込み中",
+  retry: "再試行",
+  loadFailedDescription: "mirakc-ui のサーバに接続できているか確かめてください。",
+  toast: {
+    removed: "削除しました",
+    enabled: "有効にしました",
+    disabled: "停止しました",
+    removeFailed: "削除できませんでした",
+    toggleFailed: "切り替えできませんでした",
+  },
   separator: {
     caption: "・",
     list: "、",

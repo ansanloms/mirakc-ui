@@ -8,6 +8,8 @@ const meta = {
   component: KeywordRulesTemplate,
   parameters: { layout: "fullscreen" },
   args: {
+    status: "ready",
+    onRetry: () => {},
     rules: [
       {
         id: "a",
@@ -42,8 +44,8 @@ const meta = {
     currentEpochMs: nowEpochMs(),
     onAdd: () => {},
     onEdit: () => {},
-    onToggle: () => {},
-    onRemove: () => {},
+    onToggle: () => Promise.resolve(),
+    onRemove: () => Promise.resolve(),
     onBackToSettings: () => {},
     onOpenWatch: () => {},
     onBack: () => {},
@@ -58,6 +60,28 @@ export const Default: Story = {};
 
 /** ルール未登録の空状態。 */
 export const Empty: Story = { args: { rules: [] } };
+
+/** 一覧の読み込み中。見出しは出し、一覧が骨組みになる。 */
+export const Loading: Story = {
+  args: {
+    status: "loading",
+    rules: undefined,
+    services: undefined,
+    channels: undefined,
+    programs: undefined,
+  },
+};
+
+/** 取得の失敗。「再試行」を出す。 */
+export const Error: Story = {
+  args: {
+    status: "error",
+    rules: undefined,
+    services: undefined,
+    channels: undefined,
+    programs: undefined,
+  },
+};
 
 /** 追加・更新・削除の処理中。 */
 export const Busy: Story = { args: { busy: true } };

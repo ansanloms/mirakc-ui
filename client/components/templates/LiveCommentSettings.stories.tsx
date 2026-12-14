@@ -7,6 +7,8 @@ const meta = {
   component: LiveCommentSettings,
   parameters: { layout: "fullscreen" },
   args: {
+    status: "ready",
+    onRetry: () => {},
     mappings: [
       {
         id: "a",
@@ -31,8 +33,8 @@ const meta = {
     onApplyDefaults: () => {},
     onAdd: () => {},
     onEdit: () => {},
-    onToggle: () => {},
-    onRemove: () => {},
+    onToggle: () => Promise.resolve(),
+    onRemove: () => Promise.resolve(),
     onBackToSettings: () => {},
     onBack: () => {},
     onOpenWatch: () => {},
@@ -44,6 +46,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** 一覧の読み込み中。見出しは出し、一覧が骨組みになる。 */
+export const Loading: Story = {
+  args: { status: "loading", mappings: undefined, channels: undefined },
+};
+
+/** 取得の失敗。「再試行」を出す。 */
+export const Error: Story = {
+  args: { status: "error", mappings: undefined, channels: undefined },
+};
 
 /** 割り当てが無い空状態。 */
 export const Empty: Story = {
