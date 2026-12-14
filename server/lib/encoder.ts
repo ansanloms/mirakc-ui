@@ -24,6 +24,22 @@ export const qualitySettings: Record<Quality, { scale: string; bitrate: string }
   "1080p": { scale: "-2:1080", bitrate: "3500k" },
 };
 
+/** ffmpeg の `-b:a` に渡す音声のビットレート。 */
+export const audioBitrate = "192k";
+
+/** ffmpeg 形式のビットレート (`3500k`・`2M`・`128000`) を bit/s にする。解釈できなければ投げる。 */
+export function bitrateToBps(bitrate: string): number {
+  const m = /^(\d+)([kM]?)$/.exec(bitrate);
+  if (m === null) {
+    throw new Error(`invalid bitrate: ${bitrate}`);
+  }
+  const bps = Number(m[1]) * ({ "": 1, k: 1000, M: 1_000_000 } as const)[m[2] as "" | "k" | "M"];
+  if (!Number.isSafeInteger(bps) || bps <= 0) {
+    throw new Error(`invalid bitrate: ${bitrate}`);
+  }
+  return bps;
+}
+
 type EncoderDefinition = {
   /** ffmpeg の入力 (`-i`) より前に置くデバイス引数。 */
   hwDeviceArgs: string[];

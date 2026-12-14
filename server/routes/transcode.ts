@@ -3,6 +3,8 @@ import { Readable, Writable } from "node:stream";
 import { Hono } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
 import {
+  audioBitrate,
+  bitrateToBps,
   buildHwDeviceArgs,
   buildVideoEncoderArgs,
   buildVideoFilter,
@@ -10,7 +12,7 @@ import {
   pipeStderr,
   qualitySettings,
 } from "../lib/encoder.ts";
-import { defaultQuality, normalizeQuality } from "../lib/quality.ts";
+import { defaultQuality, normalizeQuality, type Quality } from "../lib/quality.ts";
 import { responseGetTranscodeServicesIdSchema } from "../lib/schemas/transcode.ts";
 import { responseErrorPlainSchema } from "../lib/schemas/common.ts";
 
@@ -25,7 +27,7 @@ export type PipedProcess = {
 };
 
 /** command を stdio すべて pipe で起動する。 */
-function spawnPiped(command: string, args: string[]): PipedProcess {
+export function spawnPiped(command: string, args: string[]): PipedProcess {
   const child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
   const status = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
     // 起動失敗 (コマンドが無い等) は error だけが届く。error を listen しないと
@@ -48,6 +50,27 @@ function spawnPiped(command: string, args: string[]): PipedProcess {
       child.kill(signal);
     },
   };
+}
+
+/** URL の構文エラーの要約。入力値 (認証情報を含みうる) を持つ例外オブジェクトはログに渡さない。 */
+function urlErrorSummary(e: unknown): string {
+  const code = (e as { code?: unknown } | null)?.code;
+  return typeof code === "string" ? code : "invalid URL";
+}
+
+/** body のキューにためる映像と音声の秒数。 */
+const RESPONSE_BODY_QUEUE_SECONDS = 4;
+
+/**
+ * Response body のキューの上限 (バイト)。client の読み取りが短く滞っても背圧を
+ * ffmpeg・mirakc まで届かせないための余裕で、body のキューだけの上限である。
+ * ffmpeg の stdout の stream・Node の読み取りバッファ・パイプ・HTTP の送信バッファは別に持つ。
+ * 視聴中の画質の映像 (qualitySettings) と音声 (audioBitrate) のビットレート合計の
+ * RESPONSE_BODY_QUEUE_SECONDS 秒分。画質が低いほど、client が滞った後の遅れが小さくなる。
+ */
+export function responseBodyHighWaterMark(quality: Quality): number {
+  const bitsPerSecond = bitrateToBps(qualitySettings[quality].bitrate) + bitrateToBps(audioBitrate);
+  return Math.ceil((bitsPerSecond / 8) * RESPONSE_BODY_QUEUE_SECONDS);
 }
 
 export type TranscodeRouteDeps = {
@@ -127,7 +150,8 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
           },
         },
         502: {
-          description: "mirakc の上流ストリームに接続できなかった場合。",
+          description:
+            "mirakc の上流ストリームに接続できなかった場合、上流の応答に本文が無い場合、または `MIRAKC_URL` が URL として不正な場合。",
           content: {
             "text/plain": {
               schema: resolver(responseErrorPlainSchema),
@@ -181,12 +205,14 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
       const url = new URL(c.req.url);
       const audioTrackParam = url.searchParams.get("audioTrack");
       const audioTrackIndex =
-        audioTrackParam !== null && Number.isInteger(Number(audioTrackParam))
+        audioTrackParam !== null && Number.isSafeInteger(Number(audioTrackParam))
           ? Math.max(0, Number(audioTrackParam))
           : 0;
 
       const quality = normalizeQuality(url.searchParams.get("quality"));
       const { scale, bitrate } = qualitySettings[quality];
+      // 子プロセスを起動する前に求める (投げても子が残らない)。
+      const bodyHighWaterMark = responseBodyHighWaterMark(quality);
 
       const rawMode = url.searchParams.get("raw") === "1";
 
@@ -200,10 +226,19 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
 
       const vf = buildVideoFilter(encoder, scale);
 
-      const streamUrl = new URL(`${mirakcApiUrl}/services/${serviceId}/stream?decode=1`);
-
       const signal = c.req.raw.signal;
       let mirakcResponse: Response;
+      let streamUrl: URL;
+      try {
+        streamUrl = new URL(`${mirakcApiUrl}/services/${serviceId}/stream?decode=1`);
+      } catch (e) {
+        // 設定の誤り。応答は上流の接続失敗と同じ 502 にする。
+        console.error(`[transcode] serviceId=${serviceId} invalid MIRAKC_URL:`, urlErrorSummary(e));
+        return new Response("Failed to fetch stream from mirakc", {
+          status: 502,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+      }
       try {
         mirakcResponse = await (deps.fetchFn ?? globalThis.fetch)(streamUrl.toString(), { signal });
       } catch (e) {
@@ -222,7 +257,9 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
       if (!mirakcResponse.ok || !mirakcResponse.body) {
         await mirakcResponse.body?.cancel();
         return new Response("Failed to fetch stream from mirakc", {
-          status: mirakcResponse.status,
+          // OK なのに body が無い応答は、client にとっては上流の不正な応答。
+          status: mirakcResponse.ok ? 502 : mirakcResponse.status,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
         });
       }
 
@@ -267,7 +304,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         "-c:a",
         "aac",
         "-b:a",
-        "192k",
+        audioBitrate,
         "-c:d",
         "copy",
         "-f",
@@ -304,6 +341,15 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         pipeStderr(tsreadexChild.stderr, "[tsreadex]");
       }
 
+      const reader = ffmpegChild.stdout.getReader();
+      const releaseReader = () => {
+        try {
+          reader.releaseLock();
+        } catch {
+          // already released
+        }
+      };
+
       // client 切断・子プロセス異常終了・上流切断のいずれでも tsreadex と ffmpeg
       // を確実に SIGTERM → SIGKILL で落とすためのヘルパ。冪等。
       let cleanedUp = false;
@@ -325,7 +371,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         };
         term(tsreadexChild);
         term(ffmpegChild);
-        setTimeout(() => {
+        const killTimer = setTimeout(() => {
           const force = (child: PipedProcess | null) => {
             if (!child) {
               return;
@@ -339,9 +385,22 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
           force(tsreadexChild);
           force(ffmpegChild);
         }, 3000);
+        // 子がすべて終わったら SIGKILL のタイマーは要らない。残すと 3 秒間プロセスを生かす。
+        void Promise.all([tsreadexChild?.status, ffmpegChild.status]).then(() => {
+          clearTimeout(killTimer);
+        });
       };
 
-      signal.addEventListener("abort", () => cleanup("client abort"), { once: true });
+      // client がいなくなった経路 (body の cancel・要求の abort) の共通処理。cleanup に加えて
+      // ffmpeg の stdout を閉じる。背圧で write() に止まった ffmpeg は SIGTERM で終わらない
+      // ことがあり、閉じて書き込みエラー (EPIPE・ECONNRESET) を受けさせる。子の終了・上流パイプの終了では閉じない
+      // (残りの出力を流し切るため)。冪等。
+      const onClientGone = (reason: string, cancelReason?: unknown) => {
+        cleanup(reason);
+        return reader.cancel(cancelReason).catch(() => {});
+      };
+
+      signal.addEventListener("abort", () => void onClientGone("client abort"), { once: true });
 
       ffmpegChild.status
         .then((s) => cleanup(`ffmpeg exited code=${s.code ?? s.signal}`))
@@ -366,34 +425,39 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         });
       }
 
-      // ffmpeg stdout を Response body に流す。client 側 reader が途中で cancel
-      // した場合にも UnderlyingSource.cancel で cleanup を走らせる。
-      const responseBody = new ReadableStream<Uint8Array>({
-        async start(controller) {
-          const reader = ffmpegChild.stdout.getReader();
-          try {
-            while (true) {
+      // ffmpeg stdout を Response body に流す。pull で 1 回に 1 チャンクだけ読み、
+      // キューが上限に達したら ffmpeg の stdout を読み進めない (背圧)。client 側 reader が
+      // 途中で cancel した場合にも UnderlyingSource.cancel で cleanup を走らせる。
+      let cancelled = false;
+      const responseBody = new ReadableStream<Uint8Array>(
+        {
+          async pull(controller) {
+            try {
               const { done, value } = await reader.read();
+              // 読み出し中に cancel されると done になる。閉じ済みの stream は触らない。
+              if (cancelled) {
+                return;
+              }
               if (done) {
+                releaseReader();
                 controller.close();
                 return;
               }
               controller.enqueue(value);
+            } catch (e) {
+              releaseReader();
+              if (!cancelled) {
+                controller.error(e);
+              }
             }
-          } catch (e) {
-            controller.error(e);
-          } finally {
-            try {
-              reader.releaseLock();
-            } catch {
-              // already released
-            }
-          }
+          },
+          cancel(reason) {
+            cancelled = true;
+            return onClientGone("response body cancel", reason);
+          },
         },
-        cancel() {
-          cleanup("response body cancel");
-        },
-      });
+        new ByteLengthQueuingStrategy({ highWaterMark: bodyHighWaterMark }),
+      );
 
       return new Response(responseBody, {
         status: 200,
