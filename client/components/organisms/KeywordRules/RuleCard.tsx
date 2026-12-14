@@ -3,6 +3,7 @@ import type { KeywordRule } from "../../../lib/api/keyword-rules.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../../lib/service.ts";
 import { genreByLv1 } from "../../../lib/genre.ts";
 import Icon from "../../atoms/Icon.tsx";
+import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
@@ -142,36 +143,25 @@ export default function RuleCard(props: Props) {
         {confirming ? (
           <div className={styles.confirm}>
             <span className={styles.confirmText}>{t("keyword.card.confirm")}</span>
-            <button
-              type="button"
-              className={styles.confirmRemove}
-              disabled={props.disabled}
-              onClick={props.onRemove}
-            >
+            <Button variant="danger" size="sm" disabled={props.disabled} onClick={props.onRemove}>
               {t("keyword.card.confirmRemove")}
-            </button>
-            <button
-              type="button"
-              className={styles.confirmCancel}
-              onClick={() => setConfirming(false)}
-            >
+            </Button>
+            <Button size="sm" onClick={() => setConfirming(false)}>
               {t("keyword.card.confirmCancel")}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             <IconButton
               icon="pencil"
-              size={15}
               label={t("keyword.card.edit")}
               disabled={props.disabled}
               onClick={props.onEdit}
             />
             <IconButton
               icon="trash-2"
-              size={15}
               label={t("keyword.card.remove")}
-              className={styles.danger}
+              danger
               disabled={props.disabled}
               onClick={() => setConfirming(true)}
             />

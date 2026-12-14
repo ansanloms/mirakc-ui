@@ -62,26 +62,15 @@
   flex-direction: column;
   max-height: inherit;
   overflow: hidden;
-}
 
-.closeButton {
-  position: absolute;
-  top: 1.6rem;
-  right: 1.6rem;
-  z-index: var(--z-index-modal-close);
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 0.8rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-dim);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--color-surface-2);
-    color: var(--color-text);
+  /* 題や本文が下に透けないよう地を敷く。hover の地 (IconButton) が勝つよう、
+     詳細度は .content > .closeButton (0,2,0) に留める。 */
+  & > .closeButton {
+    position: absolute;
+    top: 1.6rem;
+    right: 1.6rem;
+    z-index: var(--z-index-modal-close);
+    background-color: var(--color-surface);
   }
 }
 

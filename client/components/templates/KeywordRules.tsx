@@ -4,6 +4,7 @@ import { matchesKeywordRule } from "../../../server/lib/keyword-rules.ts";
 import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
 import type { ChannelGroup } from "../../lib/service.ts";
 import { buildUpcoming } from "../../lib/keyword-preview.ts";
+import Button from "../atoms/Button.tsx";
 import Icon from "../atoms/Icon.tsx";
 import PageHeader from "../organisms/PageHeader.tsx";
 import RuleCard from "../organisms/KeywordRules/RuleCard.tsx";
@@ -134,10 +135,14 @@ export default function KeywordRules(props: Props) {
               </span>
               <h2 className={styles.emptyTitle}>{t("keyword.empty.title")}</h2>
               <p className={styles.emptyText}>{t("keyword.empty.description")}</p>
-              <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                <Icon name="plus" size={16} />
+              <Button
+                variant="primary"
+                icon="plus"
+                className={styles.addButton}
+                onClick={props.onAdd}
+              >
                 {t("keyword.add")}
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -152,10 +157,14 @@ export default function KeywordRules(props: Props) {
                     })}
                   </p>
                 </div>
-                <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                  <Icon name="plus" size={16} />
+                <Button
+                  variant="primary"
+                  icon="plus"
+                  className={styles.addButton}
+                  onClick={props.onAdd}
+                >
                   {t("keyword.add")}
-                </button>
+                </Button>
               </div>
               <ul className={styles.list}>
                 {props.rules.map((rule) => (

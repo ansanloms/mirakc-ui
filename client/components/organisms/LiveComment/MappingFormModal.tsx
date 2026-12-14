@@ -13,7 +13,10 @@ import type {
 import { CHANNEL_TYPES, type ChannelGroup, channelTypeLabel } from "../../../lib/service.ts";
 import { commentSourceLabel } from "../../../lib/comment-source.ts";
 import Modal from "../../atoms/Modal.tsx";
-import Icon from "../../atoms/Icon.tsx";
+import Button from "../../atoms/Button.tsx";
+import IconButton from "../../atoms/IconButton.tsx";
+import Input from "../../atoms/Input.tsx";
+import Select from "../../atoms/Select.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./MappingFormModal.module.css";
@@ -202,7 +205,7 @@ export default function MappingFormModal(props: Props) {
                         const bad = invalid.has(index) || duplicateRows.has(index);
                         return (
                           <div key={index} className={styles.row}>
-                            <select
+                            <Select
                               className={styles.sourceSelect}
                               value={row.source}
                               aria-label={t("liveComment.modal.sourceLabel")}
@@ -217,35 +220,34 @@ export default function MappingFormModal(props: Props) {
                                   {commentSourceLabel(source)}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                             <span className={styles.separator}>:</span>
-                            <input
-                              className={`${styles.idInput} ${bad ? styles.idBad : ""}`}
+                            <Input
+                              mono
+                              className={styles.idInput}
+                              invalid={bad}
                               value={row.channelId}
                               placeholder={t(`liveComment.modal.idPlaceholder.${row.source}`)}
                               spellCheck={false}
                               aria-label={t("liveComment.modal.idLabel")}
                               onChange={(e) => change(index, { channelId: e.target.value })}
                             />
-                            <button
-                              type="button"
-                              className={styles.rowButton}
-                              aria-label={t("liveComment.modal.removeAssignment")}
+                            <IconButton
+                              icon="minus"
+                              label={t("liveComment.modal.removeAssignment")}
                               title={t("liveComment.modal.removeAssignment")}
+                              danger
                               onClick={() => removeAt(index)}
-                            >
-                              <Icon name="minus" size={15} />
-                            </button>
+                            />
                           </div>
                         );
                       })}
                     </div>
                   )}
 
-                  <button type="button" className={styles.addRow} onClick={add}>
-                    <Icon name="plus" size={15} />
+                  <Button variant="quiet" icon="plus" className={styles.addRow} onClick={add}>
                     {t("liveComment.modal.addAssignment")}
-                  </button>
+                  </Button>
 
                   {invalid.size > 0 && (
                     <p className={styles.fieldError}>
@@ -270,19 +272,18 @@ export default function MappingFormModal(props: Props) {
         <div className={styles.foot}>
           <form.Subscribe selector={(s) => s.values}>
             {(values) => (
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                icon={initial ? "save" : "plus"}
                 className={styles.save}
                 disabled={!validate(values).valid || props.busy}
               >
-                <Icon name={initial ? "save" : "plus"} size={16} />
                 {initial ? t("liveComment.modal.saveEdit") : t("liveComment.modal.save")}
-              </button>
+              </Button>
             )}
           </form.Subscribe>
-          <button type="button" className={styles.cancel} onClick={props.onClose}>
-            {t("liveComment.modal.cancel")}
-          </button>
+          <Button onClick={props.onClose}>{t("liveComment.modal.cancel")}</Button>
         </div>
       </form>
     </Modal>

@@ -8,20 +8,32 @@ type Props = Omit<ComponentProps<"button">, "children"> & {
   icon: IconName;
   /** アクセシブルなラベル (aria-label)。 */
   label: string;
-  /** アイコンサイズ (px)。 */
-  size?: number;
+  /** 見た目の種類。plain は枠なし、line は枠つき。 */
+  variant?: "plain" | "line";
+  /** 削除などの破壊的な操作。hover で赤くする。 */
+  danger?: boolean;
 };
 
-/** 枠付きの正方形アイコンボタン (ツールバー等)。 */
-export default function IconButton({ icon, label, size = 18, className, ...rest }: Props) {
+/** 正方形のアイコンボタン。アイコンは 20px 固定。 */
+export default function IconButton({
+  icon,
+  label,
+  variant = "plain",
+  danger = false,
+  className,
+  ...rest
+}: Props) {
   return (
     <button
       type="button"
-      className={`${styles.button} ${className ?? ""}`}
+      className={[styles.button, styles[variant], danger ? styles.danger : "", className]
+        .filter(Boolean)
+        .join(" ")}
+      data-variant={variant}
       aria-label={label}
       {...rest}
     >
-      <Icon name={icon} size={size} />
+      <Icon name={icon} size={20} />
     </button>
   );
 }

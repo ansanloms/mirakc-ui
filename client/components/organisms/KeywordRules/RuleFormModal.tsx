@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useForm } from "@tanstack/react-form";
 import * as v from "valibot";
 import { keywordRuleInputSchema } from "../../../../server/lib/schemas/keyword-rules.ts";
@@ -16,6 +17,9 @@ import {
 } from "../../../lib/datetime.ts";
 import Modal from "../../atoms/Modal.tsx";
 import Icon from "../../atoms/Icon.tsx";
+import Button from "../../atoms/Button.tsx";
+import Input from "../../atoms/Input.tsx";
+import Field from "../../molecules/Field.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./RuleFormModal.module.css";
@@ -88,6 +92,7 @@ function validate(value: FormValue) {
  */
 export default function RuleFormModal(props: Props) {
   const initial = props.initial;
+  const periodErrorId = useId();
 
   const form = useForm({
     defaultValues: {
@@ -127,16 +132,17 @@ export default function RuleFormModal(props: Props) {
           <form.Field name="keyword">
             {(field) => (
               <div className={styles.field}>
-                <div className={styles.fieldHead}>
-                  <span className={styles.fieldLabel}>{t("keyword.modal.keyword")}</span>
-                </div>
-                <input
-                  type="text"
-                  className={styles.keywordInput}
-                  value={field.state.value}
-                  placeholder={t("keyword.modal.keywordPlaceholder")}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                />
+                <Field label={t("keyword.modal.keyword")}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      type="text"
+                      value={field.state.value}
+                      placeholder={t("keyword.modal.keywordPlaceholder")}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                    />
+                  )}
+                </Field>
               </div>
             )}
           </form.Field>
@@ -166,30 +172,36 @@ export default function RuleFormModal(props: Props) {
                   <div className={styles.periodRow}>
                     <form.Field name="from">
                       {(field) => (
-                        <input
-                          type="date"
-                          className={styles.dateInput}
-                          value={field.state.value}
-                          aria-label={t("keyword.modal.from")}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                        />
+                        <div className={styles.dateField}>
+                          <Input
+                            type="date"
+                            value={field.state.value}
+                            aria-label={t("keyword.modal.from")}
+                            onChange={(event) => field.handleChange(event.target.value)}
+                          />
+                        </div>
                       )}
                     </form.Field>
                     <span className={styles.periodSep}>{t("keyword.modal.periodSep")}</span>
                     <form.Field name="to">
                       {(field) => (
-                        <input
-                          type="date"
-                          className={styles.dateInput}
-                          value={field.state.value}
-                          aria-label={t("keyword.modal.to")}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                        />
+                        <div className={styles.dateField}>
+                          <Input
+                            type="date"
+                            value={field.state.value}
+                            aria-label={t("keyword.modal.to")}
+                            invalid={periodBad}
+                            aria-describedby={periodBad ? periodErrorId : undefined}
+                            onChange={(event) => field.handleChange(event.target.value)}
+                          />
+                        </div>
                       )}
                     </form.Field>
                   </div>
                   {periodBad && (
-                    <p className={styles.periodError}>{t("keyword.modal.periodError")}</p>
+                    <p id={periodErrorId} className={styles.periodError}>
+                      {t("keyword.modal.periodError")}
+                    </p>
                   )}
                 </div>
               );
@@ -369,19 +381,18 @@ export default function RuleFormModal(props: Props) {
         <div className={styles.foot}>
           <form.Subscribe selector={(s) => s.values}>
             {(values) => (
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                icon="plus"
                 className={styles.save}
                 disabled={!validate(values).valid || props.busy}
               >
-                <Icon name="plus" size={16} />
                 {initial ? t("keyword.modal.saveEdit") : t("keyword.modal.save")}
-              </button>
+              </Button>
             )}
           </form.Subscribe>
-          <button type="button" className={styles.cancel} onClick={props.onClose}>
-            {t("keyword.modal.cancel")}
-          </button>
+          <Button onClick={props.onClose}>{t("keyword.modal.cancel")}</Button>
         </div>
       </form>
     </Modal>
