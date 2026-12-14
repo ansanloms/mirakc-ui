@@ -9,7 +9,6 @@ import {
 import {
   notificationSettingsSchema,
   requestPostNotificationSettingsTestDiscordSchema,
-  requestPostNotificationSettingsTestNtfySchema,
   responsePostNotificationSettingsTestDiscordSchema,
 } from "../lib/schemas/notification-settings.ts";
 import {
@@ -24,7 +23,6 @@ import {
 import {
   notificationSettingsExample,
   testDiscordExample,
-  testNtfyExample,
   testSucceededExample,
 } from "./notification-settings.ts";
 
@@ -36,7 +34,6 @@ const cases: [string, v.GenericSchema, unknown][] = [
   ["liveCommentMapping", liveCommentMappingSchema, liveCommentMappingExample],
   ["liveCommentMappingInput", liveCommentMappingInputSchema, liveCommentMappingInputExample],
   ["notificationSettings", notificationSettingsSchema, notificationSettingsExample],
-  ["testNtfy", requestPostNotificationSettingsTestNtfySchema, testNtfyExample],
   ["testDiscord", requestPostNotificationSettingsTestDiscordSchema, testDiscordExample],
   ["testSucceeded", responsePostNotificationSettingsTestDiscordSchema, testSucceededExample],
 ];

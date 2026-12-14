@@ -7,7 +7,7 @@
  * docs/events.md を参照。
  */
 
-import type { NtfyNotification } from "./ntfy.ts";
+import type { NotificationPayload } from "./notification.ts";
 import { formatDisplayDateTime, formatDisplayTime } from "./datetime.ts";
 import { t } from "../locales/i18n.ts";
 
@@ -163,7 +163,7 @@ export function subscribeMirakcEvents(options: SubscribeOptions): () => void {
 export type RecordingEventNotifierDeps = {
   /** mirakc の Web API のベース URL (mirakcApiUrlOf で構築)。 */
   apiUrl: string;
-  notify: (notification: NtfyNotification) => Promise<unknown>;
+  notify: (notification: NotificationPayload) => Promise<unknown>;
   fetchFn?: typeof fetch;
   timeZone?: string;
 };
@@ -174,16 +174,7 @@ export type RecordingEventNotifierDeps = {
  */
 export type ProgramEventKey = RecordingEventKind | "scheduled" | "unscheduled";
 
-// ntfy の tags (emoji shortcode) は表示文言ではなくメタデータなので code 側に置く。
-const EVENT_TAGS: Record<ProgramEventKey, string> = {
-  started: "arrow_forward",
-  stopped: "white_check_mark",
-  failed: "x",
-  scheduled: "calendar",
-  unscheduled: "wastebasket",
-};
-
-// Discord の embed の色 (10 進)。tags 同様に表示文言ではないので code 側に置く。
+// Discord の embed の色 (10 進)。表示文言ではないので code 側に置く。
 // 緑=開始/終了、赤=失敗、青=登録、灰=削除。
 const EVENT_COLORS: Record<ProgramEventKey, number> = {
   started: 0x57f287,
@@ -289,7 +280,6 @@ export async function notifyProgramEvent(
   await deps.notify({
     title: t(`notification.recording.${event.key}.title`, { name }),
     message,
-    tags: [EVENT_TAGS[event.key]],
     color: EVENT_COLORS[event.key],
   });
 }

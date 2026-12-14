@@ -192,6 +192,18 @@ test("正常系: tsreadex と ffmpeg を起動し、client の切断で両方に
     ["ffmpeg", "tsreadex"],
   );
 
+  const ffmpegArgs = spawned[0].args;
+  const probesize = ffmpegArgs.indexOf("-probesize");
+  assert.notEqual(probesize, -1);
+  assert.equal(ffmpegArgs[probesize + 1], "500000");
+  assert.ok(probesize < ffmpegArgs.indexOf("-i"), "-probesize が -i より後ろにある");
+  const pairAt = (flag: string, value: string) =>
+    ffmpegArgs.findIndex((a, i) => a === flag && ffmpegArgs[i + 1] === value);
+  const mapData = pairAt("-map", "0:d?");
+  const mapNoEpg = pairAt("-map", "-0:#0x12");
+  assert.notEqual(mapData, -1);
+  assert.ok(mapNoEpg > mapData, "-map -0:#0x12 が -map 0:d? より前にある");
+
   ac.abort();
   assert.equal(fetchSignals[0]?.aborted, true);
   for (const p of spawned) {

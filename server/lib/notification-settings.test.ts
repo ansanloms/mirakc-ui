@@ -4,48 +4,13 @@ import {
   DEFAULT_NOTIFICATION_SETTINGS,
   hasEnabledDestination,
   isValidDiscordWebhookUrl,
-  isValidNtfyUrl,
   normalizeNotificationSettings,
   type NotificationSettings,
   parseNotificationSettingsInput,
-  splitNtfyUrl,
 } from "./notification-settings.ts";
-
-test("isValidNtfyUrl: http(s) + 非空トピックのみ true", () => {
-  assert.deepStrictEqual(isValidNtfyUrl("https://ntfy.sh/mirakc-rec"), true);
-  assert.deepStrictEqual(isValidNtfyUrl("http://ntfy.example.com/topic"), true);
-  // セルフホストのサブパス配下も許容する。
-  assert.deepStrictEqual(isValidNtfyUrl("https://example.com/ntfy/topic"), true);
-
-  assert.deepStrictEqual(isValidNtfyUrl(""), false);
-  assert.deepStrictEqual(isValidNtfyUrl("ntfy.sh/topic"), false);
-  assert.deepStrictEqual(isValidNtfyUrl("ftp://ntfy.sh/topic"), false);
-  // トピックなし。
-  assert.deepStrictEqual(isValidNtfyUrl("https://ntfy.sh"), false);
-  assert.deepStrictEqual(isValidNtfyUrl("https://ntfy.sh/"), false);
-});
-
-test("splitNtfyUrl: 最終セグメントを topic、残りを base に分解", () => {
-  assert.deepStrictEqual(splitNtfyUrl("https://ntfy.sh/mirakc-rec"), {
-    base: "https://ntfy.sh",
-    topic: "mirakc-rec",
-  });
-  assert.deepStrictEqual(splitNtfyUrl("https://example.com/ntfy/topic"), {
-    base: "https://example.com/ntfy",
-    topic: "topic",
-  });
-  assert.deepStrictEqual(splitNtfyUrl("https://ntfy.sh/topic/"), {
-    base: "https://ntfy.sh",
-    topic: "topic",
-  });
-  assert.deepStrictEqual(splitNtfyUrl("https://ntfy.sh"), null);
-  assert.deepStrictEqual(splitNtfyUrl("not a url"), null);
-});
 
 test("normalize: 新形状はそのまま通す", () => {
   const settings = {
-    url: "https://ntfy.sh/x",
-    token: "tk",
     discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
     onSchedule: true,
     onStart: true,
@@ -57,30 +22,41 @@ test("normalize: 新形状はそのまま通す", () => {
 });
 
 test("normalize: 旧形状 (onStart/onEnd のみ) は新トグルを false 補完", () => {
+  assert.deepStrictEqual(normalizeNotificationSettings({ onStart: true, onEnd: false }), {
+    discordWebhookUrl: "",
+    onSchedule: false,
+    onStart: true,
+    onEnd: false,
+    onFail: false,
+    onRemove: false,
+  });
+});
+
+test("normalize: url/token 付きの旧形状は読み捨て、discordWebhookUrl とトグルを保つ", () => {
   assert.deepStrictEqual(
     normalizeNotificationSettings({
-      url: "https://ntfy.sh/x",
+      url: "https://example.com/x",
       token: "tk",
-      onStart: true,
-      onEnd: false,
+      discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
+      onSchedule: true,
+      onStart: false,
+      onEnd: true,
+      onFail: false,
+      onRemove: true,
     }),
     {
-      url: "https://ntfy.sh/x",
-      token: "tk",
-      discordWebhookUrl: "",
-      onSchedule: false,
-      onStart: true,
-      onEnd: false,
+      discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
+      onSchedule: true,
+      onStart: false,
+      onEnd: true,
       onFail: false,
-      onRemove: false,
+      onRemove: true,
     },
   );
 });
 
-test("normalize: Discord 追加前の旧形状は discordWebhookUrl を空で補完", () => {
+test("normalize: discordWebhookUrl 無しは空で補完", () => {
   const result = normalizeNotificationSettings({
-    url: "https://ntfy.sh/x",
-    token: "tk",
     onSchedule: false,
     onStart: false,
     onEnd: false,
@@ -92,32 +68,21 @@ test("normalize: Discord 追加前の旧形状は discordWebhookUrl を空で補
 
 test("normalize: 不正な形は null", () => {
   assert.deepStrictEqual(normalizeNotificationSettings(null), null);
-  assert.deepStrictEqual(normalizeNotificationSettings({}), null);
-  assert.deepStrictEqual(normalizeNotificationSettings({ url: 1, token: "" }), null);
-  assert.deepStrictEqual(
-    normalizeNotificationSettings({ url: "", token: "", onStart: "yes" }),
-    null,
-  );
+  assert.deepStrictEqual(normalizeNotificationSettings({ onStart: "yes" }), null);
   // discordWebhookUrl が string 以外なら null。
-  assert.deepStrictEqual(
-    normalizeNotificationSettings({ url: "", token: "", discordWebhookUrl: 1 }),
-    null,
-  );
+  assert.deepStrictEqual(normalizeNotificationSettings({ discordWebhookUrl: 1 }), null);
 });
 
 test("parse: 正常系は trim と既定値 (未指定トグル false) を適用する", () => {
   const result = parseNotificationSettingsInput({
-    url: " https://ntfy.sh/mirakc-rec ",
-    token: " tk_abc ",
+    discordWebhookUrl: " https://discord.com/api/webhooks/123/abc ",
     onStart: true,
     onEnd: false,
   });
   assert.deepStrictEqual(result, {
     ok: true,
     input: {
-      url: "https://ntfy.sh/mirakc-rec",
-      token: "tk_abc",
-      discordWebhookUrl: "",
+      discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
       onSchedule: false,
       onStart: true,
       onEnd: false,
@@ -127,10 +92,9 @@ test("parse: 正常系は trim と既定値 (未指定トグル false) を適用
   });
 });
 
-test("parse: 全イベント OFF なら url 空でも保存できる", () => {
+test("parse: 全イベント OFF なら discordWebhookUrl 空でも保存できる", () => {
   const result = parseNotificationSettingsInput({
-    url: "",
-    token: "",
+    discordWebhookUrl: "",
     onSchedule: false,
     onStart: false,
     onEnd: false,
@@ -140,36 +104,30 @@ test("parse: 全イベント OFF なら url 空でも保存できる", () => {
   assert.deepStrictEqual(result.ok, true);
 });
 
-test("parse: いずれかのイベントが有効なら url 必須", () => {
+test("parse: いずれかのイベントが有効なら discordWebhookUrl 必須", () => {
   for (const key of ["onSchedule", "onStart", "onEnd", "onFail", "onRemove"]) {
-    const result = parseNotificationSettingsInput({
-      url: "",
-      token: "",
-      [key]: true,
-    });
-    assert.deepStrictEqual(result.ok, false, key);
+    const result = parseNotificationSettingsInput({ discordWebhookUrl: "", [key]: true });
+    assert.deepStrictEqual(
+      result,
+      { ok: false, error: "discordWebhookUrl is required when notification is enabled" },
+      key,
+    );
   }
 });
 
-test("parse: url が非空なら OFF でも形式を検証する", () => {
-  const result = parseNotificationSettingsInput({
-    url: "not a url",
-    token: "",
-    onStart: false,
-    onEnd: false,
-  });
-  assert.deepStrictEqual(result.ok, false);
+test("parse: url/token を含む入力は検証エラー", () => {
+  assert.deepStrictEqual(
+    parseNotificationSettingsInput({ url: "https://example.com/x", token: "" }).ok,
+    false,
+  );
+  assert.deepStrictEqual(
+    parseNotificationSettingsInput({ discordWebhookUrl: "", token: "tk" }).ok,
+    false,
+  );
 });
 
 test("parse: 不正な型は ok:false", () => {
-  const invalid: unknown[] = [
-    null,
-    {},
-    { url: 1, token: "" },
-    { url: "", token: 1 },
-    { url: "", token: "", onStart: "yes" },
-    { url: "", token: "", onFail: 1 },
-  ];
+  const invalid: unknown[] = [null, { discordWebhookUrl: 1 }, { onStart: "yes" }, { onFail: 1 }];
   for (const value of invalid) {
     assert.deepStrictEqual(parseNotificationSettingsInput(value).ok, false, JSON.stringify(value));
   }
@@ -211,71 +169,26 @@ test("isValidDiscordWebhookUrl: discord(app).com の webhook 形式のみ true",
   );
 });
 
-test("parse: Discord Webhook だけでも (ntfy 空でも) 保存できる", () => {
-  const result = parseNotificationSettingsInput({
-    url: "",
-    token: "",
-    discordWebhookUrl: " https://discord.com/api/webhooks/123/abc ",
-    onStart: true,
-  });
-  assert.deepStrictEqual(result, {
-    ok: true,
-    input: {
-      url: "",
-      token: "",
-      discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
-      onSchedule: false,
-      onStart: true,
-      onEnd: false,
-      onFail: false,
-      onRemove: false,
-    },
-  });
-});
-
-test("parse: イベント有効で通知先がゼロ (ntfy も Discord も空) ならエラー", () => {
-  const result = parseNotificationSettingsInput({
-    url: "",
-    token: "",
-    discordWebhookUrl: "",
-    onFail: true,
-  });
-  assert.deepStrictEqual(result.ok, false);
-});
-
 test("parse: discordWebhookUrl が非空なら形式を検証する", () => {
   const result = parseNotificationSettingsInput({
-    url: "",
-    token: "",
     discordWebhookUrl: "https://example.com/not-a-webhook",
     onStart: false,
   });
   assert.deepStrictEqual(result.ok, false);
 });
 
-test("hasEnabledDestination: トグル ON かつ妥当な通知先が 1 つ以上で true", () => {
+test("hasEnabledDestination: トグル ON かつ妥当な Discord Webhook URL で true", () => {
   const base: NotificationSettings = {
     ...DEFAULT_NOTIFICATION_SETTINGS,
     onFail: true,
   };
   // 通知先が無ければ false。
   assert.deepStrictEqual(hasEnabledDestination(base, "onFail"), false);
-  // ntfy のみ。
-  assert.deepStrictEqual(
-    hasEnabledDestination({ ...base, url: "https://ntfy.sh/x" }, "onFail"),
-    true,
-  );
-  // Discord のみ。
-  assert.deepStrictEqual(
-    hasEnabledDestination(
-      { ...base, discordWebhookUrl: "https://discord.com/api/webhooks/1/tok" },
-      "onFail",
-    ),
-    true,
-  );
+  const withDiscord = {
+    ...base,
+    discordWebhookUrl: "https://discord.com/api/webhooks/1/tok",
+  };
+  assert.deepStrictEqual(hasEnabledDestination(withDiscord, "onFail"), true);
   // トグル OFF なら通知先があっても false。
-  assert.deepStrictEqual(
-    hasEnabledDestination({ ...base, url: "https://ntfy.sh/x" }, "onStart"),
-    false,
-  );
+  assert.deepStrictEqual(hasEnabledDestination(withDiscord, "onStart"), false);
 });

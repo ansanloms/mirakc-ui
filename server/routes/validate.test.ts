@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createKeywordRulesRoutes } from "./keyword-rules.ts";
-import { createNotificationSettingsRoutes } from "./notification-settings.ts";
-import { DEFAULT_NOTIFICATION_SETTINGS } from "../lib/notification-settings.ts";
 
 const keywordRules = createKeywordRulesRoutes({
   list: () => Promise.resolve([]),
@@ -10,14 +8,6 @@ const keywordRules = createKeywordRulesRoutes({
   update: () => Promise.reject(new Error("呼ばれない")),
   remove: () => Promise.resolve(false),
 });
-
-const notificationSettings = createNotificationSettingsRoutes(
-  {
-    get: () => Promise.resolve(DEFAULT_NOTIFICATION_SETTINGS),
-    set: (settings) => Promise.resolve(settings),
-  },
-  { sendTestNtfy: () => Promise.resolve(true), sendTestDiscord: () => Promise.resolve(true) },
-);
 
 const json = { "content-type": "application/json" };
 
@@ -93,16 +83,6 @@ test("未知のキーは 400", async () => {
       method: "POST",
       headers: json,
       body: JSON.stringify({ keyword: "x", unknown: 1 }),
-    }),
-  );
-});
-
-test("POST /test/ntfy: token を省いた要求は 400", async () => {
-  await assert400(
-    await notificationSettings.request("/test/ntfy", {
-      method: "POST",
-      headers: json,
-      body: JSON.stringify({ url: "https://ntfy.sh/topic" }),
     }),
   );
 });

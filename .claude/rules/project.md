@@ -20,7 +20,7 @@
 - 画質プリセット: `server/lib/quality.ts` が単一ソース。client と server の両方がここを参照する。
 - 設定系データ: KV（`server/store/kv.ts`）の `["settings", ...]` 名前空間に置く。設定系ページは `/settings/` 配下に集約する。
 - キーワード録画: ルールを削除しても、登録済みの予約は取り消さない。
-- 通知設定の API: token を平文で返す。理由: LAN 内の個人用アプリを前提とし、認証を設けないため。
+- 通知設定の API: Discord の Webhook URL を平文で返す。理由: LAN 内の個人用アプリを前提とし、認証を設けないため。
 - 旧データ: 0.10.x 以前の Deno 版が Deno KV（`kv.sqlite3`）に保存した設定は引き継がない。
 - 表示文言: `client/locales/` と `server/locales/` で管理する。ログと API のエラーメッセージは表示文言ではないので対象外。
 - トランスコード: ライブ視聴のトランスコードは ffmpeg・tsreadex を mirakc-ui 内部で実行する方式で確定している（[#11](https://github.com/ansanloms/mirakc-ui/issues/11)・[#16](https://github.com/ansanloms/mirakc-ui/issues/16)）。

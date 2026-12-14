@@ -1,5 +1,5 @@
 /**
- * ntfy 通知設定 API (/api/notification-settings) のクライアント。
+ * 通知設定 API (/api/notification-settings) のクライアント。
  *
  * mirakc-ui 自身の Hono が提供するため $api (mirakc の OpenAPI 由来) には
  * 含まれない。Hono RPC (internal.ts) を薄くラップする。型は server の route から得る。
@@ -37,17 +37,6 @@ export async function saveNotificationSettings(
     await internalApi(fetchFn)["notification-settings"].$put({ json: settings }),
   );
   return await res.json();
-}
-
-/** 入力中の url / token で ntfy へテスト通知を送る。失敗は throw。 */
-export async function sendTestNtfy(
-  target: { url: string; token: string },
-  fetchFn?: typeof fetch,
-): Promise<void> {
-  const res = await ensureOk(
-    await internalApi(fetchFn)["notification-settings"].test.ntfy.$post({ json: target }),
-  );
-  await res.body?.cancel();
 }
 
 /** 入力中の webhookUrl で Discord へテスト通知を送る。失敗は throw。 */
