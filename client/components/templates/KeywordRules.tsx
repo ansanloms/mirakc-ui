@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { matchesKeywordRule } from "../../../server/lib/keyword-rules.ts";
 import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
@@ -9,6 +9,7 @@ import PageHeader from "../organisms/PageHeader.tsx";
 import RuleCard from "../organisms/KeywordRules/RuleCard.tsx";
 import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
+import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
 import State from "../molecules/State.tsx";
@@ -134,11 +135,27 @@ export default function KeywordRules(props: Props) {
       .catch(() => show(t("common.toast.toggleFailed"), "error"));
   };
 
+  // 削除の確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
+  const [removing, setRemoving] = useState<KeywordRule | null>(null);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removePending, setRemovePending] = useState(false);
+
+  const askRemove = (rule: KeywordRule) => {
+    setRemoving(rule);
+    setRemoveOpen(true);
+  };
+
+  // 結果はトーストで伝わるので、成功でも失敗でも確認は閉じる。
   const remove = (rule: KeywordRule) => {
+    setRemovePending(true);
     props
       .onRemove(rule)
       .then(() => show(t("common.toast.removed"), "success"))
-      .catch(() => show(t("common.toast.removeFailed"), "error"));
+      .catch(() => show(t("common.toast.removeFailed"), "error"))
+      .finally(() => {
+        setRemovePending(false);
+        setRemoveOpen(false);
+      });
   };
 
   return (
@@ -221,13 +238,26 @@ export default function KeywordRules(props: Props) {
                   disabled={props.busy}
                   onToggle={() => toggle(rule)}
                   onEdit={() => props.onEdit(rule)}
-                  onRemove={() => remove(rule)}
+                  onRemove={() => askRemove(rule)}
                 />
               ))}
             </List>
           )}
         </div>
       </main>
+
+      <ConfirmDialog
+        open={removeOpen}
+        danger
+        pending={removePending}
+        title={t("keyword.removeDialog.title", { keyword: removing?.keyword ?? "" })}
+        confirmLabel={t("keyword.card.remove")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={() => removing && remove(removing)}
+        onCancel={() => setRemoveOpen(false)}
+      >
+        {t("keyword.removeDialog.description")}
+      </ConfirmDialog>
 
       {props.children}
 

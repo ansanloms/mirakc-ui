@@ -15,12 +15,12 @@ import {
   localEndOfDay,
   localStartOfDay,
 } from "../../../lib/datetime.ts";
-import Modal from "../../atoms/Modal.tsx";
 import Icon from "../../atoms/Icon.tsx";
 import Button from "../../atoms/Button.tsx";
 import Input from "../../atoms/Input.tsx";
 import Chip from "../../atoms/Chip.tsx";
 import Badge from "../../atoms/Badge.tsx";
+import Dialog from "../../molecules/Dialog.tsx";
 import Field from "../../molecules/Field.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
@@ -114,279 +114,271 @@ export default function RuleFormModal(props: Props) {
   });
 
   return (
-    <Modal open={props.open} onClose={props.onClose}>
-      {/* 縦に長いフォームのため、本文のみスクロールしフッターは固定する
-          (atoms/Modal は overflow を子に委ねる)。 */}
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
+    <Dialog
+      open={props.open}
+      onClose={props.onClose}
+      title={initial ? t("keyword.modal.titleEdit") : t("keyword.modal.titleNew")}
+      form={{
+        onSubmit: (event) => {
           event.preventDefault();
           event.stopPropagation();
           form.handleSubmit();
-        }}
-      >
-        <div className={styles.body}>
-          <h2 className={styles.title}>
-            {initial ? t("keyword.modal.titleEdit") : t("keyword.modal.titleNew")}
-          </h2>
-          <p className={styles.lead}>{t("keyword.modal.lead")}</p>
-
-          <form.Field name="keyword">
-            {(field) => (
-              <div className={styles.field}>
-                <Field label={t("keyword.modal.keyword")}>
-                  {(control) => (
-                    <Input
-                      {...control}
-                      type="text"
-                      value={field.state.value}
-                      placeholder={t("keyword.modal.keywordPlaceholder")}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                    />
-                  )}
-                </Field>
-              </div>
-            )}
-          </form.Field>
-
-          <form.Subscribe selector={(s) => s.values}>
-            {(values) => {
-              const { from, to } = values;
-              const { periodBad } = validate(values);
-              return (
-                <div className={styles.field}>
-                  <div className={styles.fieldHead}>
-                    <span className={styles.fieldLabel}>{t("keyword.modal.period")}</span>
-                    <Badge>{t("keyword.modal.optional")}</Badge>
-                    {(from !== "" || to !== "") && (
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        className={styles.fieldClear}
-                        onClick={() => {
-                          form.setFieldValue("from", "");
-                          form.setFieldValue("to", "");
-                        }}
-                      >
-                        {t("keyword.modal.clear")}
-                      </Button>
-                    )}
-                  </div>
-                  <div className={styles.periodRow}>
-                    <form.Field name="from">
-                      {(field) => (
-                        <div className={styles.dateField}>
-                          <Input
-                            type="date"
-                            value={field.state.value}
-                            aria-label={t("keyword.modal.from")}
-                            onChange={(event) => field.handleChange(event.target.value)}
-                          />
-                        </div>
-                      )}
-                    </form.Field>
-                    <span className={styles.periodSep}>{t("keyword.modal.periodSep")}</span>
-                    <form.Field name="to">
-                      {(field) => (
-                        <div className={styles.dateField}>
-                          <Input
-                            type="date"
-                            value={field.state.value}
-                            aria-label={t("keyword.modal.to")}
-                            invalid={periodBad}
-                            aria-describedby={periodBad ? periodErrorId : undefined}
-                            onChange={(event) => field.handleChange(event.target.value)}
-                          />
-                        </div>
-                      )}
-                    </form.Field>
-                  </div>
-                  {periodBad && (
-                    <p id={periodErrorId} className={styles.periodError}>
-                      {t("keyword.modal.periodError")}
-                    </p>
-                  )}
-                </div>
-              );
-            }}
-          </form.Subscribe>
-
-          <form.Field name="channels">
-            {(field) => {
-              const selected = field.state.value;
-              const toggle = (id: string) =>
-                field.handleChange(
-                  selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
-                );
-              return (
-                <div className={styles.field}>
-                  <div className={styles.fieldHead}>
-                    <span className={styles.fieldLabel}>{t("keyword.modal.channels")}</span>
-                    <Badge>{t("keyword.modal.optionalMulti")}</Badge>
-                    {selected.length > 0 ? (
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        className={styles.fieldClear}
-                        onClick={() => field.handleChange([])}
-                      >
-                        {t("keyword.modal.clearSelection")}
-                      </Button>
-                    ) : (
-                      <span className={styles.fieldHint}>{t("keyword.modal.channelsHint")}</span>
-                    )}
-                  </div>
-                  {CHANNEL_TYPES.map((channelType) => {
-                    const group = props.channels.filter((channel) => channel.type === channelType);
-                    if (group.length === 0) {
-                      return null;
-                    }
-                    return (
-                      <div key={channelType} className={styles.bandGroup}>
-                        <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
-                        <div className={styles.channelGrid}>
-                          {group.map((channel) => (
-                            <Chip
-                              key={channel.id}
-                              selected={selected.includes(channel.id)}
-                              onClick={() => toggle(channel.id)}
-                            >
-                              {channel.services[0] && (
-                                <ChannelBadge service={channel.services[0]} size="xs" />
-                              )}
-                              <span className={styles.channelName}>{channel.name}</span>
-                            </Chip>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            }}
-          </form.Field>
-
-          <form.Field name="genres">
-            {(field) => {
-              const selected = field.state.value;
-              const toggle = (lv1: number) =>
-                field.handleChange(
-                  selected.includes(lv1) ? selected.filter((x) => x !== lv1) : [...selected, lv1],
-                );
-              return (
-                <div className={styles.field}>
-                  <div className={styles.fieldHead}>
-                    <span className={styles.fieldLabel}>{t("keyword.modal.genres")}</span>
-                    <Badge>{t("keyword.modal.optionalMulti")}</Badge>
-                    {selected.length > 0 ? (
-                      <Button
-                        variant="quiet"
-                        size="sm"
-                        className={styles.fieldClear}
-                        onClick={() => field.handleChange([])}
-                      >
-                        {t("keyword.modal.clearSelection")}
-                      </Button>
-                    ) : (
-                      <span className={styles.fieldHint}>{t("keyword.modal.genresHint")}</span>
-                    )}
-                  </div>
-                  <div className={styles.genrePick}>
-                    {GENRES.map((genre) => {
-                      const on = selected.includes(genre.lv1);
-                      const v = genreVars(genre.key);
-                      return (
-                        <Chip
-                          key={genre.lv1}
-                          selected={on}
-                          dotColor={v.strong}
-                          onClick={() => toggle(genre.lv1)}
-                        >
-                          {t(`genre.${genre.key}`)}
-                        </Chip>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            }}
-          </form.Field>
-
-          <form.Subscribe selector={(s) => s.values}>
-            {(values) => {
-              const draft = toInput(values, true);
-              const normalized = draft.keyword;
-              const matches =
-                normalized === ""
-                  ? []
-                  : props.upcoming.filter((entry) => matchesKeywordRule(draft, entry.target));
-              return (
-                <div className={styles.preview}>
-                  <div className={styles.previewHead}>
-                    <Icon name="search" size={14} />
-                    <span>{t("keyword.modal.preview.title")}</span>
-                    <span
-                      className={`${styles.previewCount} ${
-                        matches.length === 0 ? styles.previewZero : ""
-                      }`}
-                    >
-                      {normalized === ""
-                        ? "—"
-                        : t("keyword.modal.preview.count", {
-                            count: matches.length,
-                          })}
-                    </span>
-                  </div>
-                  {normalized === "" ? (
-                    <div className={styles.previewEmpty}>
-                      {t("keyword.modal.preview.noKeyword")}
-                    </div>
-                  ) : matches.length === 0 ? (
-                    <div className={styles.previewEmpty}>{t("keyword.modal.preview.noMatch")}</div>
-                  ) : (
-                    <ul className={styles.previewList}>
-                      {matches.slice(0, PREVIEW_LIMIT).map((entry) => (
-                        <li key={entry.program.id} className={styles.previewRow}>
-                          <span className={styles.previewWhen}>
-                            {formatMd(entry.program.startAt)}({formatWeekday(entry.program.startAt)}
-                            ) {formatHm(entry.program.startAt)}
-                          </span>
-                          {entry.service && <ChannelBadge service={entry.service} size="xs" />}
-                          <span className={styles.previewTitle}>{entry.program.name}</span>
-                        </li>
-                      ))}
-                      {matches.length > PREVIEW_LIMIT && (
-                        <li className={styles.previewMore}>
-                          {t("keyword.modal.preview.more", {
-                            count: matches.length - PREVIEW_LIMIT,
-                          })}
-                        </li>
-                      )}
-                    </ul>
-                  )}
-                </div>
-              );
-            }}
-          </form.Subscribe>
-        </div>
-
-        <div className={styles.foot}>
+        },
+      }}
+      footer={
+        <>
+          <Button onClick={props.onClose}>{t("keyword.modal.cancel")}</Button>
           <form.Subscribe selector={(s) => s.values}>
             {(values) => (
               <Button
                 type="submit"
                 variant="primary"
-                icon="plus"
-                className={styles.save}
                 disabled={!validate(values).valid || props.busy}
               >
                 {initial ? t("keyword.modal.saveEdit") : t("keyword.modal.save")}
               </Button>
             )}
           </form.Subscribe>
-          <Button onClick={props.onClose}>{t("keyword.modal.cancel")}</Button>
-        </div>
-      </form>
-    </Modal>
+        </>
+      }
+    >
+      <p className={styles.lead}>{t("keyword.modal.lead")}</p>
+
+      <form.Field name="keyword">
+        {(field) => (
+          <div>
+            <Field label={t("keyword.modal.keyword")}>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="text"
+                  value={field.state.value}
+                  placeholder={t("keyword.modal.keywordPlaceholder")}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                />
+              )}
+            </Field>
+          </div>
+        )}
+      </form.Field>
+
+      <form.Subscribe selector={(s) => s.values}>
+        {(values) => {
+          const { from, to } = values;
+          const { periodBad } = validate(values);
+          return (
+            <div>
+              <div className={styles.fieldHead}>
+                <span className={styles.fieldLabel}>{t("keyword.modal.period")}</span>
+                <Badge>{t("keyword.modal.optional")}</Badge>
+                {(from !== "" || to !== "") && (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    className={styles.fieldClear}
+                    onClick={() => {
+                      form.setFieldValue("from", "");
+                      form.setFieldValue("to", "");
+                    }}
+                  >
+                    {t("keyword.modal.clear")}
+                  </Button>
+                )}
+              </div>
+              <div className={styles.periodRow}>
+                <form.Field name="from">
+                  {(field) => (
+                    <div className={styles.dateField}>
+                      <Input
+                        type="date"
+                        value={field.state.value}
+                        aria-label={t("keyword.modal.from")}
+                        onChange={(event) => field.handleChange(event.target.value)}
+                      />
+                    </div>
+                  )}
+                </form.Field>
+                <span className={styles.periodSep}>{t("keyword.modal.periodSep")}</span>
+                <form.Field name="to">
+                  {(field) => (
+                    <div className={styles.dateField}>
+                      <Input
+                        type="date"
+                        value={field.state.value}
+                        aria-label={t("keyword.modal.to")}
+                        invalid={periodBad}
+                        aria-describedby={periodBad ? periodErrorId : undefined}
+                        onChange={(event) => field.handleChange(event.target.value)}
+                      />
+                    </div>
+                  )}
+                </form.Field>
+              </div>
+              {periodBad && (
+                <p id={periodErrorId} className={styles.periodError}>
+                  {t("keyword.modal.periodError")}
+                </p>
+              )}
+            </div>
+          );
+        }}
+      </form.Subscribe>
+
+      <form.Field name="channels">
+        {(field) => {
+          const selected = field.state.value;
+          const toggle = (id: string) =>
+            field.handleChange(
+              selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
+            );
+          return (
+            <div>
+              <div className={styles.fieldHead}>
+                <span className={styles.fieldLabel}>{t("keyword.modal.channels")}</span>
+                <Badge>{t("keyword.modal.optionalMulti")}</Badge>
+                {selected.length > 0 ? (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    className={styles.fieldClear}
+                    onClick={() => field.handleChange([])}
+                  >
+                    {t("keyword.modal.clearSelection")}
+                  </Button>
+                ) : (
+                  <span className={styles.fieldHint}>{t("keyword.modal.channelsHint")}</span>
+                )}
+              </div>
+              {CHANNEL_TYPES.map((channelType) => {
+                const group = props.channels.filter((channel) => channel.type === channelType);
+                if (group.length === 0) {
+                  return null;
+                }
+                return (
+                  <div key={channelType} className={styles.bandGroup}>
+                    <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
+                    <div className={styles.channelGrid}>
+                      {group.map((channel) => (
+                        <Chip
+                          key={channel.id}
+                          selected={selected.includes(channel.id)}
+                          onClick={() => toggle(channel.id)}
+                        >
+                          {channel.services[0] && (
+                            <ChannelBadge service={channel.services[0]} size="xs" />
+                          )}
+                          <span className={styles.channelName}>{channel.name}</span>
+                        </Chip>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        }}
+      </form.Field>
+
+      <form.Field name="genres">
+        {(field) => {
+          const selected = field.state.value;
+          const toggle = (lv1: number) =>
+            field.handleChange(
+              selected.includes(lv1) ? selected.filter((x) => x !== lv1) : [...selected, lv1],
+            );
+          return (
+            <div>
+              <div className={styles.fieldHead}>
+                <span className={styles.fieldLabel}>{t("keyword.modal.genres")}</span>
+                <Badge>{t("keyword.modal.optionalMulti")}</Badge>
+                {selected.length > 0 ? (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    className={styles.fieldClear}
+                    onClick={() => field.handleChange([])}
+                  >
+                    {t("keyword.modal.clearSelection")}
+                  </Button>
+                ) : (
+                  <span className={styles.fieldHint}>{t("keyword.modal.genresHint")}</span>
+                )}
+              </div>
+              <div className={styles.genrePick}>
+                {GENRES.map((genre) => {
+                  const on = selected.includes(genre.lv1);
+                  const v = genreVars(genre.key);
+                  return (
+                    <Chip
+                      key={genre.lv1}
+                      selected={on}
+                      dotColor={v.strong}
+                      onClick={() => toggle(genre.lv1)}
+                    >
+                      {t(`genre.${genre.key}`)}
+                    </Chip>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        }}
+      </form.Field>
+
+      <form.Subscribe selector={(s) => s.values}>
+        {(values) => {
+          const draft = toInput(values, true);
+          const normalized = draft.keyword;
+          const matches =
+            normalized === ""
+              ? []
+              : props.upcoming.filter((entry) => matchesKeywordRule(draft, entry.target));
+          return (
+            <div className={styles.preview}>
+              <div className={styles.previewHead}>
+                <Icon name="search" size={14} />
+                <span>{t("keyword.modal.preview.title")}</span>
+                <span
+                  className={`${styles.previewCount} ${
+                    matches.length === 0 ? styles.previewZero : ""
+                  }`}
+                >
+                  {normalized === ""
+                    ? "—"
+                    : t("keyword.modal.preview.count", {
+                        count: matches.length,
+                      })}
+                </span>
+              </div>
+              {normalized === "" ? (
+                <div className={styles.previewEmpty}>{t("keyword.modal.preview.noKeyword")}</div>
+              ) : matches.length === 0 ? (
+                <div className={styles.previewEmpty}>{t("keyword.modal.preview.noMatch")}</div>
+              ) : (
+                <ul className={styles.previewList}>
+                  {matches.slice(0, PREVIEW_LIMIT).map((entry) => (
+                    <li key={entry.program.id} className={styles.previewRow}>
+                      <span className={styles.previewWhen}>
+                        {formatMd(entry.program.startAt)}({formatWeekday(entry.program.startAt)}){" "}
+                        {formatHm(entry.program.startAt)}
+                      </span>
+                      {entry.service && <ChannelBadge service={entry.service} size="xs" />}
+                      <span className={styles.previewTitle}>{entry.program.name}</span>
+                    </li>
+                  ))}
+                  {matches.length > PREVIEW_LIMIT && (
+                    <li className={styles.previewMore}>
+                      {t("keyword.modal.preview.more", {
+                        count: matches.length - PREVIEW_LIMIT,
+                      })}
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
+          );
+        }}
+      </form.Subscribe>
+    </Dialog>
   );
 }

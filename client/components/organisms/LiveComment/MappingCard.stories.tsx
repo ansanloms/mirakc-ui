@@ -1,8 +1,6 @@
-import { userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import MappingCard from "./MappingCard.tsx";
 import List from "../../molecules/List.tsx";
-import { t } from "../../../locales/i18n.ts";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
 
 const channel = sampleChannelGroups.find((c) => c.id === "27");
@@ -79,12 +77,5 @@ export const NoAssignments: Story = {
       enabled: true,
       createdAt: 0,
     },
-  },
-};
-
-/** 削除の確認中。行の中で末尾が入れ替わる。 */
-export const Confirming: Story = {
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByLabelText(t("liveComment.card.remove")));
   },
 };

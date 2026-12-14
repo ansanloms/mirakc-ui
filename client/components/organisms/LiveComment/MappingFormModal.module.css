@@ -1,42 +1,13 @@
 @import url("../../../assets/styles/media.css");
 
-/* atoms/Modal の .content の中で本文のみスクロール、フッターを固定する。
-   RuleFormModal と同じ構造 (min-height: 0 が無いと flex item が縮まない)。 */
-.form {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  max-height: inherit;
-}
-
-.body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 2.4rem 2.4rem 2rem;
-}
-
-.title {
-  margin: 0 0 0.4rem;
-  padding-right: calc(var(--control-height) + var(--space-2));
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 0.02rem;
-}
-
 .lead {
   margin: 0;
-  padding-right: calc(var(--control-height) + var(--space-2));
-  font-size: 1.2rem;
+  font-size: var(--font-size-caption);
   color: var(--color-text-dim);
   font-weight: 500;
 }
 
 /* ---- フィールド共通 ---- */
-.field {
-  margin-top: 2rem;
-}
-
 .fieldHead {
   display: flex;
   align-items: baseline;
@@ -45,7 +16,7 @@
 }
 
 .fieldLabel {
-  font-size: 1.2rem;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   color: var(--color-text-faint);
   letter-spacing: 0.1rem;
@@ -127,9 +98,9 @@
 .empty {
   padding: 2rem;
   border: 1.5px dashed var(--color-border-strong);
-  border-radius: 1.2rem;
+  border-radius: var(--radius-3);
   text-align: center;
-  font-size: 1.2rem;
+  font-size: var(--font-size-caption);
   color: var(--color-text-faint);
   font-weight: 500;
 }
@@ -139,24 +110,10 @@
 }
 
 .fieldError {
-  font-size: 1.2rem;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: var(--color-now);
   margin: 0.8rem 0 0;
-}
-
-/* ---- フッター (スクロール領域の外に固定) ---- */
-.foot {
-  flex: 0 0 auto;
-  display: flex;
-  gap: 0.8rem;
-  padding: 1.6rem 2.4rem 2rem;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.save {
-  flex: 1 1 auto;
 }
 
 /* ===== mobile ===== */

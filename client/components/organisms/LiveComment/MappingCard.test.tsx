@@ -83,21 +83,16 @@ describe("MappingCard", () => {
     expect(props.onEdit).toHaveBeenCalledTimes(1);
   });
 
-  it("削除はインライン確認を経て onRemove が発火する", () => {
+  it("ゴミ箱で onRemove が発火する", () => {
     const { props } = setup();
     fireEvent.click(screen.getByLabelText(t("liveComment.card.remove")));
-    expect(screen.getByText(t("liveComment.card.confirm"))).toBeTruthy();
-    expect(props.onRemove).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByText(t("liveComment.card.confirmRemove")));
     expect(props.onRemove).toHaveBeenCalledTimes(1);
   });
 
-  it("削除確認は取消で戻せる", () => {
-    const { props } = setup();
+  it("ゴミ箱を押しても行の中に確認を出さない", () => {
+    setup();
     fireEvent.click(screen.getByLabelText(t("liveComment.card.remove")));
-    fireEvent.click(screen.getByText(t("liveComment.card.confirmCancel")));
-    expect(screen.queryByText(t("liveComment.card.confirm"))).toBeNull();
-    expect(props.onRemove).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(t("liveComment.card.edit"))).toBeTruthy();
+    expect(screen.getByLabelText(t("liveComment.card.remove"))).toBeTruthy();
   });
 });

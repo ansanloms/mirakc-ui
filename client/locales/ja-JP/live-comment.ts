@@ -51,9 +51,10 @@ export default {
     assignment: "{{source}} {{id}}",
     edit: "編集",
     remove: "削除",
-    confirm: "削除しますか？",
-    confirmRemove: "削除",
-    confirmCancel: "キャンセル",
+  },
+
+  removeDialog: {
+    title: "「{{channel}}」の対応を削除しますか？",
   },
 
   modal: {

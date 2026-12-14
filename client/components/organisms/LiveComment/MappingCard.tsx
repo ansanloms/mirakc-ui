@@ -1,14 +1,11 @@
-import { useState } from "react";
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import type { ChannelGroup } from "../../../lib/service.ts";
 import { COMMENT_SOURCE_ORDER, commentSourceLabel } from "../../../lib/comment-source.ts";
-import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import ListRow from "../../molecules/ListRow.tsx";
 import { t } from "../../../locales/i18n.ts";
-import styles from "./MappingCard.module.css";
 
 type Props = {
   /** 表示する割り当て。 */
@@ -23,7 +20,7 @@ type Props = {
   /** 編集モーダルを開く。 */
   onEdit: () => void;
 
-  /** 割り当てを削除する (インライン確認の「削除」確定時)。 */
+  /** 割り当てを削除する (ゴミ箱を押したとき。確認は template のダイアログが出す)。 */
   onRemove: () => void;
 
   /** 更新処理中などで操作を受け付けない状態。 */
@@ -56,11 +53,10 @@ function mappingCaption(mapping: LiveCommentMapping): string {
 
 /**
  * 実況コメント割り当ての行。有効/停止スイッチ・チャンネル (バッジ + 名前)・
- * 取得元ごとの実況チャンネル ID の補足文・編集・削除 (インライン確認) を持つ。
+ * 取得元ごとの実況チャンネル ID の補足文・編集・削除 (確認は template のダイアログ) を持つ。
  * RuleCard (キーワード録画) と同じ構成。
  */
 export default function MappingCard(props: Props) {
-  const [confirming, setConfirming] = useState(false);
   const mapping = props.mapping;
   const service = props.channel?.services[0];
   const channelName = props.channel?.name ?? mapping.channel;
@@ -83,33 +79,21 @@ export default function MappingCard(props: Props) {
       title={channelName}
       caption={mappingCaption(mapping)}
       trailing={
-        confirming ? (
-          <>
-            <span className={styles.confirmText}>{t("liveComment.card.confirm")}</span>
-            <Button variant="danger" size="sm" disabled={props.disabled} onClick={props.onRemove}>
-              {t("liveComment.card.confirmRemove")}
-            </Button>
-            <Button size="sm" onClick={() => setConfirming(false)}>
-              {t("liveComment.card.confirmCancel")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <IconButton
-              icon="pencil"
-              label={t("liveComment.card.edit")}
-              disabled={props.disabled}
-              onClick={props.onEdit}
-            />
-            <IconButton
-              icon="trash-2"
-              label={t("liveComment.card.remove")}
-              danger
-              disabled={props.disabled}
-              onClick={() => setConfirming(true)}
-            />
-          </>
-        )
+        <>
+          <IconButton
+            icon="pencil"
+            label={t("liveComment.card.edit")}
+            disabled={props.disabled}
+            onClick={props.onEdit}
+          />
+          <IconButton
+            icon="trash-2"
+            label={t("liveComment.card.remove")}
+            danger
+            disabled={props.disabled}
+            onClick={props.onRemove}
+          />
+        </>
       }
     />
   );
