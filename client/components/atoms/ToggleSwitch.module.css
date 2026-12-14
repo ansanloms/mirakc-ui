@@ -18,7 +18,7 @@
     height: 1.6rem;
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+    box-shadow: 0 0 0.4rem rgb(0 0 0 / 30%);
     transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 

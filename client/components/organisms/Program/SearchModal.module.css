@@ -99,7 +99,7 @@
 .filterTabActive {
   background: var(--color-surface);
   color: var(--color-accent);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+  box-shadow: 0 0 0.4rem rgb(0 0 0 / 10%);
 }
 
 .filterCount {

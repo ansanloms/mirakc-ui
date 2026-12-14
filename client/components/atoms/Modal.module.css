@@ -29,7 +29,7 @@
   &::backdrop {
     opacity: 0;
     background: var(--color-scrim);
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(0.4rem);
     transition:
       opacity 0.18s ease,
       overlay 0.18s ease allow-discrete,
