@@ -9,10 +9,11 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/main.ts",
     "check": "tsc --noEmit",
-    "lint": "run-s lint:oxlint lint:oxfmt lint:openapi",
+    "lint": "run-s lint:oxlint lint:oxfmt lint:openapi lint:textlint",
     "lint:oxlint": "oxlint",
     "lint:oxfmt": "oxfmt --check",
     "lint:openapi": "npm run openapi && redocly lint ./dist/openapi.json --config ./redocly.yaml",
+    "lint:textlint": "npm run openapi && textlint ./dist/openapi.yaml",
     "openapi": "node bin/openapi.ts",
     "fix": "run-s fix:oxlint fix:oxfmt",
     "fix:oxlint": "oxlint --fix",
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@ansanloms/redocly-plugins": "github:ansanloms/redocly-plugins#0.5.1",
+    "@ansanloms/textlint-plugin-yaml-keys": "github:ansanloms/textlint-plugin-yaml-keys#0.4.0",
     "@redocly/cli": "2.87.0",
     "@storybook/react-vite": "11.0.2",
     "@tanstack/react-form": "1.33.6",
@@ -43,6 +45,7 @@
     "@tanstack/router-plugin": "1.170.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
+    "@textlint-ja/textlint-rule-preset-ai-writing": "1.7.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -62,10 +65,15 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "11.0.2",
+    "textlint": "16.1.4",
+    "textlint-rule-preset-ja-spacing": "3.1.0",
+    "textlint-rule-preset-ja-technical-writing": "12.1.0",
+    "textlint-rule-preset-jtf-style": "3.1.0",
     "typescript": "6.0.3",
     "vite": "8.4.1",
     "vite-plugin-svgr": "5.2.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   },
   "overrides": {
     "openapi-typescript": {

@@ -14,7 +14,8 @@
 
 - 純粋共有モジュール: `server/lib/` のうち client も実行時に import するモジュール（`quality.ts`・`keyword-rules.ts`・`notification-settings.ts`・`live-comment-settings.ts`・`comments/types.ts`・`schemas/*` 等）は、ブラウザでも動くよう、`node:` モジュールなどランタイム固有の API に依存させない。入力の検証と判定は、server と client で同じロジックを使う。
 - 内部 API の単一ソース: 内部 API の型と構造検証は、`server/lib/schemas/` の valibot スキーマを単一ソースとする。スキーマは `valibot`・`server/lib/quality.ts`・同ディレクトリ以外を import しない。理由: client も実行時に import するため。
-- OpenAPI: route の `describeRoute` から `npm run openapi` で `dist/openapi.json`（gitignore 対象）に書き出す。`npm run lint` に含まれる `lint:openapi` が、これを redocly（`redocly.yaml`）で検査する。
+- OpenAPI: route の `describeRoute` から `npm run openapi` で `dist/openapi.json` と `dist/openapi.yaml`（どちらも gitignore 対象）に書き出す。`npm run lint` に含まれる `lint:openapi` が、JSON を redocly（`redocly.yaml`）で検査する。同じく `lint:textlint` が、YAML の `description`・`summary` を textlint（`.textlintrc.cjs`）で検査する。
+  - YAML では `description`・`summary` を block scalar で書く（`server/openapi/yaml.ts`）。理由: textlint の plugin は引用符付きの値を検査しないため。
 - スキーマに入れないもの: valibot の transform（`v.trim`・`v.transform`）と `v.check`。理由: `@valibot/to-json-schema` が変換できず、OpenAPI の書き出しが失敗するため。trim 等は lib の `refineXxx` で行う。
 - route を組む関数の型注釈: `createXxxRoutes`・`createApp` の戻り値に `: Hono` と書かない。理由: 書くと route の型が空になり、client の `hc<AppType>` が使う型が失われるため。
 - 画質プリセット: `server/lib/quality.ts` が単一ソース。client と server の両方がここを参照する。
@@ -39,4 +40,4 @@
 - TanStack Router の生成 import: `vite.config.ts` の `tanstackRouter({ addExtensions: true })` で `routeTree.gen.ts` の import に `.tsx` を付与する。理由: `tsconfig.json` の `allowImportingTsExtensions` と揃え、拡張子付きの import で統一するため。`client/main.tsx` の `routeTree.gen.ts` import も拡張子付きにする。
 - mpegts.js: `1.8.2` 以上を使う（`1.8.0` は `github:` 依存を持ち、npm で入らない）。
 - Node のバージョン: `.node-version`、`Dockerfile` の `FROM docker.io/node:<version>-bookworm-slim`（2 箇所）、`package.json` の `engines` を揃える。上げる際は同時に更新する。CI（`.github/workflows/check.yml`）は `.node-version` を読む。
-- `@ansanloms/redocly-plugins`: git 依存（`github:ansanloms/redocly-plugins#<tag>`）。版を上げるときは、`package.json` のタグを手で書き換えて `npm install` で `package-lock.json` を更新する。
+- `@ansanloms/redocly-plugins`・`@ansanloms/textlint-plugin-yaml-keys`: git 依存（`github:ansanloms/<repo>#<tag>`）。版を上げるときは、`package.json` のタグを手で書き換えて `npm install` で `package-lock.json` を更新する。
