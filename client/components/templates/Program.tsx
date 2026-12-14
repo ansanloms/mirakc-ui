@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { type ChannelType, channelTypeLabel, sortServices } from "../../lib/service.ts";
 import { startOfHourEpochMs } from "../../lib/datetime.ts";
 import { t } from "../../locales/i18n.ts";
 import ProgramToolbar from "../organisms/Program/Toolbar.tsx";
 import ProgramTable from "../organisms/Program/Table.tsx";
+import Button from "../atoms/Button.tsx";
+import Skeleton from "../atoms/Skeleton.tsx";
 import State from "../molecules/State.tsx";
 import styles from "./Program.module.css";
 
@@ -12,7 +14,26 @@ type Program = components["schemas"]["MirakurunProgram"];
 type Service = components["schemas"]["MirakurunService"];
 type Schedule = components["schemas"]["WebRecordingSchedule"];
 
+/** 読み込み中の骨組み。局の数が分からないので 6 列に固定し、列ごとに高さを変える。 */
+const SKELETON_COLUMNS = [
+  ["5.6rem", "15.2rem", "9.6rem", "20rem", "12rem"],
+  ["12rem", "8rem", "22rem", "9.6rem", "14rem"],
+  ["20rem", "9.6rem", "9.6rem", "15.2rem", "8rem"],
+  ["8rem", "22rem", "12rem", "9.6rem", "15.2rem"],
+  ["15.2rem", "9.6rem", "15.2rem", "12rem", "9.6rem"],
+  ["9.6rem", "12rem", "20rem", "8rem", "15.2rem"],
+];
+
 type Props = {
+  /** 取得の状態。どの状態でもツールバーは出す。 */
+  status: "loading" | "error" | "ready";
+
+  /** 取得の失敗から再試行する (error で出す「再試行」)。 */
+  onRetry: () => void;
+
+  /** 「現在」を押したとき。表示を今の時刻へ戻す。 */
+  onNow: () => void;
+
   /** 配局一覧。 */
   services: Service[];
 
@@ -50,6 +71,15 @@ type Props = {
  */
 export default function Program(props: Props) {
   const channelType = props.channelType;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 「現在」= 表の縦のスクロールを先頭 (今の時の頭) へ戻す。横は動かさない。
+  const handleNow = () => {
+    props.onNow();
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  };
 
   // targetDate の「時」の先頭を起点に 24 時間分。
   const displayFromMs = startOfHourEpochMs(props.targetDate.epochMilliseconds);
@@ -66,9 +96,34 @@ export default function Program(props: Props) {
         onChangeDate={props.setTargetDate}
         channelType={channelType}
         onChangeChannelType={props.onChangeChannelType}
+        onNow={handleNow}
       />
       <div className={styles.stage}>
-        {filteredServices.length === 0 ? (
+        {props.status === "loading" ? (
+          <div className={styles.skeleton} role="status" aria-label={t("program.loading")}>
+            <div className={styles.skeletonTime} />
+            {SKELETON_COLUMNS.map((heights, i) => (
+              <div key={i} className={styles.skeletonColumn}>
+                <Skeleton height="2.4rem" className={styles.skeletonHead} />
+                {heights.map((height, j) => (
+                  <Skeleton key={j} height={height} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : props.status === "error" ? (
+          <State
+            variant="error"
+            card={false}
+            title={t("program.error.title")}
+            description={t("program.error.description")}
+            action={
+              <Button icon="refresh-cw" onClick={props.onRetry}>
+                {t("common.retry")}
+              </Button>
+            }
+          />
+        ) : filteredServices.length === 0 ? (
           <State
             card={false}
             title={t("program.empty.title", {
@@ -87,6 +142,7 @@ export default function Program(props: Props) {
             displayToMs={displayToMs}
             setProgram={props.onSelectProgram}
             currentDate={props.currentDate}
+            scrollRef={scrollRef}
           />
         )}
         {props.children}

@@ -16,6 +16,9 @@ const programs = buildSamplePrograms(now);
 function setup(overrides: Partial<Parameters<typeof Program>[0]> = {}) {
   return renderWithRouter(
     <Program
+      status="ready"
+      onRetry={() => {}}
+      onNow={() => {}}
       services={sampleServices}
       programs={programs}
       recordingSchedules={sampleSchedules}
@@ -58,6 +61,41 @@ describe("Program template", () => {
     ).toBeTruthy();
   });
 
+  it("空の文言は放送波で変わる", async () => {
+    setup({ services: [], channelType: "BS" });
+    expect(await screen.findByText(t("program.empty.title", { channelType: "BS" }))).toBeTruthy();
+  });
+
+  it("どの状態でもツールバーを出す", async () => {
+    for (const status of ["loading", "error", "ready"] as const) {
+      const { unmount } = setup({ status });
+      expect(await screen.findByText(t("program.channelType.BS"))).toBeTruthy();
+      expect(screen.getByRole("button", { name: t("program.now") })).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it("loading は role=status の骨組みを出し、表は出さない", async () => {
+    setup({ status: "loading" });
+    expect(await screen.findByRole("status", { name: t("program.loading") })).toBeTruthy();
+    expect(screen.queryByText("NHK総合")).toBeNull();
+  });
+
+  it("error は再試行を出し、押すと onRetry が発火する", async () => {
+    const onRetry = vi.fn();
+    setup({ status: "error", onRetry });
+    expect(await screen.findByText(t("program.error.title"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("common.retry") }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("「現在」を押すと onNow が発火する", async () => {
+    const onNow = vi.fn();
+    setup({ onNow });
+    fireEvent.click(await screen.findByRole("button", { name: t("program.now") }));
+    expect(onNow).toHaveBeenCalledTimes(1);
+  });
+
   it("channel type タブのクリックで onChangeChannelType が発火する", async () => {
     const onChangeChannelType = vi.fn();
     setup({ onChangeChannelType });
@@ -72,5 +110,19 @@ describe("Program template", () => {
     fireEvent.click(await screen.findByText("ニュース７"));
     expect(onSelectProgram).toHaveBeenCalledTimes(1);
     expect(onSelectProgram.mock.calls[0][0].name).toBe("ニュース７");
+  });
+
+  it("「現在」を押すと表の縦のスクロールだけ先頭へ戻る", async () => {
+    const onNow = vi.fn();
+    const { container } = setup({ onNow });
+    await screen.findByText("NHK総合");
+    const scroller = container.querySelector<HTMLElement>('[class*="scroll"]');
+    expect(scroller).not.toBeNull();
+    scroller!.scrollTop = 300;
+    scroller!.scrollLeft = 120;
+    fireEvent.click(screen.getByRole("button", { name: t("program.now") }));
+    expect(onNow).toHaveBeenCalledTimes(1);
+    expect(scroller!.scrollTop).toBe(0);
+    expect(scroller!.scrollLeft).toBe(120);
   });
 });

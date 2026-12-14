@@ -8,14 +8,23 @@
   @media (--mobile) {
     /* toolbar の flex-wrap 内で日付ナビを先頭に並べる。 */
     order: 1;
+    flex: 1 1 0;
   }
 }
 
 .datePick {
   position: relative;
+
+  @media (--mobile) {
+    flex: 1 1 0;
+  }
 }
 
 .dateCur {
   min-width: 15.2rem;
   font-variant-numeric: tabular-nums;
+
+  @media (--mobile) {
+    width: 100%;
+  }
 }

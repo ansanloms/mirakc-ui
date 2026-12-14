@@ -21,6 +21,9 @@ const meta = {
   parameters: { layout: "fullscreen" },
   decorators: [withContentFrame, withRouter],
   args: {
+    status: "ready",
+    onRetry: () => {},
+    onNow: () => {},
     services: sampleServices,
     programs: samplePrograms,
     recordingSchedules: sampleSchedules,
@@ -44,6 +47,15 @@ export const BS: Story = { args: { channelType: "BS" } };
 
 /** 該当する放送局が無い (State を親いっぱいに出す)。 */
 export const Empty: Story = { args: { services: [] } };
+
+/** 該当する放送局が無い (BS)。 */
+export const EmptyBS: Story = { args: { services: [], channelType: "BS" } };
+
+/** 取得中。表の骨組みを出す。 */
+export const Loading: Story = { args: { status: "loading" } };
+
+/** 取得に失敗した。再試行を出す。 */
+export const Error: Story = { args: { status: "error" } };
 
 // README スクリーンショット用の共有 args。架空の局・番組のみ (実 TV 情報を出さない)。
 // 番組・グリッド原点・現在時刻ラインを固定基準時刻 (DEMO_BASE_MS) に揃え、開いた時刻に

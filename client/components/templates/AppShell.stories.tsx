@@ -58,6 +58,9 @@ export const Program: Story = {
   render: (args) => (
     <AppShell {...args}>
       <ProgramTemplate
+        status="ready"
+        onRetry={() => {}}
+        onNow={() => {}}
         services={sampleServices}
         programs={samplePrograms}
         recordingSchedules={sampleSchedules}
