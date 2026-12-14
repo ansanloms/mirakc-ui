@@ -46,8 +46,3 @@
 - 「瞬間」（番組の開始・終了時刻など）は epoch ミリ秒（number）で受け取り、`client/lib/datetime.ts` の関数で整形・比較する。URL 状態（`?d=` のタイムスタンプ等）も epoch ms のままにする。
 - 「日（カレンダー日）」を前後させる入出力（日付ピッカー等）の型は `Temporal.ZonedDateTime` にする。`Temporal.PlainDate` は使わない。理由: TZ を落とし、epoch ms との変換が曖昧になる。
 - 曜日・月名などロケール依存の表記は `Intl`（`Temporal.*.toLocaleString({ weekday: "short" })` 等）に委ねる。手書きの曜日配列は作らない。ロケールは `client/locales/i18n.ts` の `locale` を渡す。
-
-## TDD
-
-- 実装は TDD で進める。失敗するテストで仕様（props の出し分け・状態分岐・境界条件）を固定してから実装する。
-- 既存コードの修正も、失敗するテストで再現してから直す。
