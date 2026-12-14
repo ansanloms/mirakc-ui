@@ -79,5 +79,6 @@ export function createDefinitionApp() {
     notificationTestSender: { sendTestNtfy: unused, sendTestDiscord: unused },
     liveCommentSettings: { list: unused, add: unused, update: unused, remove: unused },
     comments: { mirakcApiUrl: undefined, sources: [] },
+    transcode: { mirakcApiUrl: undefined },
   });
 }

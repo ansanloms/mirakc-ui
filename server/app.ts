@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { createMirakcProxy, type MirakcProxyOptions } from "./routes/mirakc.ts";
-import { transcode } from "./routes/transcode.ts";
+import { createTranscodeRoutes, type TranscodeRouteDeps } from "./routes/transcode.ts";
 import {
   createKeywordRulesRoutes,
   type KeywordRuleStoreLike,
@@ -27,6 +27,7 @@ export type AppDeps = {
   notificationTestSender: NotificationTestSender;
   liveCommentSettings: LiveCommentMappingStoreLike;
   comments: CommentsRouteDeps;
+  transcode: TranscodeRouteDeps;
   /** SPA の静的配信元 (Vite のビルド成果物)。既定は ./client/dist。 */
   staticRoot?: string;
 };
@@ -42,7 +43,7 @@ export function createApp(deps: AppDeps) {
       // mirakc バックエンドへのプロキシ。OpenAPI には出さない。
       .route("/api/mirakc", createMirakcProxy(deps.mirakcProxy))
       // ライブ視聴のトランスコード配信 (mirakc → tsreadex → ffmpeg → MPEG-TS)。
-      .route("/api/transcode", transcode)
+      .route("/api/transcode", createTranscodeRoutes(deps.transcode))
       // キーワード自動録画ルールの CRUD。
       .route(
         "/api/keyword-rules",
