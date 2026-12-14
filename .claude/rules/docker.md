@@ -7,10 +7,10 @@
 起動経路は 2 つあり、並行して運用する。
 
 - 公開イメージ (`ghcr.io/ansanloms/mirakc-ui`) から起動する: 手順は `README.md` の Install。
-- clone したリポジトリから起動する: リポジトリ直下の `compose.yaml` を使う。
-  - `.env.example` を `.env` にコピーして `MIRAKC_URL` を設定し、`docker compose up -d --build` で起動する。`--build` を付けるのは、`git pull` の後にイメージを作り直すため。付けないと、キャッシュ済みの古いイメージが動き続ける。`MIRAKC_URL` が未設定または空のときは、compose が変数展開の段階でエラーにして起動しない（`compose.yaml` の `${MIRAKC_URL:?...}`）。この展開は `down`・`logs` 等の他のサブコマンドでも行われる。
-  - `.env` からコンテナへ渡すのは `MIRAKC_URL` と `TZ` だけである（`compose.yaml` の `environment:`）。`.env.example` のその他の変数（`VIDEO_ENCODER`・`API_PORT` 等）はコンテナに渡らない。そのため `.env` で `API_PORT` を設定しても、コンテナのポートは変わらない。コンテナは 8000 で待ち受け、`8000:8000` で公開する。
-  - `/app/data` には名前を固定した volume `mirakc-ui-data` を mount する。
+- clone したリポジトリから起動する: `.env` に `MIRAKC_URL` を設定し、`docker compose up -d --build` で起動する。
+  - `--build` を付けないと、`git pull` の後もキャッシュ済みの古いイメージが動き続ける。
+  - `MIRAKC_URL` が未設定または空だと、compose は変数展開の段階でエラーにする。`down`・`logs` 等の他のサブコマンドでも同じ。
+  - `.env` からコンテナへ渡すのは `MIRAKC_URL` と `TZ` だけ。`API_PORT` 等を `.env` に書いても、コンテナには渡らない。
 
 ## タイムゾーン
 
@@ -24,16 +24,7 @@
 
 ## `$BUILDPLATFORM` の使い分け
 
-`mirakc-ui-build` ステージは `--platform=$BUILDPLATFORM` にしている。Buildx が実行ホストのネイティブ platform を割り当てるため、次の 2 つが両立する。
-
-- CI (amd64 runner): `$BUILDPLATFORM` は `linux/amd64` に解決される → QEMU を介さずにビルド
-- Raspberry Pi (arm64 ホスト): `$BUILDPLATFORM` は `linux/arm64` に解決される → ネイティブビルド
-
-過去に `--platform=linux/amd64` 固定にしていた時期があるが、QEMU エミュレーションで Vite ビルドが `EISDIR` になる問題の回避が目的だった（[fe770ad](https://github.com/ansanloms/mirakc-ui/commit/fe770ad), [c5ee238](https://github.com/ansanloms/mirakc-ui/commit/c5ee238)）。現在は `$BUILDPLATFORM` 化で両対応（[#14](https://github.com/ansanloms/mirakc-ui/pull/14)）。
-
-## トランスコード層の設計方針
-
-Dockerfile は mirakc-ui 内部で ffmpeg/tsreadex を実行する前提で tsreadex/ffmpeg を同梱する。トランスコード層を外部コンテナに分離する案は image/publish 系統が二重化するコストが過大なため見送り、1 イメージで watch まで完結する内蔵構成で確定した（[#16](https://github.com/ansanloms/mirakc-ui/issues/16)）。
+`mirakc-ui-build` ステージは `--platform=$BUILDPLATFORM` にする。理由: CI (amd64) でも Raspberry Pi (arm64) でも、QEMU を介さずネイティブでビルドするため。QEMU エミュレーション上の Vite ビルドは `EISDIR` で失敗する（[#14](https://github.com/ansanloms/mirakc-ui/pull/14)）。
 
 ## ハードウェアエンコード
 

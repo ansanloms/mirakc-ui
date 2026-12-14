@@ -2,8 +2,6 @@
 
 ## React / TanStack の hook 規約
 
-- **render body 内で `setState` を呼ばない**。`useEffect` に寄せる。理由: React のアンチパターン。
-- **リスト要素には `key` prop を必ず指定する**。`key={stableId}` を付ける。理由: 指定しないと、`Array.map()` で `<li>` 等を返すときに差分計算が狂う。
 - サーバー状態は `$api.useQuery`・`$api.useMutation`（TanStack Query, `client/lib/api/client.ts`）で扱い、`{ data, isPending, isError, error }` で分岐する。自前の loading・initialized フラグは持たない。mutation 後の再取得は `queryClient.invalidateQueries({ queryKey: ["get", "/x"] })`。
 - URL 状態は TanStack Router の `validateSearch` + `useNavigate` に寄せる。`history.pushState` の手書きはしない。
 - 非同期初期化の stale closure 対策には `useRef` を使う。`Player.tsx` の mpegts・aribb24 初期化では `destroyed` フラグと ref で cleanup タイミングを管理する。React StrictMode の double-effect（effect が 2 回走る）に注意し、cleanup を冪等にする。
@@ -53,15 +51,11 @@ HEAD 要求では配信用の ffmpeg・tsreadex を起動しない。Hono は HE
 
 ## 動作確認
 
-型チェック・lint・ユニットテストは、UI とストリームの挙動までは見ない。UI/ストリーム挙動を変えたら、ブラウザで目視すること。
+型チェック・lint・ユニットテストは、UI とストリームの挙動までは見ない。UI・ストリームの挙動を変えたら、ブラウザで目視する。
 
-1. ホスト名経由のアクセス: Raspberry Pi 等のリモート環境で開発する場合は `VITE_ALLOWED_HOSTS` env を設定した上で `http://<host>:5173/` にブラウザでアクセス。
-2. ブラウザ DevTools で検証: 次のタブを観察する。
-   - Console タブ: エラー・警告
-   - Network タブ: API リクエストのステータス、ストリームの `Content-Type`
-   - Elements タブ: `<video>`・`<canvas>`
-3. サーバログの確認: `npm run dev` ではターミナル出力、`compose.yaml` で起動した場合は `docker compose logs app`。tsreadex・ffmpeg・encoder-probe の stderr は `[tsreadex]`・`[ffmpeg]`・`[encoder-probe <name>]` のプレフィックス付きで出る。
-4. サービスプロセスの確認: `pgrep -af 'ffmpeg|tsreadex'` でゾンビ子プロセスの有無を確認する。client 切断後も残っている場合はクリーンアップが効いていない。
+- リモート環境 (Raspberry Pi 等) で開発する場合は、`VITE_ALLOWED_HOSTS` を設定して `http://<host>:5173/` を開く。
+- tsreadex・ffmpeg・encoder-probe の stderr は、サーバログに `[tsreadex]`・`[ffmpeg]`・`[encoder-probe <name>]` のプレフィックス付きで出る。
+- client の切断後に `pgrep -af 'ffmpeg|tsreadex'` で子プロセスが残っていたら、cleanup が効いていない。
 
 ## 既知の制限
 
