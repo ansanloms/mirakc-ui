@@ -133,7 +133,7 @@
   font-size: 1.2rem;
   font-weight: 700;
   background: var(--color-now);
-  color: #fff;
+  color: var(--color-on-now);
 
   &:hover:not(:disabled) {
     filter: brightness(1.06);

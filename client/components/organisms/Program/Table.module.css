@@ -103,7 +103,7 @@
   display: block;
   padding: 0.4rem 0;
   text-align: center;
-  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: 1.6rem;
   color: var(--color-text-dim);
@@ -134,7 +134,7 @@
     filter 0.12s;
 
   &:hover {
-    box-shadow: var(--shadow-prog-hover);
+    box-shadow: var(--shadow-overlay);
     z-index: var(--z-index-grid-cell-hover);
   }
 
@@ -261,10 +261,10 @@
   z-index: var(--z-index-grid-now-chip);
   margin-top: -0.8rem;
   text-align: center;
-  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: 1.2rem;
-  color: #fff;
+  color: var(--color-on-now);
   background: var(--color-now);
   padding: 0;
 }

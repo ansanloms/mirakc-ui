@@ -23,7 +23,7 @@
   align-items: center;
   gap: 0.4rem;
   background: var(--color-now);
-  color: #fff;
+  color: var(--color-on-now);
 }
 
 /* 録画失敗 (rescheduling / failed)。 */

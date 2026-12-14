@@ -71,7 +71,7 @@
   border: 1.5px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
-  font-family: monospace;
+  font-family: var(--font-family-mono);
   font-size: 1.4rem;
   font-weight: 600;
   outline: none;
