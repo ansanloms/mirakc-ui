@@ -2,23 +2,19 @@ import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import {
   isValidDiscordWebhookUrl,
-  isValidNtfyUrl,
   type NotificationSettings,
   refineNotificationSettingsInput,
 } from "../lib/notification-settings.ts";
 import {
   requestPostNotificationSettingsTestDiscordSchema,
-  requestPostNotificationSettingsTestNtfySchema,
   requestPutNotificationSettingsSchema,
   responseGetNotificationSettingsSchema,
   responsePostNotificationSettingsTestDiscordSchema,
-  responsePostNotificationSettingsTestNtfySchema,
   responsePutNotificationSettingsSchema,
 } from "../lib/schemas/notification-settings.ts";
 import {
   notificationSettingsExample,
   testDiscordExample,
-  testNtfyExample,
   testSucceededExample,
 } from "../examples/notification-settings.ts";
 import { body, errorResponse, json } from "./responses.ts";
@@ -34,15 +30,11 @@ export type NotificationSettingsStoreLike = {
   set(settings: NotificationSettings): Promise<NotificationSettings>;
 };
 
-/** ntfy へのテスト送信の宛先。 */
-export type NtfyTestTarget = { url: string; token: string };
-
 /** Discord へのテスト送信の宛先。 */
 export type DiscordTestTarget = { webhookUrl: string };
 
-/** テスト送信の実体 (sendNtfy / sendDiscord のラッパー) を注入する。 */
+/** テスト送信の実体 (sendDiscord のラッパー) を注入する。 */
 export type NotificationTestSender = {
-  sendTestNtfy(target: NtfyTestTarget): Promise<boolean>;
   sendTestDiscord(target: DiscordTestTarget): Promise<boolean>;
 };
 
@@ -57,14 +49,10 @@ const putResponses = {
   200: json("保存成功時。保存後の設定を返す。", responsePutNotificationSettingsSchema, {
     succeeded: notificationSettingsExample,
   }),
-  400: errorResponse("入力が不正な場合。", "url must be a http(s) URL with a topic"),
-};
-const testNtfyResponses = {
-  200: json("送信成功時。", responsePostNotificationSettingsTestNtfySchema, {
-    succeeded: testSucceededExample,
-  }),
-  400: errorResponse("入力が不正な場合。", "url must be a http(s) URL with a topic"),
-  502: errorResponse("ntfy への送信に失敗した場合。", "failed to send test notification"),
+  400: errorResponse(
+    "入力が不正な場合。",
+    "discordWebhookUrl is required when notification is enabled",
+  ),
 };
 const testDiscordResponses = {
   200: json("送信成功時。", responsePostNotificationSettingsTestDiscordSchema, {
@@ -77,11 +65,9 @@ const testDiscordResponses = {
 /**
  * 通知設定の API。`/api/notification-settings` にマウントする。
  *
- * - GET  /              設定 (未保存なら既定値)。token も平文で返す — フォームの
- *                       初期値に必要なため。LAN 内の個人用アプリ前提で許容する
+ * - GET  /              設定 (未保存なら既定値)。discordWebhookUrl も平文で返す —
+ *                       フォームの初期値に必要なため。LAN 内の個人用アプリ前提で許容する
  * - PUT  /              設定の全上書き保存
- * - POST /test/ntfy     ntfy へのテスト送信。body は保存前の draft (url / token)。
- *                       失敗は 502
  * - POST /test/discord  Discord へのテスト送信。body は保存前の draft (webhookUrl)。
  *                       失敗は 502
  */
@@ -97,7 +83,7 @@ export function createNotificationSettingsRoutes(
         operationId: "getApiNotificationSettings",
         summary: "通知設定の取得。",
         description:
-          "ntfy への通知設定を取得する。\n\n未保存の場合は通知をすべて無効にした既定値を返す。`token` は平文で返す。",
+          "Discord への通知設定を取得する。\n\n未保存の場合は通知をすべて無効にした既定値を返す。`discordWebhookUrl` は平文で返す。",
         tags,
         responses: getResponses,
       }),
@@ -111,7 +97,7 @@ export function createNotificationSettingsRoutes(
         operationId: "putApiNotificationSettings",
         summary: "通知設定の保存。",
         description:
-          "ntfy への通知設定を保存する。\n\n全項目を入力で上書きする。イベントのトグルが 1 つでも有効な場合は `url` が必須となる。",
+          "Discord への通知設定を保存する。\n\n全項目を入力で上書きする。イベントのトグルが 1 つでも有効な場合は `discordWebhookUrl` が必須となる。",
         tags,
         requestBody: body(
           requestPutNotificationSettingsSchema,
@@ -128,38 +114,6 @@ export function createNotificationSettingsRoutes(
           return c.json({ error: refined.error }, 400);
         }
         return c.json(await store.set(refined.input), 200);
-      },
-    )
-    .post(
-      "/test/ntfy",
-      requireJsonBody,
-      validateJson(requestPostNotificationSettingsTestNtfySchema),
-      describeRoute({
-        operationId: "postApiNotificationSettingsTestNtfy",
-        summary: "ntfy へのテスト通知の送信。",
-        description:
-          "ntfy へテスト通知を送信する。\n\n保存前の入力値である `url` と `token` を受け取り、実際に ntfy へ送信する。送信に失敗した場合は 502 を返す。",
-        tags,
-        requestBody: body(
-          requestPostNotificationSettingsTestNtfySchema,
-          "送信先。保存前の ntfy の入力値を受け取る。",
-          { normal: testNtfyExample },
-        ),
-        responses: testNtfyResponses,
-      }),
-      async (c): Promise<ResponsesOf<typeof testNtfyResponses>> => {
-        const input = c.req.valid("json");
-        const url = input.url.trim();
-        const token = input.token.trim();
-        if (!isValidNtfyUrl(url)) {
-          return c.json({ error: "url must be a http(s) URL with a topic" }, 400);
-        }
-
-        const ok = await sender.sendTestNtfy({ url, token });
-        if (!ok) {
-          return c.json({ error: "failed to send test notification" }, 502);
-        }
-        return c.json({ ok: true as const }, 200);
       },
     )
     .post(

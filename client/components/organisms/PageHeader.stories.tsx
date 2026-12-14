@@ -29,7 +29,7 @@ export const ThreeLinks: Story = {
   args: {
     icon: "notifications",
     title: "通知設定",
-    subtitle: "録画イベントを ntfy.sh で通知します",
+    subtitle: "録画イベントを Discord で通知します",
     links: [
       { icon: "grid_view", label: "番組表へ", onClick: () => {} },
       { icon: "live_tv", label: "視聴画面を開く", onClick: () => {} },

@@ -9,8 +9,6 @@ const meta = {
   args: {
     settings: {
       ...DEFAULT_NOTIFICATION_SETTINGS,
-      url: "https://ntfy.sh/mirakc-rec",
-      token: "tk_xxxxxxxxxxxxxxxx",
       discordWebhookUrl: "https://discord.com/api/webhooks/123456789012345678/abcdef",
       onSchedule: true,
       onStart: true,
@@ -20,7 +18,6 @@ const meta = {
     saving: false,
     testing: false,
     onSave: () => Promise.resolve(),
-    onTestNtfy: () => Promise.resolve(),
     onTestDiscord: () => Promise.resolve(),
     onBackToSettings: () => {},
     onOpenWatch: () => {},

@@ -26,7 +26,6 @@ test("sendDiscord: Webhook URL へ embed を POST する", async () => {
     {
       title: "録画開始",
       message: "本文",
-      tags: ["red_circle"],
       color: 0x57f287,
     },
     fetchFn,
@@ -35,7 +34,7 @@ test("sendDiscord: Webhook URL へ embed を POST する", async () => {
   assert.deepStrictEqual(ok, true);
   assert.deepStrictEqual(requests.length, 1);
   assert.deepStrictEqual(requests[0].url, WEBHOOK);
-  // tags は Discord では使わない。title / description / color の embed になる。
+  // title / description / color の embed になる。
   assert.deepStrictEqual(requests[0].body, {
     embeds: [{ title: "録画開始", description: "本文", color: 0x57f287 }],
   });

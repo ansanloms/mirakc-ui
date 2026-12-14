@@ -5,20 +5,8 @@
 import * as v from "valibot";
 
 const notificationSettingsDescription =
-  "ntfy/Discord への録画イベント通知の設定。\n\n各イベントのトグルが 1 つでも有効な場合は、通知先 (ntfy の `url` または Discord の `discordWebhookUrl`) の少なくとも一方が必須となる。";
+  "Discord への録画イベント通知の設定。\n\n各イベントのトグルが 1 つでも有効な場合は、`discordWebhookUrl` が必須となる。";
 
-const url = v.pipe(
-  v.string(),
-  v.description(
-    "通知先 ntfy のトピックまで含む URL。空文字は ntfy への通知を無効にすることを表す。",
-  ),
-);
-const token = v.pipe(
-  v.string(),
-  v.description(
-    "ntfy のアクセストークン。空文字は未設定を表す。Authorization ヘッダの Bearer として送信する。",
-  ),
-);
 const discordWebhookUrl = v.pipe(
   v.string(),
   v.description(
@@ -38,8 +26,6 @@ const optionalToggle = (key: keyof typeof toggleDescriptions) => v.optional(togg
 
 export const notificationSettingsSchema = v.pipe(
   v.strictObject({
-    url,
-    token,
     discordWebhookUrl,
     onSchedule: toggle("onSchedule"),
     onStart: toggle("onStart"),
@@ -57,8 +43,6 @@ export const notificationSettingsSchema = v.pipe(
  */
 export const requestPutNotificationSettingsSchema = v.pipe(
   v.strictObject({
-    url,
-    token,
     discordWebhookUrl: v.optional(discordWebhookUrl, ""),
     onSchedule: optionalToggle("onSchedule"),
     onStart: optionalToggle("onStart"),
@@ -82,17 +66,6 @@ export const responsePutNotificationSettingsSchema = v.pipe(
   v.metadata({ ref: "ResponsePutNotificationSettings" }),
 );
 
-export const requestPostNotificationSettingsTestNtfySchema = v.pipe(
-  v.object({
-    url: v.pipe(v.string(), v.description("通知先 ntfy のトピックまで含む URL。")),
-    token,
-  }),
-  v.description(
-    "ntfy へのテスト通知の送信先。\n\n保存前の入力値 (url/token) をそのまま受け取り、実際に ntfy へ送信する。",
-  ),
-  v.metadata({ ref: "RequestPostNotificationSettingsTestNtfy" }),
-);
-
 export const requestPostNotificationSettingsTestDiscordSchema = v.pipe(
   v.object({
     webhookUrl: v.pipe(v.string(), v.description("通知先 Discord の Incoming Webhook URL。")),
@@ -111,10 +84,4 @@ export const responsePostNotificationSettingsTestDiscordSchema = v.pipe(
   }),
   v.description(testResultDescription),
   v.metadata({ ref: "ResponsePostNotificationSettingsTestDiscord" }),
-);
-
-export const responsePostNotificationSettingsTestNtfySchema = v.pipe(
-  v.intersect([responsePostNotificationSettingsTestDiscordSchema]),
-  v.description(testResultDescription),
-  v.metadata({ ref: "ResponsePostNotificationSettingsTestNtfy" }),
 );

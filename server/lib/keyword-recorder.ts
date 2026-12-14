@@ -11,7 +11,7 @@
  */
 
 import { type KeywordRule, matchesKeywordRule } from "./keyword-rules.ts";
-import type { NtfyNotification } from "./ntfy.ts";
+import type { NotificationPayload } from "./notification.ts";
 import { formatDisplayDateTime, formatDisplayTime, formatYmdHms } from "./datetime.ts";
 import { t } from "../locales/i18n.ts";
 
@@ -47,8 +47,8 @@ export type KeywordRecorderDeps = {
   /** ルール一覧を返す。enabled の絞り込みはジョブ側で行う。 */
   listRules: () => Promise<KeywordRule[]>;
 
-  /** 通知の送信。失敗しても throw しないこと (ntfy.ts の sendNtfy 準拠)。 */
-  notify: (notification: NtfyNotification) => Promise<unknown>;
+  /** 通知の送信。失敗しても throw しないこと (sendDiscord 準拠)。 */
+  notify: (notification: NotificationPayload) => Promise<unknown>;
 
   fetchFn?: typeof fetch;
 
@@ -153,7 +153,6 @@ export async function runKeywordRecording(
         name: program.name ?? program.id,
       }),
       message,
-      tags: ["calendar"],
     });
   }
 
