@@ -34,53 +34,45 @@ describe("CommentFeed", () => {
     expect(screen.getByText(comments[comments.length - 1].text)).toBeTruthy();
   });
 
-  it("上にスクロールすると「最新のコメントへ」ボタンが現れる", () => {
+  it("上にスクロールすると「最新へ」ボタンが現れ、末尾に戻ると消える", () => {
     render(<CommentFeed comments={comments} />);
-    const button = screen.getByRole("button", {
-      name: t("watch.live.jumpToLatest"),
-    });
-    const hiddenClass = button.className;
+    expect(screen.queryByRole("button", { name: t("watch.live.jumpToLatest") })).toBeNull();
 
     const feed = feedOf();
     // 末尾から 600px 上 = 離脱
-    defineScroll(feed, {
-      scrollHeight: 1000,
-      clientHeight: 300,
-      scrollTop: 100,
-    });
+    defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 100 });
     fireEvent.scroll(feed);
-    expect(button.className).not.toBe(hiddenClass);
+    expect(screen.getByRole("button", { name: t("watch.live.jumpToLatest") })).toBeTruthy();
+    expect(screen.getByText("最新へ")).toBeTruthy();
 
     // 末尾付近 (60px 未満) に戻ると消える
-    defineScroll(feed, {
-      scrollHeight: 1000,
-      clientHeight: 300,
-      scrollTop: 950,
-    });
+    defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 950 });
     fireEvent.scroll(feed);
-    expect(button.className).toBe(hiddenClass);
+    expect(screen.queryByRole("button", { name: t("watch.live.jumpToLatest") })).toBeNull();
   });
 
   it("ボタン押下で末尾へスクロールしてボタンが消える", () => {
     render(<CommentFeed comments={comments} />);
-    const button = screen.getByRole("button", {
-      name: t("watch.live.jumpToLatest"),
-    });
-    const hiddenClass = button.className;
-
     const feed = feedOf();
     defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 0 });
     fireEvent.scroll(feed);
-    expect(button.className).not.toBe(hiddenClass);
 
     const scrollTo = vi.fn();
     (feed as HTMLElement & { scrollTo: typeof scrollTo }).scrollTo = scrollTo;
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: t("watch.live.jumpToLatest") }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: "smooth" });
-    expect(button.className).toBe(hiddenClass);
+    expect(screen.queryByRole("button", { name: t("watch.live.jumpToLatest") })).toBeNull();
   });
 
-  it("onVideo (プレイヤー内) では「最新のコメントへ」ボタンを出さない", () => {
+  it("hideJump (接続断) では離れていても「最新へ」を出さない", () => {
+    render(<CommentFeed comments={comments} hideJump />);
+    const feed = feedOf();
+    defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 0 });
+    fireEvent.scroll(feed);
+    expect(screen.queryByRole("button", { name: t("watch.live.jumpToLatest") })).toBeNull();
+  });
+
+  it("onVideo (プレイヤー内) では「最新へ」ボタンを出さない", () => {
     render(<CommentFeed comments={comments} onVideo />);
     expect(screen.queryByRole("button", { name: t("watch.live.jumpToLatest") })).toBeNull();
   });

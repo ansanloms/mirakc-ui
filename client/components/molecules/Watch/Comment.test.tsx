@@ -58,5 +58,17 @@ describe("Comment", () => {
     expect(screen.getByText(others.text)).toBeTruthy();
     // 時刻 + 本文領域の 2 要素のみ (空の name span を挟まない)。
     expect((container.firstChild as HTMLElement).children.length).toBe(2);
+    // 本文領域は本文の span 1 つだけ。
+    expect((container.firstChild as HTMLElement).children[1].children.length).toBe(1);
+  });
+
+  it("取得元が 1 つでも showSource ならバッジを出す", () => {
+    render(<Comment comment={{ ...others, name: "" }} showSource />);
+    expect(screen.getByText(commentSourceTag(others.source))).toBeTruthy();
+  });
+
+  it("onVideo でも showSource ならバッジを出す", () => {
+    render(<Comment comment={others} onVideo showSource />);
+    expect(screen.getByText(commentSourceTag(others.source))).toBeTruthy();
   });
 });

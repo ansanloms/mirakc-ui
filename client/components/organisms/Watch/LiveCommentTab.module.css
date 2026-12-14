@@ -1,4 +1,3 @@
-/* design .live-tab */
 .tab {
   display: flex;
   flex-direction: column;
@@ -6,79 +5,39 @@
   flex: 1 1 auto;
 }
 
-/* feed 本体は organisms/Watch/CommentFeed.module.css に移動した */
-
-/* feed を積む領域 */
-.feedArea {
+/* 接続の状態の行 */
+.status {
   display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1 1 auto;
-}
-
-/* 未接続案内 (ダミーは流さない) */
-.disconnected {
-  flex: 1 1 auto;
-  display: grid;
-  place-items: center;
-  padding: 2.4rem 1.6rem;
-  text-align: center;
-  font-size: 1.2rem;
-  line-height: 1.7;
-  color: var(--color-text-faint);
-}
-
-/* design .live-input */
-.input {
+  align-items: center;
+  gap: var(--space-2);
   flex: 0 0 auto;
-  display: flex;
-  gap: 0.8rem;
-  padding: 1.2rem;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-dim);
+}
 
-  & input {
-    flex: 1 1 auto;
-    border: 1px solid var(--color-border-strong);
-    background: var(--color-surface-2);
-    color: var(--color-text);
-    border-radius: 1.2rem;
-    padding: 1.2rem;
-    font-family: inherit;
-    font-size: 1.6rem;
-    outline: none;
-    transition: border-color 0.12s;
+.statusText {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 
-    &:focus {
-      border-color: var(--color-accent);
-    }
+.dot {
+  flex: 0 0 auto;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
 
-    &::placeholder {
-      color: var(--color-text-faint);
-    }
-  }
+.dotOk {
+  background-color: var(--color-ok);
+}
 
-  & button {
-    flex: 0 0 auto;
-    width: 4.4rem;
-    border: none;
-    border-radius: 1.2rem;
-    background: var(--color-accent);
-    color: var(--color-accent-text);
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition:
-      filter 0.12s,
-      opacity 0.12s;
+.dotDim {
+  background-color: var(--color-text-dim);
+}
 
-    &:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-  }
+.dotLost {
+  background-color: var(--color-now);
 }

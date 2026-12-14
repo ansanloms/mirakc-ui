@@ -59,8 +59,6 @@ export default {
         "client/components/organisms/LiveComment/DefaultsButton.module.css",
         "client/components/organisms/LiveComment/MappingFormModal.module.css",
         "client/components/organisms/Notification/SaveBar.module.css",
-        "client/components/organisms/Watch/CommentFeed.module.css",
-        "client/components/organisms/Watch/LiveCommentTab.module.css",
         "client/components/organisms/Watch/Player.module.css",
         "client/components/organisms/Watch/TabPanel.module.css",
         "client/components/templates/KeywordRules.module.css",

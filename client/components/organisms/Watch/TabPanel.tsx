@@ -10,8 +10,8 @@ type Props = {
   tab: TabId;
   /** タブを切り替える。 */
   onChangeTab: (tab: TabId) => void;
-  /** 実況コメント件数 (live タブの文字の後ろに出す。0 件は出さない)。 */
-  liveCount: number;
+  /** 実況コメント件数 (live タブの文字の後ろに出す)。省略すると出さない。 */
+  liveCount?: number;
   /** アクティブタブの内容。 */
   children: ReactNode;
 };
@@ -36,7 +36,7 @@ export default function TabPanel(props: Props) {
             onClick={() => props.onChangeTab(tab.id)}
           >
             {tab.label}
-            {tab.id === "live" && props.liveCount > 0 && (
+            {tab.id === "live" && props.liveCount !== undefined && (
               <span className={styles.count}>{props.liveCount}</span>
             )}
           </button>

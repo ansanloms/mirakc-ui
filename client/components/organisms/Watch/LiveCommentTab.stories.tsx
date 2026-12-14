@@ -1,16 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import LiveCommentTab from "./LiveCommentTab.tsx";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
+import { withRouter } from "../../../lib/storybook.tsx";
 
 const meta = {
   title: "organisms/Watch/LiveCommentTab",
   component: LiveCommentTab,
   args: {
+    status: "connected",
+    sources: ["ニコ生", "NX-Jikkyo"],
     comments: sampleLiveComments,
-    connected: true,
-    onPost: () => {},
+    onReconnect: () => {},
+    settingsLinkProps: { to: "/settings" },
   },
   decorators: [
+    withRouter,
     (Story) => (
       <div style={{ height: "40rem", display: "flex", flexDirection: "column" }}>
         <Story />
@@ -23,26 +27,35 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** 接続中で、コメントが届いている。 */
 export const Connected: Story = {};
 
+/** この局に取得元の対応が無い。設定への案内だけを出す。 */
+export const Unconfigured: Story = {
+  args: { status: "unconfigured", sources: [], comments: [] },
+};
+
+/** つなぎ始め。取得元はまだ分からない。 */
+export const Connecting: Story = {
+  args: { status: "connecting", sources: [], comments: [] },
+};
+
+/** 切れて再接続している。届いているコメントは残し、「最新へ」は出さない。 */
 export const Disconnected: Story = {
-  args: {
-    comments: [],
-    connected: false,
-  },
+  args: { status: "disconnected" },
 };
 
-/** 投稿未対応 (onPost 無し) では入力欄が出ない受信専用表示。 */
-export const ReadOnly: Story = {
-  args: {
-    onPost: undefined,
-  },
+/** 接続しているが、コメントがまだ無い。 */
+export const Empty: Story = {
+  args: { comments: [] },
 };
 
-/** 複数取得元: 各コメントに取得元バッジが付く。 */
-export const WithSources: Story = {
-  args: {
-    onPost: undefined,
-    sources: ["nicolive", "nx-jikkyo"],
-  },
+/** 局を選んでいない。題だけを出す。 */
+export const Idle: Story = {
+  args: { status: "idle", sources: [], comments: [] },
+};
+
+/** server がエラーを返し、ブラウザが再接続しない。「再接続」で張り直す。 */
+export const Failed: Story = {
+  args: { status: "failed" },
 };

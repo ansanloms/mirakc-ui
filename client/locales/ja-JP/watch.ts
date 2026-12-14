@@ -25,10 +25,27 @@ export default {
   },
 
   live: {
-    placeholder: "コメントを入力…",
-    send: "送信",
-    disconnected: "実況は未接続です",
-    jumpToLatest: "最新のコメントへ",
+    status: {
+      connected: "接続中　{{sources}}",
+      connecting: "接続しています",
+      disconnected: "接続が切れました。再接続しています",
+      failed: "接続できませんでした",
+    },
+    reconnect: "今すぐ再接続",
+    retry: "再接続",
+    idle: {
+      title: "チャンネルを選ぶと実況コメントが出ます",
+    },
+    unconfigured: {
+      title: "この局の実況は未設定です",
+      description: "局と取得元の対応を設定すると、ここにコメントが出ます。",
+      action: "設定を開く",
+    },
+    empty: {
+      title: "コメントはまだありません",
+      description: "届いたコメントがここに並びます。",
+    },
+    jumpToLatest: "最新へ",
     overlayShow: "実況コメントを表示",
     overlayHide: "実況コメントを閉じる",
   },

@@ -70,8 +70,10 @@ const meta = {
     tab: "select",
     onChangeTab: () => {},
     comments: sampleLiveComments,
-    liveConnected: false,
+    liveStatus: "connected",
     liveSources: ["nicolive", "nx-jikkyo"],
+    onReconnectLive: () => {},
+    settingsLinkProps: { to: "/settings" },
   },
 } satisfies Meta<typeof WatchTemplate>;
 
@@ -80,7 +82,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const Live: Story = { args: { tab: "live", liveConnected: true } };
+export const Live: Story = { args: { tab: "live" } };
 
 /** README スクリーンショット用 (選局タブ・架空の局/番組のみ)。 */
 export const Demo: Story = {

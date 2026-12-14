@@ -138,8 +138,10 @@ export default function Watch(props: Props) {
       tab={tab}
       onChangeTab={setTab}
       comments={live.comments}
-      liveConnected={live.connected}
+      liveStatus={live.status}
       liveSources={live.sources}
+      onReconnectLive={live.reconnect}
+      settingsLinkProps={{ to: "/settings" }}
     >
       {props.programDetailId !== undefined && (
         <ProgramDetail programId={props.programDetailId} onClose={props.onCloseProgramDetail} />

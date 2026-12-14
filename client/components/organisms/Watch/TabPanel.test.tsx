@@ -21,13 +21,20 @@ describe("TabPanel", () => {
     expect(screen.getByText("本文コンテンツ")).toBeTruthy();
   });
 
-  it("live タブの件数は 0 件のとき出さない", () => {
-    render(
-      <TabPanel tab="select" onChangeTab={() => {}} liveCount={0}>
+  it("live タブの件数は省略すると出さず、0 件なら 0 を出す", () => {
+    const { rerender } = render(
+      <TabPanel tab="select" onChangeTab={() => {}}>
         <p />
       </TabPanel>,
     );
     expect(screen.getByRole("button", { name: t("watch.tab.live") })).toBeTruthy();
+
+    rerender(
+      <TabPanel tab="select" onChangeTab={() => {}} liveCount={0}>
+        <p />
+      </TabPanel>,
+    );
+    expect(screen.getByText("0")).toBeTruthy();
   });
 
   it("live タブに件数が出る", () => {
@@ -42,7 +49,7 @@ describe("TabPanel", () => {
   it("タブクリックで onChangeTab がその id で発火する", () => {
     const onChangeTab = vi.fn();
     render(
-      <TabPanel tab="select" onChangeTab={onChangeTab} liveCount={0}>
+      <TabPanel tab="select" onChangeTab={onChangeTab}>
         <p />
       </TabPanel>,
     );
@@ -53,7 +60,7 @@ describe("TabPanel", () => {
 
   it("tab prop でアクティブタブの aria/クラスが切り替わる (live アクティブ)", () => {
     const { rerender } = render(
-      <TabPanel tab="select" onChangeTab={() => {}} liveCount={0}>
+      <TabPanel tab="select" onChangeTab={() => {}}>
         <p />
       </TabPanel>,
     );
@@ -63,7 +70,7 @@ describe("TabPanel", () => {
     });
     const activeBefore = liveBtn.className;
     rerender(
-      <TabPanel tab="live" onChangeTab={() => {}} liveCount={0}>
+      <TabPanel tab="live" onChangeTab={() => {}}>
         <p />
       </TabPanel>,
     );

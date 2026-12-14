@@ -1,25 +1,25 @@
-/* design .cmt — 実況コメント 1 行 */
+/* 実況コメント 1 行 */
 .comment {
   display: grid;
 
   /* 時刻列 | 本文領域。本文が長くても時刻列を巻き込んで折り返さない */
   grid-template-columns: auto 1fr;
-  column-gap: 0.8rem;
+  column-gap: var(--space-3);
   align-items: baseline;
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.8rem;
-  font-size: 1.6rem;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-body);
   line-height: 1.5;
 
-  /* design .cmt.me — 自分の投稿は accent 薄塗り */
+  /* 自分の投稿は accent 薄塗り */
   &.me {
     background: color-mix(in srgb, var(--color-accent) 10%, transparent);
   }
 
   .time {
+    font-family: var(--font-family-mono);
     font-variant-numeric: tabular-nums;
-    font-size: 1.2rem;
-    color: var(--color-text-faint);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-dim);
   }
 
   .body {
@@ -27,25 +27,15 @@
     min-width: 0;
   }
 
-  /* design .cmt-src — 取得元バッジ (色は --source-color をインラインで注入) */
   .source {
-    display: inline-block;
-    margin-right: 0.4rem;
-    padding: 0 0.4rem;
-    border-radius: 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 800;
-    letter-spacing: 0.03rem;
-    line-height: 1.6;
+    margin-right: var(--space-2);
     vertical-align: middle;
-    background: color-mix(in srgb, var(--source-color) 20%, transparent);
-    color: var(--source-color);
   }
 
   .name {
-    margin-right: 0.8rem;
-    font-size: 1.2rem;
+    margin-right: var(--space-2);
     font-weight: 700;
+    color: var(--color-text-dim);
   }
 
   .text {
@@ -53,17 +43,39 @@
     overflow-wrap: anywhere;
   }
 
-  /* design .fs-comments .cmt — 映像上のオーバーレイ表示 (白文字 + 影) */
+  /* 映像上のオーバーレイ表示 (白文字 + 影)。次の PR でプレイヤーと一緒に作り直す */
   &.onVideo {
+    column-gap: 0.8rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.8rem;
+    font-size: 1.6rem;
+
     &.me {
       background: rgb(255 255 255 / 13%);
     }
 
     .time {
+      font-family: inherit;
       color: rgb(255 255 255 / 50%);
     }
 
+    /* 取得元ごとの色 (--source-color をインラインで注入) */
+    .videoSource {
+      display: inline-block;
+      margin-right: 0.4rem;
+      padding: 0 0.4rem;
+      border-radius: 0.4rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.03rem;
+      line-height: 1.6;
+      vertical-align: middle;
+      background: color-mix(in srgb, var(--source-color) 20%, transparent);
+      color: var(--source-color);
+    }
+
     .name {
+      font-size: 1.2rem;
       filter: brightness(1.35) saturate(0.92);
       text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
     }

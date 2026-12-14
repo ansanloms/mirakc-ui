@@ -1,8 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
+import type { LinkProps } from "@tanstack/react-router";
 import type { components } from "../../lib/api/schema.d.ts";
 import type { ChannelType } from "../../lib/service.ts";
 import type { LiveComment } from "../../lib/live-comment.ts";
 import type { CommentSourceId } from "../../../server/lib/comments/types.ts";
+import type { LiveStatus } from "../../hooks/use-live-comments.ts";
+import { commentSourceLabel, sortCommentSources } from "../../lib/comment-source.ts";
 import WatchPlayer from "../organisms/Watch/Player.tsx";
 import TabPanel from "../organisms/Watch/TabPanel.tsx";
 import type { TabId } from "../organisms/Watch/TabPanel.tsx";
@@ -51,11 +54,13 @@ type Props = {
 
   // 実況コメント
   comments: LiveComment[];
-  liveConnected: boolean;
-  /** 購読できた取得元。複数あると各コメントに取得元バッジを出す。 */
+  liveStatus: LiveStatus;
+  /** 購読できた取得元。 */
   liveSources: CommentSourceId[];
-  /** ユーザ投稿。未対応 (受信専用) なら省略する。 */
-  onPostComment?: (text: string) => void;
+  /** 実況の接続を張り直す。 */
+  onReconnectLive: () => void;
+  /** 実況が未設定のときに開く設定画面へのリンク。 */
+  settingsLinkProps: LinkProps;
 
   /** 重なり (番組詳細のパネル) 用のスロット。 */
   children?: ReactNode;
@@ -93,7 +98,15 @@ export default function Watch(props: Props) {
           )}
         </main>
 
-        <TabPanel tab={props.tab} onChangeTab={props.onChangeTab} liveCount={props.comments.length}>
+        <TabPanel
+          tab={props.tab}
+          onChangeTab={props.onChangeTab}
+          liveCount={
+            props.liveStatus === "unconfigured" || props.liveStatus === "idle"
+              ? undefined
+              : props.comments.length
+          }
+        >
           {props.tab === "select" && (
             <SelectTab
               channelType={props.channelType}
@@ -105,10 +118,11 @@ export default function Watch(props: Props) {
           )}
           {props.tab === "live" && (
             <LiveCommentTab
+              status={props.liveStatus}
+              sources={sortCommentSources(props.liveSources).map(commentSourceLabel)}
               comments={props.comments}
-              connected={props.liveConnected}
-              sources={props.liveSources}
-              onPost={props.onPostComment}
+              onReconnect={props.onReconnectLive}
+              settingsLinkProps={props.settingsLinkProps}
             />
           )}
         </TabPanel>
