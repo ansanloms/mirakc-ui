@@ -12,13 +12,16 @@
 
 `node:child_process` の `spawn()` で子プロセスを起動し、その stdout を `new Response(...)` の body に渡す構成では、client が接続を切っても子プロセスが残る問題に注意。ffmpeg 等はバッファが埋まって stdout に書けなくなると backpressure でブロックし、プロセスがゾンビ化する。
 
-以下 5 経路から冪等な `cleanup(reason)` を発火させる（実装は `server/routes/transcode.ts`）。
+以下 6 経路から冪等な `cleanup(reason)` を発火させる（実装は `server/routes/transcode.ts`）。
 
 1. `c.req.raw.signal` の `abort` イベント (client 切断)
 2. `childA.status` resolve (子プロセス終了。`status` は `exit` イベントから作った Promise)
 3. `childB.status` resolve (もう一方の子プロセス終了)
 4. 上流パイプの `.pipeTo(...).catch(...)` 経路
 5. Response body を自前の `ReadableStream` でラップし `UnderlyingSource.cancel` を拾う
+6. Response body へ流す ffmpeg の stdout の読み取りエラー (`pull` の `catch`。client の切断で起きたものは 5 が処理済み)
+
+HEAD 要求では配信用の ffmpeg・tsreadex を起動しない。Hono は HEAD を GET の handler に回し、応答の body を読まず cancel もしないので、上の経路が一つも走らずに子プロセスが残るため。HEAD は mirakc に問い合わせないので、サービスが無い場合や mirakc の障害は HEAD では分からない。エンコーダの検出 (probe。timeout 付きで終わる) は HEAD でも GET と同じく走り、初回や検出に失敗した後は ffmpeg を起動する。`MIRAKC_URL` が不正な場合は GET と同じく 502 を、使えるエンコーダが無い場合は GET と同じく 503 を返す。
 
 `cleanup` は SIGTERM を送り、3 秒後に生存していたら SIGKILL。
 
