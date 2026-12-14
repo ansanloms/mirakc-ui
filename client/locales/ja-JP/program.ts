@@ -71,6 +71,7 @@ export default {
     prevDay: "前の日",
     nextDay: "次の日",
     today: "今日",
+    pickDate: "日付を選ぶ",
     search: "番組を検索",
     theme: "テーマ切替",
   },

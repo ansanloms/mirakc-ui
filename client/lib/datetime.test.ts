@@ -15,7 +15,6 @@ import {
   nowEpochMs,
   nowZoned,
   startOfHourEpochMs,
-  weekdayIndexZoned,
   zonedFromEpochMs,
 } from "./datetime.ts";
 import { locale } from "../locales/i18n.ts";
@@ -68,13 +67,6 @@ describe("datetime (ZonedDateTime 入力)", () => {
   it("formatMdZoned は M/d", () => {
     const z = Temporal.ZonedDateTime.from(`2026-03-09T12:00:00[${tz}]`);
     expect(formatMdZoned(z)).toBe("3/9");
-  });
-
-  it("weekdayIndexZoned は 日=0..土=6（dayOfWeek=7 の日曜が 0）", () => {
-    const sunday = Temporal.ZonedDateTime.from(`2026-03-08T00:00:00[${tz}]`);
-    const monday = Temporal.ZonedDateTime.from(`2026-03-09T00:00:00[${tz}]`);
-    expect(weekdayIndexZoned(sunday)).toBe(0);
-    expect(weekdayIndexZoned(monday)).toBe(1);
   });
 
   it("formatWeekdayZoned はロケールの曜日短縮名（Intl と一致）", () => {

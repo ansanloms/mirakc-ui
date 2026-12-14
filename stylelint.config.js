@@ -57,7 +57,6 @@ export default {
         "client/components/atoms/Modal.module.css",
         "client/components/atoms/ProgramMarks.module.css",
         "client/components/molecules/Loading.module.css",
-        "client/components/molecules/Program/DatePicker.module.css",
         "client/components/molecules/Program/Item.module.css",
         "client/components/molecules/Program/SearchTrigger.module.css",
         "client/components/molecules/Watch/ChannelRow.module.css",
