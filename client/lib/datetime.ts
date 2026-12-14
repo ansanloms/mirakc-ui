@@ -36,10 +36,6 @@ function hm(z: Temporal.ZonedDateTime): string {
 function md(z: Temporal.ZonedDateTime): string {
   return `${z.month}/${z.day}`;
 }
-function wdIndex(z: Temporal.ZonedDateTime): number {
-  // Temporal の dayOfWeek は 1(月)〜7(日)。% 7 で 日=0..土=6 に直す。
-  return z.dayOfWeek % 7;
-}
 
 // ---- epoch ms 入力（番組時刻など「瞬間」） ----
 
@@ -101,11 +97,6 @@ export function nowZoned(): Temporal.ZonedDateTime {
 /** ZonedDateTime を "M/d" で整形する。 */
 export function formatMdZoned(z: Temporal.ZonedDateTime): string {
   return md(z);
-}
-
-/** ZonedDateTime の曜日インデックス（日=0 .. 土=6）。色分け（日=赤/土=青）に使う。 */
-export function weekdayIndexZoned(z: Temporal.ZonedDateTime): number {
-  return wdIndex(z);
 }
 
 /** ZonedDateTime のロケールに応じた曜日の短縮名。 */

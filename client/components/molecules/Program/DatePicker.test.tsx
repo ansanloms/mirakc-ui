@@ -18,11 +18,13 @@ function setup(override: Partial<ComponentProps<typeof ProgramDatePicker>> = {})
   return { ...render(<ProgramDatePicker {...props} />), props };
 }
 
+const label = (date: Temporal.ZonedDateTime) =>
+  `${formatMdZoned(date)}(${formatWeekdayZoned(date)})`;
+
 describe("ProgramDatePicker", () => {
   it("現在 (targetDate) の日付を表示する", () => {
     setup();
-    expect(screen.getByText(formatMdZoned(today))).toBeTruthy();
-    expect(screen.getByText(`(${formatWeekdayZoned(today)})`)).toBeTruthy();
+    expect(screen.getByRole("button", { name: label(today) })).toBeTruthy();
   });
 
   it("targetDate が今日なら前の日ボタンが disabled", () => {
@@ -40,22 +42,64 @@ describe("ProgramDatePicker", () => {
     expect(props.onChangeDate).toHaveBeenCalledTimes(1);
   });
 
-  it("日付ボタンを押すとドロップダウンが開き「今日」ラベルが現れる", () => {
+  it("日付ボタンを押すとメニューが開き「今日」ラベルが現れる", () => {
     setup();
+    expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.queryByText(t("program.toolbar.today"))).toBeNull();
-    fireEvent.click(screen.getByText(formatMdZoned(today)));
+    fireEvent.click(screen.getByRole("button", { name: label(today) }));
+    expect(screen.getByRole("menu", { name: t("program.toolbar.pickDate") })).toBeTruthy();
+    expect(screen.getAllByRole("menuitemradio")).toHaveLength(8);
     expect(screen.getByText(t("program.toolbar.today"))).toBeTruthy();
   });
 
-  it("ドロップダウンで別日を選ぶと onChangeDate が発火して閉じる", () => {
-    const { props } = setup();
-    // トリガー (今日) をクリックして開く。
-    fireEvent.click(screen.getByText(formatMdZoned(today)));
-    // 翌日のオプション (ドロップダウン内にのみ存在) を選ぶ。
+  it("メニューで別日を選ぶと onChangeDate が発火して閉じる", () => {
+    const onChangeDate = vi.fn();
+    setup({ onChangeDate });
+    fireEvent.click(screen.getByRole("button", { name: label(today) }));
     const tomorrow = today.add({ days: 1 });
-    fireEvent.click(screen.getByText(formatMdZoned(tomorrow)));
-    expect(props.onChangeDate).toHaveBeenCalledTimes(1);
-    // 閉じたので「今日」ラベルは消える。
-    expect(screen.queryByText(t("program.toolbar.today"))).toBeNull();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: label(tomorrow) }));
+    expect(onChangeDate).toHaveBeenCalledTimes(1);
+    expect(onChangeDate.mock.calls[0][0].toString()).toBe(tomorrow.toString());
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("選択中の日に aria-checked が付く", () => {
+    const tomorrow = today.add({ days: 1 });
+    setup({ targetDate: tomorrow });
+    fireEvent.click(screen.getByRole("button", { name: label(tomorrow) }));
+    expect(
+      screen.getByRole("menuitemradio", { name: label(tomorrow) }).getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("Esc で閉じる", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: label(today) }));
+    fireEvent.keyDown(screen.getAllByRole("menuitemradio")[0], { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("外側を押すと閉じ、日付ボタンをもう一度押しても閉じる", () => {
+    setup();
+    const trigger = screen.getByRole("button", { name: label(today) });
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.click(trigger);
+    expect(screen.getByRole("menu")).toBeTruthy();
+    fireEvent.pointerDown(trigger);
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("aria-expanded が開閉で変わる", () => {
+    setup();
+    const trigger = screen.getByRole("button", { name: label(today) });
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(screen.getAllByRole("menuitemradio")[0], { key: "Escape" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 });

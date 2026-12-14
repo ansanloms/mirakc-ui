@@ -18,6 +18,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** 先頭が今日。メニューを開いた形。 */
+export const Open: Story = {
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLButtonElement>("[aria-haspopup]")?.click();
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ minHeight: 440 }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /** 日付を実際に切り替えられるインタラクティブ版。 */
 export const Interactive: Story = {
   render: (args) => {
