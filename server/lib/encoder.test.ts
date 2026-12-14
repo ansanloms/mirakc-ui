@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  audioBitrate,
+  bitrateToBps,
   buildHwDeviceArgs,
   buildVideoEncoderArgs,
   buildVideoFilter,
@@ -95,5 +97,18 @@ test("qualitySettings: 各画質に scale と bitrate が定義されている",
   for (const q of qualities) {
     assert.deepStrictEqual(typeof qualitySettings[q].scale, "string");
     assert.deepStrictEqual(typeof qualitySettings[q].bitrate, "string");
+  }
+});
+
+test("bitrateToBps: 全画質と音声のビットレートが正の整数になり、解釈できない値は投げる", () => {
+  for (const q of qualities) {
+    const bps = bitrateToBps(qualitySettings[q].bitrate);
+    assert.ok(Number.isSafeInteger(bps) && bps > 0);
+  }
+  assert.deepStrictEqual(bitrateToBps(audioBitrate), 192_000);
+  assert.deepStrictEqual(bitrateToBps("2M"), 2_000_000);
+  assert.deepStrictEqual(bitrateToBps("128000"), 128_000);
+  for (const bad of ["", "k", "0k", "1.5M", "-1k", "abc"]) {
+    assert.throws(() => bitrateToBps(bad), /invalid bitrate/);
   }
 });
