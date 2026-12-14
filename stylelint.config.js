@@ -52,10 +52,8 @@ export default {
       // 古い部品の一覧。部品を作り直す PR で、一覧から外す。
       files: [
         "client/assets/styles/layout.css",
-        "client/components/atoms/Button.module.css",
         "client/components/atoms/ChannelBadge.module.css",
         "client/components/atoms/GenreTag.module.css",
-        "client/components/atoms/IconButton.module.css",
         "client/components/atoms/Kbd.module.css",
         "client/components/atoms/Modal.module.css",
         "client/components/atoms/ProgramMarks.module.css",

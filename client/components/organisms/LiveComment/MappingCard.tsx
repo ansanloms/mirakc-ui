@@ -6,6 +6,7 @@ import {
   COMMENT_SOURCE_ORDER,
   commentSourceLabel,
 } from "../../../lib/comment-source.ts";
+import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
@@ -90,36 +91,25 @@ export default function MappingCard(props: Props) {
         {confirming ? (
           <div className={styles.confirm}>
             <span className={styles.confirmText}>{t("liveComment.card.confirm")}</span>
-            <button
-              type="button"
-              className={styles.confirmRemove}
-              disabled={props.disabled}
-              onClick={props.onRemove}
-            >
+            <Button variant="danger" size="sm" disabled={props.disabled} onClick={props.onRemove}>
               {t("liveComment.card.confirmRemove")}
-            </button>
-            <button
-              type="button"
-              className={styles.confirmCancel}
-              onClick={() => setConfirming(false)}
-            >
+            </Button>
+            <Button size="sm" onClick={() => setConfirming(false)}>
               {t("liveComment.card.confirmCancel")}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             <IconButton
               icon="pencil"
-              size={15}
               label={t("liveComment.card.edit")}
               disabled={props.disabled}
               onClick={props.onEdit}
             />
             <IconButton
               icon="trash-2"
-              size={15}
               label={t("liveComment.card.remove")}
-              className={styles.danger}
+              danger
               disabled={props.disabled}
               onClick={() => setConfirming(true)}
             />

@@ -42,23 +42,6 @@
 .addButton {
   margin-left: auto;
   flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 1.2rem 1.6rem;
-  border-radius: 1.2rem;
-  border: none;
-  cursor: pointer;
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  font-family: inherit;
-  font-size: 1.4rem;
-  font-weight: 700;
-  transition: filter 0.12s;
-
-  &:hover {
-    filter: brightness(1.07);
-  }
 }
 
 .list {
@@ -128,7 +111,5 @@
   .addButton {
     margin-left: 0;
     width: 100%;
-    justify-content: center;
-    padding: 1.2rem;
   }
 }

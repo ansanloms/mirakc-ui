@@ -25,4 +25,27 @@ describe("IconButton", () => {
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it("variant の既定は plain で、line を指定できる", () => {
+    const { rerender } = render(<IconButton icon="x" label="閉じる" />);
+    expect(screen.getByRole("button").getAttribute("data-variant")).toBe("plain");
+    rerender(<IconButton icon="x" label="閉じる" variant="line" />);
+    expect(screen.getByRole("button").getAttribute("data-variant")).toBe("line");
+  });
+
+  it("danger を渡しても aria-label と動きは変わらず、属性として DOM に漏れない", () => {
+    const onClick = vi.fn();
+    render(<IconButton icon="trash-2" label="削除" danger onClick={onClick} />);
+    const button = screen.getByRole("button", { name: "削除" });
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(button.hasAttribute("danger")).toBe(false);
+  });
+
+  it("アイコンは 20px 固定で、type は button", () => {
+    render(<IconButton icon="search" label="検索" />);
+    const button = screen.getByRole("button", { name: "検索" });
+    expect(button.getAttribute("type")).toBe("button");
+    expect(button.querySelector('[data-icon="search"]')?.getAttribute("width")).toBe("20");
+  });
 });

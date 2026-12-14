@@ -70,7 +70,7 @@ describe("MappingFormModal", () => {
     fireEvent.change(idInputs()[1], { target: { value: "ch1" } });
     expect(screen.queryByText(/重複/)).toBeNull();
     expect(screen.getByText(t("liveComment.modal.error.format", { count: 1 }))).toBeTruthy();
-    const bad = idInputs().map((input) => input.className.includes("idBad"));
+    const bad = idInputs().map((input) => input.getAttribute("aria-invalid") === "true");
     expect(bad).toEqual([false, true]);
     expect(saveButton().disabled).toBe(true);
   });
@@ -86,7 +86,7 @@ describe("MappingFormModal", () => {
     fireEvent.change(idInputs()[2], { target: { value: " ch1 " } });
     expect(saveButton().disabled).toBe(true);
     expect(screen.getByText(t("liveComment.modal.error.duplicate", { ids: "ch1" }))).toBeTruthy();
-    const bad = idInputs().map((input) => input.className.includes("idBad"));
+    const bad = idInputs().map((input) => input.getAttribute("aria-invalid") === "true");
     expect(bad).toEqual([true, false, true]);
   });
 
@@ -99,7 +99,7 @@ describe("MappingFormModal", () => {
     fireEvent.change(idInputs()[1], { target: { value: "ch1" } });
     fireEvent.change(idInputs()[2], { target: { value: "jk9" } });
     expect(screen.getByText(t("liveComment.modal.error.format", { count: 1 }))).toBeTruthy();
-    const bad = idInputs().map((input) => input.className.includes("idBad"));
+    const bad = idInputs().map((input) => input.getAttribute("aria-invalid") === "true");
     expect(bad).toEqual([false, false, true]);
   });
 

@@ -1,3 +1,5 @@
+@import url("./media.css");
+
 :root {
   /* font family */
   --font-family-default:
@@ -20,6 +22,13 @@
   --space-5: 2.4rem;
   --space-6: 3.2rem;
 
+  /* control height (PC 40px / モバイル 44px) */
+  --control-height: 4rem;
+  --control-height-sm: 3.2rem;
+
+  /* duration */
+  --duration-fast: 120ms;
+
   /* radius */
   --radius-1: 0.4rem;
   --radius-2: 0.8rem;
@@ -41,6 +50,9 @@
   --color-gridline: light-dark(oklch(93.4% 0.01 267.356deg), oklch(25.4% 0.023 259.333deg));
   --color-accent: light-dark(oklch(55.7% 0.217 266.669deg), oklch(56.3% 0.209 267.102deg));
 
+  /* hover の塗り。文字色を 10% 混ぜる (ライトでは暗く、ダークでは明るくなる)。 */
+  --color-accent-hover: color-mix(in oklch, var(--color-accent) 90%, var(--color-text));
+
   /* accent の上の文字 */
   --color-accent-text: light-dark(oklch(100% 0 0deg), oklch(100% 0 0deg));
 
@@ -49,6 +61,7 @@
   --color-accent-soft: light-dark(oklch(94.8% 0.025 273.503deg), oklch(27.7% 0.063 268.227deg));
   --color-now: light-dark(oklch(56.9% 0.203 20.18deg), oklch(71.5% 0.18 16.362deg));
   --color-on-now: light-dark(oklch(100% 0 0deg), oklch(20.2% 0.053 11.86deg));
+  --color-now-hover: color-mix(in oklch, var(--color-now) 90%, var(--color-text));
   --color-now-soft: light-dark(oklch(94.9% 0.023 7.695deg), oklch(26.4% 0.053 7.923deg));
   --color-ok: light-dark(oklch(52.3% 0.11 162.975deg), oklch(77.4% 0.151 164.438deg));
   --color-ok-soft: light-dark(oklch(95.4% 0.022 171.787deg), oklch(28.4% 0.038 178.546deg));
@@ -285,4 +298,11 @@
   --z-index-player-error: 5; /* 再生エラーオーバーレイ */
   --z-index-player-controls: 6; /* コントロール (受信中 / エラーより前面) */
   --z-index-player-comments-toggle: 6; /* コメント開閉タブ (右端) */
+}
+
+@media (--mobile) {
+  :root {
+    --control-height: 4.4rem;
+    --control-height-sm: 4.4rem;
+  }
 }

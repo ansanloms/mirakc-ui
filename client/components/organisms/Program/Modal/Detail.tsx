@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 
 import type { components } from "../../../../lib/api/schema.d.ts";
 import Modal from "../../../atoms/Modal.tsx";
+import Button from "../../../atoms/Button.tsx";
+import { buttonClassName } from "../../../atoms/buttonClassName.ts";
 import Icon from "../../../atoms/Icon.tsx";
 import ChannelBadge from "../../../atoms/ChannelBadge.tsx";
 import GenreTag from "../../../atoms/GenreTag.tsx";
@@ -147,55 +149,55 @@ export default function ProgramModalDetail(props: Props) {
             {watchService ? (
               // 放送中: 視聴ページへ。
               <Link
-                className={`${styles.recBtn} ${styles.recBtnWatch}`}
+                className={buttonClassName({ variant: "primary", className: styles.footMain })}
                 to="/watch/$serviceId"
                 params={{ serviceId: String(watchService.id) }}
                 search={defaultWatchSearch}
                 state={{ selected: true }}
               >
-                <Icon name="play" size={18} />
+                <Icon name="play" size={16} />
                 {t("program.detail.watch")}
               </Link>
             ) : status === "upcoming" ? (
               // 未開始: 録画予約 / 解除。
               props.recordingSchedule ? (
-                <button
-                  type="button"
-                  className={`${styles.recBtn} ${styles.recBtnCancel}`}
+                <Button
+                  variant="quietDanger"
+                  className={styles.footMain}
                   onClick={handleCancel}
                   disabled={props.loading}
                 >
                   {props.loading ? (
-                    <Icon name="loader-circle" size={18} spin />
+                    <Icon name="loader-circle" size={16} spin />
                   ) : (
-                    <Icon name="x" size={18} />
+                    <Icon name="x" size={16} />
                   )}
                   {t("program.detail.cancelReserve")}
-                </button>
+                </Button>
               ) : (
-                <button
-                  type="button"
-                  className={styles.recBtn}
+                <Button
+                  variant="danger"
+                  className={styles.footMain}
                   onClick={handleReserve}
                   disabled={props.loading}
                 >
                   {props.loading ? (
-                    <Icon name="loader-circle" size={18} spin />
+                    <Icon name="loader-circle" size={16} spin />
                   ) : (
                     <span className={styles.recDot} />
                   )}
                   {t("program.detail.reserve")}
-                </button>
+                </Button>
               )
             ) : // 終了 (録画済でない): 操作ボタンなし。
             null}
-            <button
-              type="button"
-              className={`${styles.ghostBtn}${hasPrimary ? "" : ` ${styles.ghostBtnSolo}`}`}
+            <Button
+              variant="quiet"
+              className={hasPrimary ? undefined : styles.footMain}
               onClick={props.onClose}
             >
               {t("program.detail.close")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -94,6 +94,23 @@ describe("RuleFormModal", () => {
     expect(saveButton().disabled).toBe(true);
   });
 
+  it("期間が不正のとき、終了日の入力の説明がエラー文になる", () => {
+    setup();
+    fireEvent.change(screen.getByLabelText(t("keyword.modal.from")), {
+      target: { value: "2026-06-20" },
+    });
+    fireEvent.change(screen.getByLabelText(t("keyword.modal.to")), {
+      target: { value: "2026-06-10" },
+    });
+    const describedBy = screen
+      .getByLabelText(t("keyword.modal.to"))
+      .getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy ?? "")?.textContent).toBe(
+      t("keyword.modal.periodError"),
+    );
+  });
+
   it("送信で正規化済みの入力を onSave に渡す", async () => {
     const { props, container } = setup();
     fireEvent.change(keywordInput(), { target: { value: "  ニュース  " } });

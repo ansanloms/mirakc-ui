@@ -1,4 +1,4 @@
-import Icon from "../../atoms/Icon.tsx";
+import Button from "../../atoms/Button.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./SaveBar.module.css";
 
@@ -20,15 +20,14 @@ type Props = {
 export default function SaveBar(props: Props) {
   return (
     <div className={styles.bar}>
-      <button
-        type="button"
-        className={styles.save}
+      <Button
+        variant="primary"
+        icon="check"
         disabled={!props.dirty || props.saving || props.disabled}
         onClick={props.onSave}
       >
-        <Icon name="check" size={16} />
         {t("notification.save")}
-      </button>
+      </Button>
       {props.dirty && (
         <span className={styles.dirtyPill}>
           <span className={styles.dirtyDot} />

@@ -74,6 +74,7 @@ export default function ProgramDatePicker(props: Props) {
     <div className={styles.dateSwitch}>
       <IconButton
         icon="chevron-left"
+        variant="line"
         label={t("program.toolbar.prevDay")}
         disabled={isToday}
         onClick={() => shiftDay(-1)}
@@ -107,6 +108,7 @@ export default function ProgramDatePicker(props: Props) {
       </div>
       <IconButton
         icon="chevron-right"
+        variant="line"
         label={t("program.toolbar.nextDay")}
         disabled={isLast}
         onClick={() => shiftDay(1)}

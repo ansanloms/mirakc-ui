@@ -1,14 +1,79 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast);
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.sm {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+}
+
+.default {
+  &:hover:not(:disabled) {
+    background-color: var(--color-surface-2);
+  }
+}
+
+.primary {
+  border-color: var(--color-accent);
   background-color: var(--color-accent);
   color: var(--color-accent-text);
-  font-size: var(--font-size-body);
-  font-weight: bold;
-  padding: 0.8rem 1.6rem;
-  border-radius: 0.4rem;
-  border: none;
-  cursor: pointer;
 
-  &:hover {
-    background-color: color-mix(in oklch, var(--color-accent) 86%, black);
+  &:hover:not(:disabled) {
+    border-color: var(--color-accent-hover);
+    background-color: var(--color-accent-hover);
   }
+}
+
+.danger {
+  border-color: var(--color-now);
+  background-color: var(--color-now);
+  color: var(--color-on-now);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-now-hover);
+    background-color: var(--color-now-hover);
+  }
+}
+
+.quiet,
+.quietDanger {
+  padding: 0 var(--space-2);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-accent-ink);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-surface-2);
+  }
+}
+
+.quietDanger {
+  color: var(--color-now);
 }

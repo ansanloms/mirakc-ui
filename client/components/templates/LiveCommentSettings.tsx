@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../lib/service.ts";
+import Button from "../atoms/Button.tsx";
 import Icon from "../atoms/Icon.tsx";
 import PageHeader from "../organisms/PageHeader.tsx";
 import MappingCard from "../organisms/LiveComment/MappingCard.tsx";
@@ -119,10 +120,14 @@ export default function LiveCommentSettings(props: Props) {
               <h2 className={styles.emptyTitle}>{t("liveComment.empty.title")}</h2>
               <p className={styles.emptyText}>{t("liveComment.empty.description")}</p>
               <div className={styles.emptyActions}>
-                <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                  <Icon name="plus" size={16} />
+                <Button
+                  variant="primary"
+                  icon="plus"
+                  className={styles.addButton}
+                  onClick={props.onAdd}
+                >
                   {t("liveComment.add")}
-                </button>
+                </Button>
                 <DefaultsButton
                   regions={props.regions}
                   busy={props.applyingDefaults}
@@ -142,10 +147,14 @@ export default function LiveCommentSettings(props: Props) {
                     })}
                   </p>
                 </div>
-                <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                  <Icon name="plus" size={16} />
+                <Button
+                  variant="primary"
+                  icon="plus"
+                  className={styles.addButton}
+                  onClick={props.onAdd}
+                >
                   {t("liveComment.add")}
-                </button>
+                </Button>
               </div>
               {props.regions.length > 0 && (
                 <div className={styles.defaultsRow}>

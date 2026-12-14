@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
-import Icon from "./Icon.tsx";
+import IconButton from "./IconButton.tsx";
 import { t } from "../../locales/i18n.ts";
 import styles from "./Modal.module.css";
 
@@ -76,14 +76,12 @@ export default function Modal({
     >
       <div className={styles.content} onClick={handleClickContent}>
         {!hideClose && (
-          <button
-            type="button"
+          <IconButton
+            icon="x"
+            label={t("common.close")}
             className={styles.closeButton}
             onClick={requestClose}
-            aria-label={t("common.close")}
-          >
-            <Icon name="x" size={16} />
-          </button>
+          />
         )}
         {children}
       </div>

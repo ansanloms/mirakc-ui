@@ -1,4 +1,7 @@
+import Button from "../../atoms/Button.tsx";
 import Icon from "../../atoms/Icon.tsx";
+import Input from "../../atoms/Input.tsx";
+import Field from "../../molecules/Field.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./DiscordCard.module.css";
 
@@ -34,39 +37,37 @@ export default function DiscordCard(props: Props) {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.field}>
-          <div className={styles.fieldHead}>
-            <span className={styles.fieldLabel}>{t("notification.discord.url")}</span>
-          </div>
-          <input
-            type="text"
-            className={`${styles.input} ${props.urlError !== undefined ? styles.inputBad : ""}`}
-            value={props.webhookUrl}
-            placeholder={t("notification.discord.urlPlaceholder")}
-            spellCheck={false}
-            autoComplete="off"
-            onChange={(event) => props.onChangeWebhookUrl(event.target.value)}
-          />
-          {props.urlError === "invalid" ? (
-            <p className={styles.fieldError}>{t("notification.discord.urlInvalid")}</p>
-          ) : props.urlError === "required" ? (
-            <p className={styles.fieldError}>{t("notification.discord.urlRequired")}</p>
-          ) : (
-            <p className={styles.fieldHint}>{t("notification.discord.urlHint")}</p>
+        <Field
+          label={t("notification.discord.url")}
+          hint={t("notification.discord.urlHint")}
+          error={
+            props.urlError === "invalid"
+              ? t("notification.discord.urlInvalid")
+              : props.urlError === "required"
+                ? t("notification.discord.urlRequired")
+                : undefined
+          }
+        >
+          {(control) => (
+            <Input
+              {...control}
+              mono
+              type="text"
+              value={props.webhookUrl}
+              placeholder={t("notification.discord.urlPlaceholder")}
+              spellCheck={false}
+              autoComplete="off"
+              onChange={(event) => props.onChangeWebhookUrl(event.target.value)}
+            />
           )}
-        </div>
+        </Field>
       </div>
 
       <div className={styles.foot}>
-        <button
-          type="button"
-          className={styles.testButton}
-          disabled={!props.testEnabled || props.testing}
-          onClick={props.onTest}
-        >
-          <Icon name={props.testing ? "loader-circle" : "send"} size={15} spin={props.testing} />
+        <Button disabled={!props.testEnabled || props.testing} onClick={props.onTest}>
+          <Icon name={props.testing ? "loader-circle" : "send"} size={16} spin={props.testing} />
           {t("notification.discord.test")}
-        </button>
+        </Button>
       </div>
     </section>
   );

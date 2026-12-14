@@ -1,5 +1,6 @@
 import { useState } from "react";
-import Icon from "../../atoms/Icon.tsx";
+import Button from "../../atoms/Button.tsx";
+import Select from "../../atoms/Select.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./DefaultsButton.module.css";
 
@@ -35,9 +36,8 @@ export default function DefaultsButton(props: Props) {
     return (
       <div className={styles.confirm}>
         <span className={styles.confirmText}>{t("liveComment.defaults.confirm")}</span>
-        <button
-          type="button"
-          className={styles.apply}
+        <Button
+          variant="primary"
           disabled={props.busy}
           onClick={() => {
             props.onApply(regionId);
@@ -45,17 +45,15 @@ export default function DefaultsButton(props: Props) {
           }}
         >
           {t("liveComment.defaults.apply")}
-        </button>
-        <button type="button" className={styles.cancel} onClick={() => setConfirming(false)}>
-          {t("liveComment.defaults.cancel")}
-        </button>
+        </Button>
+        <Button onClick={() => setConfirming(false)}>{t("liveComment.defaults.cancel")}</Button>
       </div>
     );
   }
 
   return (
     <div className={styles.bar}>
-      <select
+      <Select
         className={styles.select}
         value={regionId}
         disabled={props.busy}
@@ -67,16 +65,10 @@ export default function DefaultsButton(props: Props) {
             {region.label}
           </option>
         ))}
-      </select>
-      <button
-        type="button"
-        className={styles.button}
-        disabled={props.busy}
-        onClick={() => setConfirming(true)}
-      >
-        <Icon name="download" size={16} />
+      </Select>
+      <Button icon="download" disabled={props.busy} onClick={() => setConfirming(true)}>
         {t("liveComment.defaults.button")}
-      </button>
+      </Button>
     </div>
   );
 }
