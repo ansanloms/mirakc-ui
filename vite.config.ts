@@ -36,6 +36,10 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: "dist",
       emptyOutDir: true,
+      // light-dark() をネイティブ対応した最初の版。既定 (build.target 継承) のままだと
+      // Lightning CSS が light-dark() を prefers-color-scheme 依存の代替表現に書き換え、
+      // ColorSchemeToggle が <html> に当てる color-scheme が配色へ反映されなくなる。
+      cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5", "ios17.5"],
     },
     server: {
       // リモートホスト経由のアクセスを許可する。
