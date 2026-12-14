@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { Readable, Writable } from "node:stream";
 import { Hono } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
+import * as v from "valibot";
 import {
   audioBitrate,
   bitrateToBps,
@@ -13,7 +14,10 @@ import {
   qualitySettings,
 } from "../lib/encoder.ts";
 import { defaultQuality, normalizeQuality, type Quality } from "../lib/quality.ts";
-import { responseGetTranscodeServicesIdSchema } from "../lib/schemas/transcode.ts";
+import {
+  audioTrackSchema,
+  responseGetTranscodeServicesIdSchema,
+} from "../lib/schemas/transcode.ts";
 import { responseErrorPlainSchema } from "../lib/schemas/common.ts";
 
 /** stdin / stdout / stderr を Web Streams で扱う子プロセス。 */
@@ -57,6 +61,12 @@ function urlErrorSummary(e: unknown): string {
   const code = (e as { code?: unknown } | null)?.code;
   return typeof code === "string" ? code : "invalid URL";
 }
+
+/** 200 の応答のヘッダ。HEAD の応答も同じ値を返す。 */
+const STREAM_RESPONSE_HEADERS = {
+  "Content-Type": "video/mp2t",
+  "Cache-Control": "no-cache",
+};
 
 /** body のキューにためる映像と音声の秒数。 */
 const RESPONSE_BODY_QUEUE_SECONDS = 4;
@@ -102,7 +112,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
       operationId: "getApiTranscodeServicesId",
       summary: "トランスコードストリームの取得。",
       description:
-        "ライブ視聴向けにサービスのトランスコードストリームを取得する。\n\nmirakc のサービスストリームを tsreadex（字幕・音声整形）と ffmpeg（H.264/AAC への再エンコード）に通し、MPEG-TS をチャンク応答する。レスポンスボディはバイナリストリームのため OpenAPI の型生成・検証の対象外であり、本エンドポイントはインターフェースの記述のみを目的とする。",
+        "ライブ視聴向けにサービスのトランスコードストリームを取得する。\n\nmirakc のサービスストリームを tsreadex（字幕・音声整形）と ffmpeg（H.264/AAC への再エンコード）に通し、MPEG-TS をチャンク応答する。レスポンスボディはバイナリストリームのため OpenAPI の型生成・検証の対象外であり、本エンドポイントはインターフェースの記述のみを目的とする。\n\nHEAD は mirakc に問い合わせず、ヘッダーだけを 200 で返す。そのため、サービスが無い場合や mirakc の障害は HEAD では分からない。`MIRAKC_URL` が未設定または不正な場合、サービス id が不正な場合、使えるエンコーダが無い場合は、GET と同じ status を返す。",
       tags: ["transcode"],
       parameters: [
         {
@@ -149,13 +159,25 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
             },
           },
         },
-        502: {
-          description:
-            "mirakc の上流ストリームに接続できなかった場合、上流の応答に本文が無い場合、または `MIRAKC_URL` が URL として不正な場合。",
+        404: {
+          description: "mirakc がサービスを見つけられない場合。",
           content: {
             "text/plain": {
               schema: resolver(responseErrorPlainSchema),
-              examples: { upstreamUnreachable: { value: "Failed to fetch stream from mirakc" } },
+              examples: { serviceNotFound: { value: "mirakc responded with 404" } },
+            },
+          },
+        },
+        502: {
+          description:
+            "mirakc の上流ストリームに接続できなかった場合、mirakc が 404 以外の非 OK を返した場合、上流の応答に本文が無い場合、または `MIRAKC_URL` が URL として不正な場合。",
+          content: {
+            "text/plain": {
+              schema: resolver(responseErrorPlainSchema),
+              examples: {
+                upstreamUnreachable: { value: "Failed to fetch stream from mirakc" },
+                upstreamFailed: { value: "mirakc responded with 503" },
+              },
             },
           },
         },
@@ -169,16 +191,6 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
                 noMirakcUrl: { value: "MIRAKC_URL is not set" },
                 noEncoder: { value: "No usable H.264 encoder found" },
               },
-            },
-          },
-        },
-        default: {
-          description:
-            "mirakc の上流ストリーム取得に失敗した場合。mirakc の応答ステータスをそのまま返す。",
-          content: {
-            "text/plain": {
-              schema: resolver(responseErrorPlainSchema),
-              examples: { upstreamFailed: { value: "Failed to fetch stream from mirakc" } },
             },
           },
         },
@@ -205,8 +217,10 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
       const url = new URL(c.req.url);
       const audioTrackParam = url.searchParams.get("audioTrack");
       const audioTrackIndex =
-        audioTrackParam !== null && Number.isSafeInteger(Number(audioTrackParam))
-          ? Math.max(0, Number(audioTrackParam))
+        audioTrackParam !== null &&
+        v.is(audioTrackSchema, audioTrackParam) &&
+        Number.isSafeInteger(Number(audioTrackParam))
+          ? Number(audioTrackParam)
           : 0;
 
       const quality = normalizeQuality(url.searchParams.get("quality"));
@@ -226,19 +240,28 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
 
       const vf = buildVideoFilter(encoder, scale);
 
-      const signal = c.req.raw.signal;
-      let mirakcResponse: Response;
       let streamUrl: URL;
       try {
         streamUrl = new URL(`${mirakcApiUrl}/services/${serviceId}/stream?decode=1`);
       } catch (e) {
-        // 設定の誤り。応答は上流の接続失敗と同じ 502 にする。
+        // 設定の誤り。応答は上流の接続失敗と同じ 502 にする。HEAD も同じ設定の誤りを返すよう、HEAD の分岐より前に置く。
         console.error(`[transcode] serviceId=${serviceId} invalid MIRAKC_URL:`, urlErrorSummary(e));
         return new Response("Failed to fetch stream from mirakc", {
           status: 502,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         });
       }
+
+      // HEAD は GET の handler に回り、Hono は応答の body を読まず cancel もしない。
+      // 子プロセスの後始末が走らないので、配信用の ffmpeg・tsreadex は起動せず、上流へも接続せず body 無しで返す。
+      // そのため mirakc 側の状態 (サービスが無い・障害) は HEAD では分からない。
+      // エンコーダの検出 (probe) は上で GET と同じく走る。
+      if (c.req.method === "HEAD") {
+        return new Response(null, { status: 200, headers: STREAM_RESPONSE_HEADERS });
+      }
+
+      const signal = c.req.raw.signal;
+      let mirakcResponse: Response;
       try {
         mirakcResponse = await (deps.fetchFn ?? globalThis.fetch)(streamUrl.toString(), { signal });
       } catch (e) {
@@ -256,11 +279,23 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
 
       if (!mirakcResponse.ok || !mirakcResponse.body) {
         await mirakcResponse.body?.cancel();
-        return new Response("Failed to fetch stream from mirakc", {
-          // OK なのに body が無い応答は、client にとっては上流の不正な応答。
-          status: mirakcResponse.ok ? 502 : mirakcResponse.status,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        console.error(
+          mirakcResponse.ok
+            ? `[transcode] serviceId=${serviceId} upstream response has no body`
+            : `[transcode] serviceId=${serviceId} upstream status=${mirakcResponse.status}`,
+        );
+        // mirakc の 404 はサービスが無いことを指すので 404 のまま返す。それ以外は route 自身の
+        // 503・400 と区別できないよう 502 にする。OK なのに body が無い応答も上流の不正な応答。
+        const upstreamNotFound = !mirakcResponse.ok && mirakcResponse.status === 404;
+        return new Response(
+          mirakcResponse.ok
+            ? "Failed to fetch stream from mirakc"
+            : `mirakc responded with ${mirakcResponse.status}`,
+          {
+            status: upstreamNotFound ? 404 : 502,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          },
+        );
       }
 
       // fetch の間に切断済みなら子プロセスを起動しない。この確認から下の abort の
@@ -447,6 +482,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
             } catch (e) {
               releaseReader();
               if (!cancelled) {
+                cleanup("ffmpeg stdout error");
                 controller.error(e);
               }
             }
@@ -461,10 +497,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
 
       return new Response(responseBody, {
         status: 200,
-        headers: {
-          "Content-Type": "video/mp2t",
-          "Cache-Control": "no-cache",
-        },
+        headers: STREAM_RESPONSE_HEADERS,
       });
     },
   );

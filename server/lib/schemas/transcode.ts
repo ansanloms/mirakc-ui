@@ -14,6 +14,14 @@ export const enumRawSchema = v.pipe(
   v.metadata({ ref: "EnumRaw" }),
 );
 
+export const audioTrackSchema = v.pipe(
+  v.string(),
+  v.digits(),
+  v.description(
+    "音声トラックのインデックス。10 進の数字だけで、符号・小数・指数・空白・16 進を含まない。",
+  ),
+);
+
 export const responseGetTranscodeServicesIdSchema = v.pipe(
   v.string(),
   v.description("トランスコードストリームの取得のレスポンス。"),

@@ -115,7 +115,7 @@ test("上流への fetch が失敗したら 502 を text/plain で返し、子�
   assert.equal(spawned.length, 0);
 });
 
-test("上流が非 OK ならその status を返し、上流の body を cancel して子プロセスを起動しない", async () => {
+test("mirakc の 404 は 404 のまま返し、上流の body を cancel して子プロセスを起動しない", async () => {
   let cancelled = false;
   const body = new ReadableStream<Uint8Array>({
     cancel() {
@@ -249,14 +249,78 @@ test("不正な MIRAKC_URL なら 502 を text/plain で返し、fetch も子プ
   assert.equal(spawned.length, 0);
 });
 
-test("上流が非 OK のときの応答は text/plain", async () => {
+test("上流が 500 のときは 502 を text/plain で返す", async () => {
   const { deps } = depsOf({
-    fetchFn: (() => Promise.resolve(new Response("nope", { status: 404 }))) as typeof fetch,
+    fetchFn: (() => Promise.resolve(new Response("nope", { status: 500 }))) as typeof fetch,
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
-  assert.equal(res.status, 404);
+  assert.equal(res.status, 502);
   assert.equal(res.headers.get("Content-Type"), "text/plain; charset=utf-8");
-  assert.equal(await res.text(), "Failed to fetch stream from mirakc");
+  assert.equal(await res.text(), "mirakc responded with 500");
+});
+
+for (const status of [400, 503]) {
+  test(`上流が ${status} なら 502 を返し、body に元の status を入れて、子プロセスを起動しない`, async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const { deps, spawned } = depsOf({
+      fetchFn: (() => Promise.resolve(new Response(body, { status }))) as typeof fetch,
+    });
+    const res = await createTranscodeRoutes(deps).request("/services/1024");
+    assert.equal(res.status, 502);
+    assert.match(res.headers.get("Content-Type") ?? "", /^text\/plain/);
+    assert.equal(await res.text(), `mirakc responded with ${status}`);
+    assert.equal(cancelled, true);
+    assert.equal(spawned.length, 0);
+  });
+}
+
+test("HEAD は 200 と GET と同じ Content-Type を返し、上流へ fetch せず子プロセスも起動しない", async () => {
+  const { deps, fetchCalls, spawned } = depsOf();
+  const app = createTranscodeRoutes(deps);
+  const res = await app.request("/services/1024", { method: "HEAD" });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Content-Type"), "video/mp2t");
+  assert.equal(res.headers.get("Cache-Control"), "no-cache");
+  assert.deepEqual(fetchCalls, []);
+  assert.equal(spawned.length, 0);
+});
+
+test("MIRAKC_URL 未設定の HEAD は 503、不正な id の HEAD は 400 を返す", async () => {
+  const unset = depsOf({ mirakcApiUrl: undefined });
+  const res503 = await createTranscodeRoutes(unset.deps).request("/services/1024", {
+    method: "HEAD",
+  });
+  assert.equal(res503.status, 503);
+  const { deps } = depsOf();
+  const res400 = await createTranscodeRoutes(deps).request("/services/abc", { method: "HEAD" });
+  assert.equal(res400.status, 400);
+});
+
+test("不正な MIRAKC_URL の HEAD は 502 を返し、fetch も子プロセスの起動もしない", async () => {
+  const { deps, fetchCalls, spawned } = depsOf({ mirakcApiUrl: "not a url" });
+  const res = await createTranscodeRoutes(deps).request("/services/1024", { method: "HEAD" });
+  assert.equal(res.status, 502);
+  assert.deepEqual(fetchCalls, []);
+  assert.equal(spawned.length, 0);
+});
+
+test("上流が 503 ならログに元の status が出る", async (t) => {
+  const errors = t.mock.method(console, "error", () => {});
+  const { deps } = depsOf({
+    fetchFn: (() => Promise.resolve(new Response("x", { status: 503 }))) as typeof fetch,
+  });
+  const res = await createTranscodeRoutes(deps).request("/services/1024");
+  assert.equal(res.status, 502);
+  const logged = errors.mock.calls.map((c) => c.arguments.join(" "));
+  assert.ok(
+    logged.includes("[transcode] serviceId=1024 upstream status=503"),
+    `ログに status が無い: ${logged.join(" | ")}`,
+  );
 });
 
 test("上流が OK でも body が無ければ 502 を text/plain で返し、子プロセスを起動しない", async () => {
@@ -281,6 +345,12 @@ for (const [param, expected] of [
   ["9007199254740993", "0:a:0?"],
   ["1.5", "0:a:0?"],
   ["-3", "0:a:0?"],
+  ["", "0:a:0?"],
+  ["0x2", "0:a:0?"],
+  ["2e0", "0:a:0?"],
+  ["%202%20", "0:a:0?"],
+  ["%2B2", "0:a:0?"],
+  ["02", "0:a:2?"],
 ] as const) {
   test(`audioTrack=${param} は ffmpeg に ${expected} を渡す`, async (t) => {
     t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -474,6 +544,30 @@ test(
     const res = await createTranscodeRoutes(deps).request("/services/1024?raw=1");
     await assert.rejects(res.arrayBuffer(), /boom/);
     assert.equal(stdout.locked, false);
+  },
+);
+
+test(
+  "ffmpeg の stdout が壊れたら ffmpeg と tsreadex に SIGTERM を送り、3 秒後に SIGKILL を送る",
+  { timeout: 10_000 },
+  async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const stdout = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.error(new Error("boom"));
+      },
+    });
+    const { deps, spawned } = depsWithStdout(stdout);
+    const res = await createTranscodeRoutes(deps).request("/services/1024");
+    await assert.rejects(res.arrayBuffer(), /boom/);
+    assert.equal(spawned.length, 2);
+    for (const p of spawned) {
+      assert.deepEqual(p.kills, ["SIGTERM"]);
+    }
+    t.mock.timers.tick(3000);
+    for (const p of spawned) {
+      assert.deepEqual(p.kills, ["SIGTERM", "SIGKILL"]);
+    }
   },
 );
 
