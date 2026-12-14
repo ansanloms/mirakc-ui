@@ -1,8 +1,12 @@
 import { useForm } from "@tanstack/react-form";
+import * as v from "valibot";
 import {
+  DISCORD_WEBHOOK_URL_INVALID_MESSAGE,
+  DISCORD_WEBHOOK_URL_REQUIRED_MESSAGE,
   isValidDiscordWebhookUrl,
   NOTIFICATION_EVENT_KEYS,
-} from "../../../server/lib/notification-settings.ts";
+  requestPutNotificationSettingsSchema,
+} from "../../../server/lib/schemas/notification-settings.ts";
 import type { NotificationSettings } from "../../lib/api/notification-settings.ts";
 import PageHeader from "../organisms/PageHeader.tsx";
 import Toast from "../molecules/Toast.tsx";
@@ -106,10 +110,17 @@ export default function Notification(props: Props) {
           <form.Subscribe selector={(s) => s.values}>
             {(values) => {
               const discordUrl = values.discordWebhookUrl.trim();
-              const anyEvent = NOTIFICATION_EVENT_KEYS.some((key) => values[key]);
-              const discordInvalid = discordUrl !== "" && !isValidDiscordWebhookUrl(discordUrl);
+              const result = v.safeParse(requestPutNotificationSettingsSchema, values);
+              const urlIssues = (result.issues ?? []).filter(
+                (issue) => v.getDotPath(issue) === "discordWebhookUrl",
+              );
+              const discordInvalid = urlIssues.some(
+                (issue) => issue.message === DISCORD_WEBHOOK_URL_INVALID_MESSAGE,
+              );
               // イベント有効なのに Webhook URL が空。
-              const noDestination = anyEvent && discordUrl === "";
+              const noDestination = urlIssues.some(
+                (issue) => issue.message === DISCORD_WEBHOOK_URL_REQUIRED_MESSAGE,
+              );
               const dirty = (["discordWebhookUrl", ...NOTIFICATION_EVENT_KEYS] as const).some(
                 (key) => values[key] !== props.settings[key],
               );
@@ -146,7 +157,7 @@ export default function Notification(props: Props) {
                   <SaveBar
                     dirty={dirty}
                     saving={props.saving}
-                    disabled={discordInvalid || noDestination}
+                    disabled={!result.success}
                     onSave={() => form.handleSubmit()}
                   />
                 </>

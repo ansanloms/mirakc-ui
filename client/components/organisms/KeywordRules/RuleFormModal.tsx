@@ -1,4 +1,6 @@
 import { useForm } from "@tanstack/react-form";
+import * as v from "valibot";
+import { keywordRuleInputSchema } from "../../../../server/lib/schemas/keyword-rules.ts";
 import { matchesKeywordRule } from "../../../../server/lib/keyword-rules.ts";
 import type { KeywordRule, KeywordRuleInput } from "../../../lib/api/keyword-rules.ts";
 import type { UpcomingProgram } from "../../../lib/keyword-preview.ts";
@@ -43,11 +45,36 @@ type Props = {
 
 const PREVIEW_LIMIT = 5;
 
-/** 入力値が保存可能か (キーワード必須・期間の前後関係)。 */
-function isValid(value: { keyword: string; from: string; to: string }): boolean {
-  const normalized = value.keyword.trim();
-  const periodBad = value.from !== "" && value.to !== "" && value.from > value.to;
-  return normalized !== "" && !periodBad;
+type FormValue = {
+  keyword: string;
+  from: string;
+  to: string;
+  channels: string[];
+  genres: number[];
+};
+
+/** form の値を API 入力にする。日付は当日の 00:00:00 / 23:59:59 (ローカル TZ オフセット付き) に補う。 */
+function toInput(
+  value: FormValue,
+  enabled: boolean,
+): KeywordRuleInput & { channels: string[]; genres: number[] } {
+  return {
+    keyword: value.keyword.trim(),
+    from: value.from === "" ? undefined : localStartOfDay(value.from),
+    to: value.to === "" ? undefined : localEndOfDay(value.to),
+    channels: value.channels,
+    genres: value.genres,
+    enabled,
+  };
+}
+
+/** 入力を検証する。保存可否と、期間の前後関係の不正を返す。 */
+function validate(value: FormValue) {
+  const result = v.safeParse(keywordRuleInputSchema, toInput(value, true));
+  return {
+    valid: result.success,
+    periodBad: (result.issues ?? []).some((issue) => v.getDotPath(issue) === "to"),
+  };
 }
 
 /**
@@ -72,18 +99,10 @@ export default function RuleFormModal(props: Props) {
       genres: (initial?.genres ?? []) as number[],
     },
     onSubmit: ({ value }) => {
-      if (!isValid(value) || props.busy) {
+      if (!validate(value).valid || props.busy) {
         return;
       }
-      props.onSave({
-        keyword: value.keyword.trim(),
-        // 日付を当日の 00:00:00 / 23:59:59 (ローカル TZ オフセット付き) に補う。
-        from: value.from === "" ? undefined : localStartOfDay(value.from),
-        to: value.to === "" ? undefined : localEndOfDay(value.to),
-        channels: value.channels,
-        genres: value.genres,
-        enabled: initial?.enabled ?? true,
-      });
+      props.onSave(toInput(value, initial?.enabled ?? true));
     },
   });
 
@@ -122,9 +141,10 @@ export default function RuleFormModal(props: Props) {
             )}
           </form.Field>
 
-          <form.Subscribe selector={(s) => [s.values.from, s.values.to] as const}>
-            {([from, to]) => {
-              const periodBad = from !== "" && to !== "" && from > to;
+          <form.Subscribe selector={(s) => s.values}>
+            {(values) => {
+              const { from, to } = values;
+              const { periodBad } = validate(values);
               return (
                 <div className={styles.field}>
                   <div className={styles.fieldHead}>
@@ -290,14 +310,8 @@ export default function RuleFormModal(props: Props) {
 
           <form.Subscribe selector={(s) => s.values}>
             {(values) => {
-              const normalized = values.keyword.trim();
-              const draft = {
-                keyword: normalized,
-                from: values.from === "" ? undefined : localStartOfDay(values.from),
-                to: values.to === "" ? undefined : localEndOfDay(values.to),
-                channels: values.channels,
-                genres: values.genres,
-              };
+              const draft = toInput(values, true);
+              const normalized = draft.keyword;
               const matches =
                 normalized === ""
                   ? []
@@ -358,7 +372,7 @@ export default function RuleFormModal(props: Props) {
               <button
                 type="submit"
                 className={styles.save}
-                disabled={!isValid(values) || props.busy}
+                disabled={!validate(values).valid || props.busy}
               >
                 <Icon size={16}>add</Icon>
                 {initial ? t("keyword.modal.saveEdit") : t("keyword.modal.save")}

@@ -39,16 +39,68 @@ describe("MappingFormModal", () => {
     expect(saveButton().disabled).toBe(true);
   });
 
-  it("割り当てが 0 件なら保存できず、1 件追加すると保存できる", () => {
+  it("割り当てが 0 件でも保存でき、空 ID の行は送信前に捨てる", async () => {
+    const { props, container } = setup();
+    expect(saveButton().disabled).toBe(true);
+    fireEvent.click(screen.getByText("NHK総合"));
+    expect(saveButton().disabled).toBe(false);
+    // 行を足しただけ (ID 未入力) でも保存できる。
+    addAssignment();
+    expect(saveButton().disabled).toBe(false);
+    submit(container);
+    await waitFor(() =>
+      expect(props.onSave).toHaveBeenCalledWith({
+        channel: "27",
+        assignments: [],
+        enabled: true,
+      }),
+    );
+  });
+
+  it("取得元が違えば同じ ID 文字列でも重複扱いしない", () => {
     setup();
     fireEvent.click(screen.getByText("NHK総合"));
-    // チャンネルを選んでも割り当てが無ければ不可。
-    expect(saveButton().disabled).toBe(true);
     addAssignment();
-    // 行を足しただけ (ID 未入力) でも 0 件扱いで不可。
+    addAssignment();
+    fireEvent.change(screen.getAllByLabelText(t("liveComment.modal.sourceLabel"))[1], {
+      target: { value: "nx-jikkyo" },
+    });
+    // ch1 は nicolive では有効、nx-jikkyo では形式不正。ID 文字列は同じ。
+    fireEvent.change(idInputs()[0], { target: { value: "ch1" } });
+    fireEvent.change(idInputs()[1], { target: { value: "ch1" } });
+    expect(screen.queryByText(/重複/)).toBeNull();
+    expect(screen.getByText(t("liveComment.modal.error.format", { count: 1 }))).toBeTruthy();
+    const bad = idInputs().map((input) => input.className.includes("idBad"));
+    expect(bad).toEqual([false, true]);
     expect(saveButton().disabled).toBe(true);
-    fireEvent.change(idInputs()[0], { target: { value: "ch2646436" } });
-    expect(saveButton().disabled).toBe(false);
+  });
+
+  it("同じ取得元と ID の重複行をハイライトし、保存できない", () => {
+    setup();
+    fireEvent.click(screen.getByText("NHK総合"));
+    addAssignment();
+    addAssignment();
+    addAssignment();
+    fireEvent.change(idInputs()[0], { target: { value: "ch1" } });
+    // 空行を挟んでも、元の行番号で重複行を指す。
+    fireEvent.change(idInputs()[2], { target: { value: " ch1 " } });
+    expect(saveButton().disabled).toBe(true);
+    expect(screen.getByText(t("liveComment.modal.error.duplicate", { ids: "ch1" }))).toBeTruthy();
+    const bad = idInputs().map((input) => input.className.includes("idBad"));
+    expect(bad).toEqual([true, false, true]);
+  });
+
+  it("形式不正の行を元の行番号でハイライトする", () => {
+    setup();
+    fireEvent.click(screen.getByText("NHK総合"));
+    addAssignment();
+    addAssignment();
+    addAssignment();
+    fireEvent.change(idInputs()[1], { target: { value: "ch1" } });
+    fireEvent.change(idInputs()[2], { target: { value: "jk9" } });
+    expect(screen.getByText(t("liveComment.modal.error.format", { count: 1 }))).toBeTruthy();
+    const bad = idInputs().map((input) => input.className.includes("idBad"));
+    expect(bad).toEqual([false, false, true]);
   });
 
   it("割り当てを手動で追加して送信する", async () => {

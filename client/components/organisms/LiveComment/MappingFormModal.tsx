@@ -1,9 +1,11 @@
 import { useForm } from "@tanstack/react-form";
+import * as v from "valibot";
 import {
-  isValidChannelId,
+  duplicateAssignments,
+  liveCommentMappingInputSchema,
   LIVE_COMMENT_SOURCE_IDS,
   type LiveCommentSourceId,
-} from "../../../../server/lib/live-comment-settings.ts";
+} from "../../../../server/lib/schemas/live-comment-settings.ts";
 import type {
   LiveCommentMapping,
   LiveCommentMappingInput,
@@ -39,47 +41,47 @@ type Props = {
   onClose: () => void;
 };
 
-/** 空 ID 行を落とし、ID を trim した割り当てにする。 */
-function normalize(rows: AssignmentRow[]): AssignmentRow[] {
-  return rows
-    .map((row) => ({ source: row.source, channelId: row.channelId.trim() }))
-    .filter((row) => row.channelId !== "");
-}
-
-/** 形式不正の (非空) 行。 */
-function invalidRows(rows: AssignmentRow[]): AssignmentRow[] {
-  return normalize(rows).filter((row) => !isValidChannelId(row.source, row.channelId));
-}
-
-/** 複数行に重複する (取得元, ID)。 */
-function duplicateKeys(rows: AssignmentRow[]): string[] {
-  const seen = new Set<string>();
-  const dup = new Set<string>();
-  for (const row of normalize(rows)) {
-    if (!isValidChannelId(row.source, row.channelId)) {
-      continue;
+/**
+ * form の値を API 入力にする。空 ID の行を落とし、ID を trim する。
+ * origins[n] は入力の n 番目の割り当てが元の何行目かを指す (issue の path と行の対応用)。
+ */
+function toInput(
+  value: { channel: string; assignments: AssignmentRow[] },
+  enabled: boolean,
+): { input: LiveCommentMappingInput; origins: number[] } {
+  const assignments: AssignmentRow[] = [];
+  const origins: number[] = [];
+  value.assignments.forEach((row, index) => {
+    const channelId = row.channelId.trim();
+    if (channelId !== "") {
+      assignments.push({ source: row.source, channelId });
+      origins.push(index);
     }
-    const key = `${row.source}:${row.channelId}`;
-    if (seen.has(key)) {
-      dup.add(row.channelId);
-    } else {
-      seen.add(key);
+  });
+  return { input: { channel: value.channel.trim(), assignments, enabled }, origins };
+}
+
+/** 入力を検証し、保存可否と、形式不正・重複の行番号 (元の行) を返す。 */
+function validate(value: { channel: string; assignments: AssignmentRow[] }) {
+  const { input, origins } = toInput(value, true);
+  const result = v.safeParse(liveCommentMappingInputSchema, input);
+  const invalid = new Set<number>();
+  for (const issue of result.issues ?? []) {
+    const match = /^assignments\.(\d+)\.channelId$/.exec(v.getDotPath(issue) ?? "");
+    if (match) {
+      invalid.add(origins[Number(match[1])]);
     }
   }
-  return [...dup];
-}
-
-/**
- * 入力値が保存可能か。チャンネル必須・有効な割り当てが 1 件以上 (空 ID 行は
- * 数えない)・全行が有効・重複なし。
- */
-function isValid(value: { channel: string; assignments: AssignmentRow[] }) {
-  return (
-    value.channel.trim() !== "" &&
-    normalize(value.assignments).length > 0 &&
-    invalidRows(value.assignments).length === 0 &&
-    duplicateKeys(value.assignments).length === 0
+  const duplicates = duplicateAssignments(input.assignments ?? []);
+  const duplicateRows = new Set(
+    (input.assignments ?? []).flatMap((a, i) => (duplicates.includes(a) ? [origins[i]] : [])),
   );
+  return {
+    valid: result.success,
+    invalid,
+    duplicateRows,
+    duplicateIds: [...new Set(duplicates.map((a) => a.channelId))],
+  };
 }
 
 /**
@@ -100,14 +102,10 @@ export default function MappingFormModal(props: Props) {
       })) as AssignmentRow[],
     },
     onSubmit: ({ value }) => {
-      if (!isValid(value) || props.busy) {
+      if (!validate(value).valid || props.busy) {
         return;
       }
-      props.onSave({
-        channel: value.channel.trim(),
-        assignments: normalize(value.assignments),
-        enabled: initial?.enabled ?? true,
-      });
+      props.onSave(toInput(value, initial?.enabled ?? true).input);
     },
   });
 
@@ -182,8 +180,10 @@ export default function MappingFormModal(props: Props) {
               const removeAt = (index: number) =>
                 field.handleChange(rows.filter((_, i) => i !== index));
 
-              const invalidCount = invalidRows(rows).length;
-              const duplicates = duplicateKeys(rows);
+              const { invalid, duplicateRows, duplicateIds } = validate({
+                channel: "",
+                assignments: rows,
+              });
 
               return (
                 <div className={styles.field}>
@@ -199,10 +199,7 @@ export default function MappingFormModal(props: Props) {
                   ) : (
                     <div className={styles.rows}>
                       {rows.map((row, index) => {
-                        const id = row.channelId.trim();
-                        const bad =
-                          id !== "" &&
-                          (!isValidChannelId(row.source, id) || duplicates.includes(id));
+                        const bad = invalid.has(index) || duplicateRows.has(index);
                         return (
                           <div key={index} className={styles.row}>
                             <select
@@ -250,17 +247,17 @@ export default function MappingFormModal(props: Props) {
                     {t("liveComment.modal.addAssignment")}
                   </button>
 
-                  {invalidCount > 0 && (
+                  {invalid.size > 0 && (
                     <p className={styles.fieldError}>
                       {t("liveComment.modal.error.format", {
-                        count: invalidCount,
+                        count: invalid.size,
                       })}
                     </p>
                   )}
-                  {duplicates.length > 0 && (
+                  {duplicateIds.length > 0 && (
                     <p className={styles.fieldError}>
                       {t("liveComment.modal.error.duplicate", {
-                        ids: duplicates.join(", "),
+                        ids: duplicateIds.join(", "),
                       })}
                     </p>
                   )}
@@ -276,7 +273,7 @@ export default function MappingFormModal(props: Props) {
               <button
                 type="submit"
                 className={styles.save}
-                disabled={!isValid(values) || props.busy}
+                disabled={!validate(values).valid || props.busy}
               >
                 <Icon size={16}>{initial ? "save" : "add"}</Icon>
                 {initial ? t("liveComment.modal.saveEdit") : t("liveComment.modal.save")}
