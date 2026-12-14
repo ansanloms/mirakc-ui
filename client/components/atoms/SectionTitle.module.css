@@ -1,0 +1,8 @@
+.title {
+  margin: 0;
+  padding: var(--space-2) var(--space-1) 0;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  line-height: 1.6rem;
+  color: var(--color-text-dim);
+}

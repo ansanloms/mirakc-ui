@@ -10,6 +10,7 @@ import DefaultsButton, {
 } from "../organisms/LiveComment/DefaultsButton.tsx";
 import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
+import List from "../molecules/List.tsx";
 import styles from "./LiveCommentSettings.module.css";
 
 type Props = {
@@ -165,20 +166,19 @@ export default function LiveCommentSettings(props: Props) {
                   />
                 </div>
               )}
-              <ul className={styles.list}>
+              <List>
                 {sorted.map((mapping) => (
-                  <li key={mapping.id}>
-                    <MappingCard
-                      mapping={mapping}
-                      channel={channelOf(mapping)}
-                      disabled={props.busy}
-                      onToggle={() => props.onToggle(mapping)}
-                      onEdit={() => props.onEdit(mapping)}
-                      onRemove={() => props.onRemove(mapping)}
-                    />
-                  </li>
+                  <MappingCard
+                    key={mapping.id}
+                    mapping={mapping}
+                    channel={channelOf(mapping)}
+                    disabled={props.busy}
+                    onToggle={() => props.onToggle(mapping)}
+                    onEdit={() => props.onEdit(mapping)}
+                    onRemove={() => props.onRemove(mapping)}
+                  />
                 ))}
-              </ul>
+              </List>
             </>
           )}
         </div>

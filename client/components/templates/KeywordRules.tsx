@@ -10,6 +10,7 @@ import PageHeader from "../organisms/PageHeader.tsx";
 import RuleCard from "../organisms/KeywordRules/RuleCard.tsx";
 import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
+import List from "../molecules/List.tsx";
 import styles from "./KeywordRules.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -166,21 +167,20 @@ export default function KeywordRules(props: Props) {
                   {t("keyword.add")}
                 </Button>
               </div>
-              <ul className={styles.list}>
+              <List>
                 {props.rules.map((rule) => (
-                  <li key={rule.id}>
-                    <RuleCard
-                      rule={rule}
-                      channels={props.channels}
-                      matchCount={matchCounts.get(rule.id) ?? 0}
-                      disabled={props.busy}
-                      onToggle={() => props.onToggle(rule)}
-                      onEdit={() => props.onEdit(rule)}
-                      onRemove={() => props.onRemove(rule)}
-                    />
-                  </li>
+                  <RuleCard
+                    key={rule.id}
+                    rule={rule}
+                    channels={props.channels}
+                    matchCount={matchCounts.get(rule.id) ?? 0}
+                    disabled={props.busy}
+                    onToggle={() => props.onToggle(rule)}
+                    onEdit={() => props.onEdit(rule)}
+                    onRemove={() => props.onRemove(rule)}
+                  />
                 ))}
-              </ul>
+              </List>
             </>
           )}
         </div>

@@ -1,10 +1,22 @@
+import { userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import RuleCard from "./RuleCard.tsx";
+import List from "../../molecules/List.tsx";
+import { t } from "../../../locales/i18n.ts";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
 
 const meta = {
   title: "organisms/KeywordRules/RuleCard",
   component: RuleCard,
+  decorators: [
+    (Story) => (
+      <div style={{ padding: 24, maxWidth: 640 }}>
+        <List>
+          <Story />
+        </List>
+      </div>
+    ),
+  ],
   args: {
     rule: {
       id: "a",
@@ -72,5 +84,12 @@ export const MultipleChannels: Story = {
       enabled: true,
       createdAt: 0,
     },
+  },
+};
+
+/** 削除の確認中。行の中で末尾が入れ替わる。 */
+export const Confirming: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByLabelText(t("keyword.card.remove")));
   },
 };

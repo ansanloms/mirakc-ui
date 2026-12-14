@@ -7,7 +7,6 @@ export default {
   epg: "番組表へ",
   discord: {
     title: "Discord",
-    description: "通知の送信先 Webhook",
     url: "Discord の Webhook URL",
     urlPlaceholder: "https://discord.com/api/webhooks/...",
     urlHint:
@@ -17,8 +16,7 @@ export default {
     test: "Discord にテスト送信",
   },
   events: {
-    title: "通知先",
-    description: "通知を受け取る録画イベント",
+    title: "通知するイベント",
     items: {
       onSchedule: {
         label: "録画登録",

@@ -1,0 +1,47 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 5.6rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.leading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 基準幅を持たせ、中央が潰れる前に末尾を次の行へ落とす。 */
+.main {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font-size: var(--font-size-caption);
+  line-height: 1.6rem;
+  color: var(--color-text-dim);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
