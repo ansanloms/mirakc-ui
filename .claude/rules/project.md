@@ -14,8 +14,8 @@
 
 - 純粋共有モジュール: `server/lib/` のうち client も実行時に import するモジュール（`quality.ts`・`keyword-rules.ts`・`notification-settings.ts`・`live-comment-settings.ts`・`comments/types.ts`・`schemas/*` 等）は、ブラウザでも動くよう、`node:` モジュールなどランタイム固有の API に依存させない。入力の検証と判定は、server と client で同じロジックを使う。
 - 内部 API の単一ソース: 内部 API の型と構造検証は、`server/lib/schemas/` の valibot スキーマを単一ソースとする。スキーマは `valibot`・`server/lib/quality.ts`・同ディレクトリ以外を import しない。理由: client も実行時に import するため。
-- OpenAPI: route の `describeRoute` から `npm run openapi` で `dist/openapi.json` と `dist/openapi.yaml`（どちらも gitignore 対象）に書き出す。`npm run lint` に含まれる `lint:openapi` が、JSON を redocly（`redocly.yaml`）で検査する。同じく `lint:textlint` が、YAML の `description`・`summary` を textlint（`.textlintrc.cjs`）で検査する。
-  - YAML では `description`・`summary` を block scalar で書く（`server/openapi/yaml.ts`）。理由: textlint の plugin は引用符付きの値を検査しないため。
+- OpenAPI: route の `describeRoute` から `npm run openapi` で `dist/openapi.json`（gitignore 対象）に書き出す。`npm run lint` に含まれる `lint:openapi` が、これを redocly（`redocly.yaml`）で検査する。同じく `lint:textlint` が、JSON の `description`・`summary` を textlint（`.textlintrc.cjs`）で検査する。
+  - 説明文の書き方: textlint は JSON の文字列を直接読むので、エスケープで書かれる文字（`"` と改行）は rule から見えない。`"` を含む説明文では、文字そのものへの指摘の位置が当てにならない（plugin の README の `quoted` の節）。
 - スキーマに入れないもの: valibot の transform（`v.trim`・`v.transform`）と `v.check`。理由: `@valibot/to-json-schema` が変換できず、OpenAPI の書き出しが失敗するため。trim 等は lib の `refineXxx` で行う。
 - route を組む関数の型注釈: `createXxxRoutes`・`createApp` の戻り値に `: Hono` と書かない。理由: 書くと route の型が空になり、client の `hc<AppType>` が使う型が失われるため。
 - 画質プリセット: `server/lib/quality.ts` が単一ソース。client と server の両方がここを参照する。
