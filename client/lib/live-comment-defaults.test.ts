@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { planDefaultApply } from "./live-comment-defaults.ts";
-import type { LiveCommentDefaultMapping } from "../assets/datas/live-comment-defaults.ts";
+import { isValidChannelId } from "../../server/lib/live-comment-settings.ts";
+import {
+  LIVE_COMMENT_DEFAULT_REGIONS,
+  type LiveCommentDefaultMapping,
+} from "../assets/datas/live-comment-defaults.ts";
 
 const defaults: LiveCommentDefaultMapping[] = [
   { channel: "27", assignments: [{ source: "nx-jikkyo", channelId: "jk1" }] },
@@ -10,6 +14,28 @@ const defaults: LiveCommentDefaultMapping[] = [
     assignments: [{ source: "nx-jikkyo", channelId: "jk101" }],
   },
 ];
+
+describe("LIVE_COMMENT_DEFAULT_REGIONS", () => {
+  it("どの地域も、取得元は 1 種類で各 mapping の assignments は 1 件", () => {
+    for (const region of LIVE_COMMENT_DEFAULT_REGIONS) {
+      for (const mapping of region.mappings) {
+        expect(mapping.assignments).toHaveLength(1);
+      }
+      const sources = new Set(region.mappings.flatMap((m) => m.assignments.map((a) => a.source)));
+      expect(sources.size).toBe(1);
+    }
+  });
+
+  it("どの assignment の channelId も、その取得元で有効な形式", () => {
+    for (const region of LIVE_COMMENT_DEFAULT_REGIONS) {
+      for (const mapping of region.mappings) {
+        for (const { source, channelId } of mapping.assignments) {
+          expect(isValidChannelId(source, channelId)).toBe(true);
+        }
+      }
+    }
+  });
+});
 
 describe("planDefaultApply", () => {
   it("mirakc に存在する channel をすべて追加対象にする", () => {
