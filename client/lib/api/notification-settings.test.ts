@@ -3,13 +3,10 @@ import {
   fetchNotificationSettings,
   saveNotificationSettings,
   sendTestDiscord,
-  sendTestNtfy,
 } from "./notification-settings.ts";
 
 const settings = {
-  url: "https://ntfy.sh/mirakc-rec",
-  token: "tk",
-  discordWebhookUrl: "",
+  discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
   onSchedule: true,
   onStart: true,
   onEnd: false,
@@ -38,20 +35,6 @@ describe("notification-settings api client", () => {
     expect(await saveNotificationSettings(settings, fetchFn)).toEqual(settings);
   });
 
-  it("sendTestNtfy: POST /test/ntfy に url/token を送る", async () => {
-    const fetchFn = ((requestUrl: RequestInfo | URL, init?: RequestInit) => {
-      expect(String(requestUrl)).toBe("/api/notification-settings/test/ntfy");
-      expect(init?.method).toBe("POST");
-      expect(JSON.parse(String(init?.body))).toEqual({
-        url: settings.url,
-        token: settings.token,
-      });
-      return Promise.resolve(Response.json({ ok: true }));
-    }) as typeof fetch;
-
-    await sendTestNtfy({ url: settings.url, token: settings.token }, fetchFn);
-  });
-
   it("sendTestDiscord: POST /test/discord に webhookUrl を送る", async () => {
     const webhookUrl = "https://discord.com/api/webhooks/123/abc";
     const fetchFn = ((requestUrl: RequestInfo | URL, init?: RequestInit) => {
@@ -68,7 +51,6 @@ describe("notification-settings api client", () => {
 
     await expect(fetchNotificationSettings(fetchFn)).rejects.toThrow();
     await expect(saveNotificationSettings(settings, fetchFn)).rejects.toThrow();
-    await expect(sendTestNtfy({ url: "x", token: "" }, fetchFn)).rejects.toThrow();
     await expect(sendTestDiscord({ webhookUrl: "x" }, fetchFn)).rejects.toThrow();
   });
 });

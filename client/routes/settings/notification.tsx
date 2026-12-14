@@ -7,7 +7,6 @@ import {
   type NotificationSettings,
   saveNotificationSettings,
   sendTestDiscord,
-  sendTestNtfy,
 } from "../../lib/api/notification-settings.ts";
 import { t } from "../../locales/i18n.ts";
 import LoadingTemplate from "../../components/templates/Loading.tsx";
@@ -18,7 +17,7 @@ export const Route = createFileRoute("/settings/notification")({
 });
 
 /**
- * 通知設定ページ (ntfy / Discord)。設定の取得・保存・テスト送信を行い、表示は
+ * 通知設定ページ (Discord)。設定の取得・保存・テスト送信を行い、表示は
  * templates/Notification に委ねる。/api/notification-settings は
  * mirakc-ui 自身の API のため $api ではなく素の TanStack Query を使う。
  */
@@ -39,9 +38,6 @@ function NotificationSettingsPage() {
     mutationFn: (input: NotificationSettings) => saveNotificationSettings(input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notification-settings"] }),
   });
-  const testNtfy = useMutation({
-    mutationFn: (target: { url: string; token: string }) => sendTestNtfy(target),
-  });
   const testDiscord = useMutation({
     mutationFn: (target: { webhookUrl: string }) => sendTestDiscord(target),
   });
@@ -54,12 +50,9 @@ function NotificationSettingsPage() {
     <NotificationTemplate
       settings={settings.data ?? DEFAULT_NOTIFICATION_SETTINGS}
       saving={save.isPending}
-      testing={testNtfy.isPending || testDiscord.isPending}
+      testing={testDiscord.isPending}
       onSave={async (input) => {
         await save.mutateAsync(input);
-      }}
-      onTestNtfy={async (target) => {
-        await testNtfy.mutateAsync(target);
       }}
       onTestDiscord={async (target) => {
         await testDiscord.mutateAsync(target);

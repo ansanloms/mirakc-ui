@@ -9,13 +9,8 @@ import { createKv } from "./store/kv.ts";
 import { createKeywordRuleStore } from "./store/keyword-rules.ts";
 import { createNotificationSettingsStore } from "./store/notification-settings.ts";
 import { createLiveCommentMappingStore } from "./store/live-comment-settings.ts";
-import {
-  hasEnabledDestination,
-  isValidDiscordWebhookUrl,
-  isValidNtfyUrl,
-  type NotificationEventKey,
-} from "./lib/notification-settings.ts";
-import { type NtfyNotification, sendNtfy } from "./lib/ntfy.ts";
+import { hasEnabledDestination, type NotificationEventKey } from "./lib/notification-settings.ts";
+import type { NotificationPayload } from "./lib/notification.ts";
 import { sendDiscord } from "./lib/discord.ts";
 import {
   notifyProgramEvent,
@@ -49,27 +44,19 @@ const timeZone = Temporal.Now.timeZoneId();
 let recordingJob: KeywordRecordingJob | null = null;
 
 /**
- * 対応トグルが有効なとき、妥当な通知先 (ntfy / Discord) すべてへ並行送信する。
+ * 対応トグルが有効なとき、Discord へ送信する。
  * 設定は送信のたびに KV から読み直すため、保存後の反映に再起動は不要。
- * いずれか 1 つでも送信に成功すれば true。
+ * 送信に成功すれば true。
  */
 async function notifyIfEnabled(
   key: NotificationEventKey,
-  notification: NtfyNotification,
+  notification: NotificationPayload,
 ): Promise<boolean> {
   const settings = await notificationSettingsStore.get();
   if (!hasEnabledDestination(settings, key)) {
     return false;
   }
-  const sends: Promise<boolean>[] = [];
-  if (isValidNtfyUrl(settings.url)) {
-    sends.push(sendNtfy({ url: settings.url, token: settings.token }, notification));
-  }
-  if (isValidDiscordWebhookUrl(settings.discordWebhookUrl)) {
-    sends.push(sendDiscord({ webhookUrl: settings.discordWebhookUrl }, notification));
-  }
-  const results = await Promise.all(sends);
-  return results.some((ok) => ok);
+  return sendDiscord({ webhookUrl: settings.discordWebhookUrl }, notification);
 }
 
 // --- API ---
@@ -112,12 +99,10 @@ const mirakcProxy: MirakcProxyOptions = {
     },
   },
 };
-// 通知設定のテスト送信。宛先別エンドポイント (/test/ntfy・/test/discord) で
-// ntfy / Discord に分かれる。
-const testNotification = (): NtfyNotification => ({
+// 通知設定のテスト送信。
+const testNotification = (): NotificationPayload => ({
   title: t("notification.test.title"),
   message: t("notification.test.message"),
-  tags: ["bell"],
 });
 // 実況コメントの SSE 中継 (視聴画面の実況タブ)。取得元はプラッガブルで、
 // ニコ生 (本家ニコニコ実況、NDGR) と NX-Jikkyo を束ねる。各取得元のチャンネル
@@ -151,7 +136,6 @@ const app = createApp({
   keywordRulesHooks: { onChanged: () => recordingJob?.trigger() },
   notificationSettings: notificationSettingsStore,
   notificationTestSender: {
-    sendTestNtfy: (target) => sendNtfy(target, testNotification()),
     sendTestDiscord: (target) => sendDiscord(target, testNotification()),
   },
   liveCommentSettings: liveCommentSettingsStore,
@@ -208,7 +192,7 @@ if (mirakcUrl !== undefined && apiUrl !== undefined) {
       }
       const key = TOGGLE_OF[recording.kind];
       // 通知が無効 (トグル OFF か妥当な通知先なし) なら、無駄な番組情報の取得を
-      // 避けて早期 return する。ntfy / Discord いずれかが設定済みなら続行。
+      // 避けて早期 return する。
       const settings = await notificationSettingsStore.get();
       if (!hasEnabledDestination(settings, key)) {
         return;

@@ -2,12 +2,11 @@
  * Discord の Incoming Webhook への通知送信。
  *
  * 設定 (Webhook URL) は通知設定 (SQLite) から渡される。Webhook URL へ embed を
- * JSON で POST するだけで、bot / token / Gateway は不要。ntfy (server/lib/ntfy.ts)
- * と対称な構成で、同じ NtfyNotification を受け取る。
+ * JSON で POST するだけで、bot / token / Gateway は不要。
  * https://discord.com/developers/docs/resources/webhook#execute-webhook
  */
 
-import type { NtfyNotification } from "./ntfy.ts";
+import type { NotificationPayload } from "./notification.ts";
 import { isValidDiscordWebhookUrl } from "./notification-settings.ts";
 
 /** 通知の送信先。NotificationSettings のサブセット。 */
@@ -29,12 +28,11 @@ function truncate(text: string, max: number): string {
  * 通知を送る。送信失敗・URL 不正は false を返すだけで throw しない
  * (通知失敗でイベント購読ループや API を止めないため)。
  *
- * ntfy と同じ NtfyNotification を受け、embed (title + description) として送る。
- * ntfy 専用の tags は使わない。color があれば embed の色に使う。
+ * embed (title + description) として送る。color があれば embed の色に使う。
  */
 export async function sendDiscord(
   target: DiscordTarget,
-  notification: NtfyNotification,
+  notification: NotificationPayload,
   fetchFn: typeof fetch = fetch,
 ): Promise<boolean> {
   if (!isValidDiscordWebhookUrl(target.webhookUrl)) {

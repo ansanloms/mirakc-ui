@@ -18,15 +18,9 @@ function fakeStore(initial?: NotificationSettings) {
 }
 
 function fakeSender(result: boolean) {
-  const ntfy: { url: string; token: string }[] = [];
   const discord: { webhookUrl: string }[] = [];
   return {
-    ntfy,
     discord,
-    sendTestNtfy: (target: { url: string; token: string }) => {
-      ntfy.push(target);
-      return Promise.resolve(result);
-    },
     sendTestDiscord: (target: { webhookUrl: string }) => {
       discord.push(target);
       return Promise.resolve(result);
@@ -50,15 +44,14 @@ test("PUT /: 設定を保存して返す", async () => {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      url: " https://ntfy.sh/mirakc-rec ",
-      token: "tk",
+      discordWebhookUrl: " https://discord.com/api/webhooks/123/abc ",
       onStart: true,
       onEnd: false,
     }),
   });
   assert.deepStrictEqual(res.status, 200);
   const body = await res.json();
-  assert.deepStrictEqual(body.url, "https://ntfy.sh/mirakc-rec");
+  assert.deepStrictEqual(body.discordWebhookUrl, "https://discord.com/api/webhooks/123/abc");
   assert.deepStrictEqual(await store.get(), body);
 });
 
@@ -66,10 +59,11 @@ test("PUT /: 不正な入力は 400", async () => {
   const app = createNotificationSettingsRoutes(fakeStore(), fakeSender(true));
 
   const bodies = [
-    {},
-    // イベント有効なのに url が空。
-    { url: "", token: "", onStart: true, onEnd: false },
-    { url: "not a url", token: "", onStart: false, onEnd: false },
+    // イベント有効なのに discordWebhookUrl が空。
+    { discordWebhookUrl: "", onStart: true, onEnd: false },
+    { discordWebhookUrl: "not a url", onStart: false, onEnd: false },
+    // 廃止した url / token を送る旧クライアント。
+    { url: "https://example.com/x", token: "", onStart: false, onEnd: false },
   ];
   for (const body of bodies) {
     const res = await app.request("/", {
@@ -80,21 +74,6 @@ test("PUT /: 不正な入力は 400", async () => {
     assert.deepStrictEqual(res.status, 400, JSON.stringify(body));
     await res.body?.cancel();
   }
-});
-
-test("POST /test/ntfy: draft の url/token で ntfy テスト送信する", async () => {
-  const sender = fakeSender(true);
-  const app = createNotificationSettingsRoutes(fakeStore(), sender);
-
-  const res = await app.request("/test/ntfy", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ url: "https://ntfy.sh/mirakc", token: "tk" }),
-  });
-  assert.deepStrictEqual(res.status, 200);
-  assert.deepStrictEqual(await res.json(), { ok: true });
-  assert.deepStrictEqual(sender.ntfy, [{ url: "https://ntfy.sh/mirakc", token: "tk" }]);
-  assert.deepStrictEqual(sender.discord, []);
 });
 
 test("POST /test/discord: draft の webhookUrl で Discord テスト送信する", async () => {
@@ -113,31 +92,6 @@ test("POST /test/discord: draft の webhookUrl で Discord テスト送信する
   assert.deepStrictEqual(sender.discord, [
     { webhookUrl: "https://discord.com/api/webhooks/123/abc" },
   ]);
-  assert.deepStrictEqual(sender.ntfy, []);
-});
-
-test("POST /test/ntfy: 不正な URL は 400、送信失敗は 502", async () => {
-  const invalid = await createNotificationSettingsRoutes(fakeStore(), fakeSender(true)).request(
-    "/test/ntfy",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url: "https://ntfy.sh/", token: "" }),
-    },
-  );
-  assert.deepStrictEqual(invalid.status, 400);
-  await invalid.body?.cancel();
-
-  const failed = await createNotificationSettingsRoutes(fakeStore(), fakeSender(false)).request(
-    "/test/ntfy",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url: "https://ntfy.sh/mirakc", token: "" }),
-    },
-  );
-  assert.deepStrictEqual(failed.status, 502);
-  await failed.body?.cancel();
 });
 
 test("POST /test/discord: 不正な webhookUrl は 400、送信失敗は 502", async () => {

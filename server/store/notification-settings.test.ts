@@ -30,8 +30,7 @@ test("get: 未保存なら既定値を返す", async () => {
 test("set: 保存した値を get で読める", async () => {
   await withStore(async (store) => {
     const settings = settingsOf({
-      url: "https://ntfy.sh/mirakc-rec",
-      token: "tk_abc",
+      discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
       onSchedule: true,
       onStart: true,
       onFail: true,
@@ -44,27 +43,28 @@ test("set: 保存した値を get で読める", async () => {
 
 test("set: 全上書きする (前回値とのマージはしない)", async () => {
   await withStore(async (store) => {
-    await store.set(settingsOf({ url: "https://ntfy.sh/a", token: "tk", onStart: true }));
+    await store.set(
+      settingsOf({ discordWebhookUrl: "https://discord.com/api/webhooks/1/a", onStart: true }),
+    );
     const next = settingsOf();
     await store.set(next);
     assert.deepStrictEqual(await store.get(), next);
   });
 });
 
-test("get: トグル追加前の旧形状の保存値は false 補完で返す", async () => {
+test("get: url/token 付きでトグル追加前の旧形状の保存値は、url/token を落として false 補完で返す", async () => {
   await withStore(async (store, kv) => {
     // 旧バージョンが保存した 4 フィールドの値を KV に直接入れる。
     await kv.set(["settings", "notification"], {
-      url: "https://ntfy.sh/legacy",
+      url: "https://example.com/legacy",
       token: "tk_legacy",
+      discordWebhookUrl: "https://discord.com/api/webhooks/1/a",
       onStart: true,
       onEnd: true,
     });
 
     assert.deepStrictEqual(await store.get(), {
-      url: "https://ntfy.sh/legacy",
-      token: "tk_legacy",
-      discordWebhookUrl: "",
+      discordWebhookUrl: "https://discord.com/api/webhooks/1/a",
       onSchedule: false,
       onStart: true,
       onEnd: true,
@@ -79,8 +79,13 @@ test("複数 store が同じ Kv を共有できる", async () => {
   try {
     const a = createNotificationSettingsStore(kv);
     const b = createNotificationSettingsStore(kv);
-    await a.set(settingsOf({ url: "https://ntfy.sh/x", onStart: true }));
-    assert.deepStrictEqual((await b.get()).url, "https://ntfy.sh/x");
+    await a.set(
+      settingsOf({ discordWebhookUrl: "https://discord.com/api/webhooks/1/x", onStart: true }),
+    );
+    assert.deepStrictEqual(
+      (await b.get()).discordWebhookUrl,
+      "https://discord.com/api/webhooks/1/x",
+    );
   } finally {
     await kv.close();
   }

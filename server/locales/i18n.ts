@@ -1,5 +1,5 @@
 /**
- * server 側の表示文言 (ntfy 通知など) の locale 管理。
+ * server 側の表示文言 (通知など) の locale 管理。
  *
  * client/locales と同じ「ja-JP/<namespace>.ts + translation.ts + t()」の
  * 構成にして文言をコードから分離する。server は単一ロケール・{{var}} 補間
