@@ -39,17 +39,6 @@ export type KeywordRuleTarget = {
   genres: number[];
 };
 
-/**
- * KV から読み戻した値が KeywordRule か。型の単一ソースである valibot スキーマで
- * 検証する (id の uuid と from / to の date-time も担保される)。読み戻しは寛容で、
- * 未知キーを許す。undefined 値のキーは optional として通る。
- * keyword の非空 (スキーマに minLength は無い) と from <= to は入力側
- * (refineKeywordRuleInput) の責務で、ここでは見ない。
- */
-export function isKeywordRule(value: unknown): value is KeywordRule {
-  return v.is(storedKeywordRuleSchema, value);
-}
-
 /** RFC 3339 日時文字列を Temporal.Instant にする。不正なら null (オフセット必須)。 */
 function toInstant(value: string): Temporal.Instant | null {
   try {
@@ -57,6 +46,28 @@ function toInstant(value: string): Temporal.Instant | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * KV から読み戻した値が KeywordRule か。型の単一ソースである valibot スキーマで
+ * 検証し (id の uuid と from / to の date-time も見る)、さらに from / to が在れば
+ * Temporal で解釈できることまで見る。スキーマの date-time は正規表現だけの検査で、
+ * 実在しない日付等を通すため。解釈できない値を残すと matchesKeywordRule が期間の
+ * 判定を飛ばし、全期間の番組に一致する。読み戻しは寛容で、未知キーを許す。
+ * undefined 値のキーは optional として通る。
+ * keyword の非空 (スキーマに minLength は無い) と from <= to は入力側
+ * (refineKeywordRuleInput) の責務で、ここでは見ない。
+ */
+export function isKeywordRule(value: unknown): value is KeywordRule {
+  if (!v.is(storedKeywordRuleSchema, value)) {
+    return false;
+  }
+  for (const dt of [value.from, value.to]) {
+    if (dt !== undefined && toInstant(dt) === null) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export type ParseResult = { ok: true; input: KeywordRuleInput } | { ok: false; error: string };

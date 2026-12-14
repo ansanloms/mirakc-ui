@@ -111,7 +111,7 @@ test("parseLiveCommentMappingInput: 取得元違いの同 ID は許す", () => {
 
 test("isLiveCommentMapping: 構造が合えば true、欠ければ false", () => {
   const valid = {
-    id: "0f9a1b2c-3d4e-5f60-7182-93a4b5c6d7e8",
+    id: "0f9a1b2c-3d4e-4f60-8182-93a4b5c6d7e8",
     channel: "27",
     assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
     enabled: true,

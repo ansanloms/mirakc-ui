@@ -13,7 +13,7 @@
 ## 決めごと
 
 - 純粋共有モジュール: `server/lib/` のうち client も実行時に import するモジュール（`quality.ts`・`keyword-rules.ts`・`notification-settings.ts`・`live-comment-settings.ts`・`comments/types.ts` 等）は、ブラウザでも動くよう、`node:` モジュールなどランタイム固有の API に依存させない。入力の検証と判定は、server と client で同じロジックを使う。
-- 内部 API の単一ソース: 内部 API の型と構造検証は、`server/lib/schemas/` の valibot スキーマを単一ソースとする。スキーマは client も実行時に import するので、`valibot`・`server/lib/quality.ts`・同ディレクトリ以外を import せず、transform（`v.trim`・`v.transform`）を入れない。`v.check` は JSON Schema に変換されないので、OpenAPI に出す制約（`format` 等）は `v.metadata` で付ける。
+- 内部 API の単一ソース: 内部 API の型と構造検証は、`server/lib/schemas/` の valibot スキーマを単一ソースとする。スキーマは client も実行時に import するので、`valibot`・`server/lib/quality.ts`・同ディレクトリ以外を import せず、transform（`v.trim`・`v.transform`）を入れない。
 - 画質プリセット: `server/lib/quality.ts` が単一ソース。client と server の両方がここを参照する。
 - 設定系データ: KV（`server/store/kv.ts`）の `["settings", ...]` 名前空間に置く。設定系ページは `/settings/` 配下に集約する。
 - キーワード録画: ルールを削除しても、登録済みの予約は取り消さない。
