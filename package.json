@@ -9,9 +9,11 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/main.ts",
     "check": "tsc --noEmit",
-    "lint": "run-s lint:oxlint lint:oxfmt",
+    "lint": "run-s lint:oxlint lint:oxfmt lint:openapi",
     "lint:oxlint": "oxlint",
     "lint:oxfmt": "oxfmt --check",
+    "lint:openapi": "npm run openapi && redocly lint ./dist/openapi.json --config ./redocly.yaml",
+    "openapi": "node bin/openapi.ts",
     "fix": "run-s fix:oxlint fix:oxfmt",
     "fix:oxlint": "oxlint --fix",
     "fix:oxfmt": "oxfmt",
@@ -25,10 +27,14 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
+    "@valibot/to-json-schema": "1.8.1",
     "hono": "4.13.23",
+    "hono-openapi": "1.6.0",
     "valibot": "1.6.0"
   },
   "devDependencies": {
+    "@ansanloms/redocly-plugins": "github:ansanloms/redocly-plugins#0.5.1",
+    "@redocly/cli": "2.87.0",
     "@storybook/react-vite": "11.0.2",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.108.6",

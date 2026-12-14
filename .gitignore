@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 
+# OpenAPI の書き出し先 (npm run openapi)
+/dist/
 # Vite build output
 client/dist/
 # Vite dev dependency cache

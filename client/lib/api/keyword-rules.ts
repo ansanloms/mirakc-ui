@@ -3,48 +3,41 @@
  *
  * このエンドポイントは mirakc ではなく mirakc-ui 自身の Hono が提供するため、
  * mirakc の OpenAPI から生成する $api (openapi-react-query) には含まれない。
- * 素の fetch を薄くラップする。型は server/lib/keyword-rules.ts (valibot
- * スキーマ由来) を単一ソースとする。ただし KeywordRuleInput だけは
- * server/lib/schemas/keyword-rules.ts の入力スキーマの v.InferInput で、
- * server の同名の型とは既定値つきのキーの必須/任意が違う (こちらは省略できる)。
+ * Hono RPC (internal.ts) を薄くラップする。型は server の route から得る。
+ * KeywordRuleInput は入力の型で、既定値つきのキー (channels / genres / enabled)
+ * は省略できる。
  */
-import type * as v from "valibot";
-import type { KeywordRule } from "../../../server/lib/keyword-rules.ts";
-import type { keywordRuleInputSchema } from "../../../server/lib/schemas/keyword-rules.ts";
+import type { InferRequestType, InferResponseType } from "hono/client";
+import { internalApi } from "./internal.ts";
+
+type Api = ReturnType<typeof internalApi>["keyword-rules"];
+
+export type KeywordRule = InferResponseType<Api["$get"], 200>[number];
 
 /** 既定値つきのキー (channels / genres / enabled) は省略できる。 */
-export type KeywordRuleInput = v.InferInput<typeof keywordRuleInputSchema>;
+export type KeywordRuleInput = InferRequestType<Api["$post"]>["json"];
 
-export type { KeywordRule };
-
-const BASE_PATH = "/api/keyword-rules";
-
-async function ensureOk(res: Response): Promise<Response> {
+// 成功 (ok: true) の応答だけに型を絞る。失敗は throw。
+async function ensureOk<R extends Response>(res: R): Promise<Extract<R, { ok: true }>> {
   if (!res.ok) {
     await res.body?.cancel();
     throw new Error(`keyword-rules api failed: ${res.status}`);
   }
-  return res;
+  return res as Extract<R, { ok: true }>;
 }
 
 /** ルール一覧を取得する。 */
-export async function fetchKeywordRules(fetchFn: typeof fetch = fetch): Promise<KeywordRule[]> {
-  const res = await ensureOk(await fetchFn(BASE_PATH));
+export async function fetchKeywordRules(fetchFn?: typeof fetch): Promise<KeywordRule[]> {
+  const res = await ensureOk(await internalApi(fetchFn)["keyword-rules"].$get());
   return await res.json();
 }
 
 /** ルールを追加する。 */
 export async function addKeywordRule(
   input: KeywordRuleInput,
-  fetchFn: typeof fetch = fetch,
+  fetchFn?: typeof fetch,
 ): Promise<KeywordRule> {
-  const res = await ensureOk(
-    await fetchFn(BASE_PATH, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(input),
-    }),
-  );
+  const res = await ensureOk(await internalApi(fetchFn)["keyword-rules"].$post({ json: input }));
   return await res.json();
 }
 
@@ -52,23 +45,22 @@ export async function addKeywordRule(
 export async function updateKeywordRule(
   id: string,
   input: KeywordRuleInput,
-  fetchFn: typeof fetch = fetch,
+  fetchFn?: typeof fetch,
 ): Promise<KeywordRule> {
   const res = await ensureOk(
-    await fetchFn(`${BASE_PATH}/${encodeURIComponent(id)}`, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(input),
+    await internalApi(fetchFn)["keyword-rules"][":id"].$put({
+      param: { id: encodeURIComponent(id) },
+      json: input,
     }),
   );
   return await res.json();
 }
 
 /** ルールを削除する。 */
-export async function removeKeywordRule(id: string, fetchFn: typeof fetch = fetch): Promise<void> {
+export async function removeKeywordRule(id: string, fetchFn?: typeof fetch): Promise<void> {
   const res = await ensureOk(
-    await fetchFn(`${BASE_PATH}/${encodeURIComponent(id)}`, {
-      method: "DELETE",
+    await internalApi(fetchFn)["keyword-rules"][":id"].$delete({
+      param: { id: encodeURIComponent(id) },
     }),
   );
   await res.body?.cancel();

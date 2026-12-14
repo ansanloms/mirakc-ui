@@ -86,12 +86,11 @@ export function refineKeywordRuleInput(
 
   for (const key of ["from", "to"] as const) {
     const dt = value[key];
-    if (dt !== undefined && dt !== "" && toInstant(dt) === null) {
+    if (dt !== undefined && toInstant(dt) === null) {
       return { ok: false, error: `${key} must be an RFC 3339 date-time` };
     }
   }
-  const from = value.from !== undefined && value.from !== "" ? value.from : undefined;
-  const to = value.to !== undefined && value.to !== "" ? value.to : undefined;
+  const { from, to } = value;
   if (from !== undefined && to !== undefined) {
     const fromInstant = toInstant(from);
     const toInstantValue = toInstant(to);
