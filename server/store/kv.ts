@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { DatabaseSync as Database } from "node:sqlite";
 import { nowEpochMs } from "../lib/datetime.ts";
 
@@ -19,13 +20,13 @@ import { nowEpochMs } from "../lib/datetime.ts";
 
 /** 設定系データのディレクトリ (`DATA_DIR`、既定 `./data`)。 */
 export function dataDir(): string {
-  const dir = process.env.DATA_DIR?.trim().replace(/\/+$/, "");
+  const dir = process.env.DATA_DIR?.trim();
   return dir ? dir : "./data";
 }
 
 /** 設定系データの SQLite ファイルパス (`${DATA_DIR}/settings.sqlite3`)。 */
 export function kvPath(): string {
-  return `${dataDir()}/settings.sqlite3`;
+  return join(dataDir(), "settings.sqlite3");
 }
 
 /** キー。要素の並びで階層を表す (`["settings", <name>, <id>]`)。 */
@@ -65,10 +66,7 @@ export function createKv(path: string = kvPath()): Kv {
     if (opened === null) {
       opened = (async () => {
         // SQLite ファイルの親ディレクトリが無いと open が失敗する。
-        const dir = path.replace(/\/[^/]*$/, "");
-        if (dir !== "" && dir !== path) {
-          await mkdir(dir, { recursive: true });
-        }
+        await mkdir(dirname(path), { recursive: true });
         const db = new Database(path);
         db.exec(
           "CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID",

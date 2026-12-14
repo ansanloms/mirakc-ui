@@ -29,18 +29,24 @@ test("dataDir: 未設定なら ./data", () => {
   });
 });
 
-test("dataDir: DATA_DIR を反映し末尾スラッシュを除く", () => {
+test("dataDir: DATA_DIR を反映する (末尾スラッシュは残る)", () => {
   withEnv("DATA_DIR", "/var/lib/mirakc-ui/", () => {
-    assert.deepStrictEqual(dataDir(), "/var/lib/mirakc-ui");
+    assert.deepStrictEqual(dataDir(), "/var/lib/mirakc-ui/");
   });
 });
 
 test("kvPath: DATA_DIR 配下の settings.sqlite3", () => {
   withEnv("DATA_DIR", null, () => {
-    assert.deepStrictEqual(kvPath(), "./data/settings.sqlite3");
+    assert.deepStrictEqual(kvPath(), "data/settings.sqlite3");
   });
   withEnv("DATA_DIR", "/var/lib/mirakc-ui", () => {
     assert.deepStrictEqual(kvPath(), "/var/lib/mirakc-ui/settings.sqlite3");
+  });
+  withEnv("DATA_DIR", "/var/lib/mirakc-ui/", () => {
+    assert.deepStrictEqual(kvPath(), "/var/lib/mirakc-ui/settings.sqlite3");
+  });
+  withEnv("DATA_DIR", "/", () => {
+    assert.deepStrictEqual(kvPath(), "/settings.sqlite3");
   });
 });
 

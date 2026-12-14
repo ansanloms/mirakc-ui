@@ -6,7 +6,8 @@
  * 使えない)、実エンコードテスト (probe) で検証する。
  */
 
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
 import { Readable } from "node:stream";
 import type { Quality } from "./quality.ts";
 
@@ -167,9 +168,45 @@ let warnedUnknownEncoder = false;
 let cachedEncoder: EncoderName | null = null;
 let detectingPromise: Promise<EncoderName | null> | null = null;
 
+/**
+ * probe の子プロセスの結果を待つ。exit コード 0 なら true、それ以外・起動失敗・
+ * タイムアウトは false。タイムアウトでは `exit` を待たずに false を返し、SIGTERM を
+ * 送って、`killGraceMs` 後もまだ終了していなければ SIGKILL を送る。reject しない。
+ * spawn の直後に、間に `await` を挟まず呼ぶこと。終了済みの子プロセスを渡すと `exit` を取りこぼし、タイムアウトの false になる。
+ * (spawn の signal オプションは長寿命プロセスの後始末に非推奨 (DEP0209) のため使わない。)
+ */
+export function waitForProbe(
+  child: ChildProcess,
+  timeoutMs: number,
+  killGraceMs: number,
+): Promise<boolean> {
+  // 起動失敗 (ffmpeg が無い等) は error で届く。once は解決後にリスナを外すので、
+  // 後から届く error の受け手を残す。
+  child.on("error", () => {});
+  let timeoutTimer: NodeJS.Timeout | undefined;
+  let killTimer: NodeJS.Timeout | undefined;
+  const exited = once(child, "exit").then(
+    ([code]) => {
+      clearTimeout(timeoutTimer);
+      clearTimeout(killTimer);
+      return code === 0;
+    },
+    () => {
+      clearTimeout(timeoutTimer);
+      return false;
+    },
+  );
+  const timedOut = new Promise<boolean>((resolve) => {
+    timeoutTimer = setTimeout(() => {
+      resolve(false);
+      child.kill("SIGTERM");
+      killTimer = setTimeout(() => child.kill("SIGKILL"), killGraceMs);
+    }, timeoutMs);
+  });
+  return Promise.race([exited, timedOut]);
+}
+
 async function probeEncoder(encoder: EncoderName): Promise<boolean> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const child = spawn(
       "ffmpeg",
@@ -193,24 +230,14 @@ async function probeEncoder(encoder: EncoderName): Promise<boolean> {
       ],
       { stdio: ["ignore", "ignore", "pipe"] },
     );
-    // タイムアウトで probe を打ち切る (spawn の signal オプションは長寿命
-    // プロセスの後始末に非推奨 (DEP0209) のため、kill を明示的に呼ぶ)。
-    controller.signal.addEventListener("abort", () => child.kill("SIGTERM"), {
-      once: true,
-    });
+    const result = waitForProbe(child, 5000, 3000);
     pipeStderr(
       Readable.toWeb(child.stderr) as ReadableStream<Uint8Array>,
       `[encoder-probe ${encoder}]`,
     );
-    return await new Promise<boolean>((resolve) => {
-      // 起動失敗 (ffmpeg が無い等) は error、終了は exit で届く。
-      child.once("error", () => resolve(false));
-      child.once("exit", (code) => resolve(code === 0));
-    });
+    return await result;
   } catch {
     return false;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
