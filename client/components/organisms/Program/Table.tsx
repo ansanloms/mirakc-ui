@@ -1,13 +1,13 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import { Link } from "@tanstack/react-router";
 import type { components } from "../../../lib/api/schema.d.ts";
-import type { GenreKey } from "../../../lib/genre.ts";
-import { genreOf } from "../../../lib/genre.ts";
 import { formatH, formatHm } from "../../../lib/datetime.ts";
 import { defaultWatchSearch } from "../../../lib/watch-search.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import ServiceLogo from "../../atoms/ServiceLogo.tsx";
-import ProgramItem from "../../molecules/Program/Item.tsx";
+import Icon from "../../atoms/Icon.tsx";
+import ProgramCell from "../../molecules/Program/Cell.tsx";
+import { t } from "../../../locales/i18n.ts";
 import styles from "./Table.module.css";
 
 type Props = {
@@ -39,39 +39,23 @@ type Props = {
   scrollRef?: Ref<HTMLDivElement>;
 };
 
-const GENRE_CLASS: Record<GenreKey, string> = {
-  news: styles.genreNews,
-  sports: styles.genreSports,
-  wideshow: styles.genreWideshow,
-  drama: styles.genreDrama,
-  music: styles.genreMusic,
-  variety: styles.genreVariety,
-  movie: styles.genreMovie,
-  anime: styles.genreAnime,
-  documentary: styles.genreDocumentary,
-  performance: styles.genrePerformance,
-  education: styles.genreEducation,
-  welfare: styles.genreWelfare,
-  other: styles.genreOther,
-};
+const MINUTE_MS = 60 * 1000;
 
-/** 時刻列の幅 (rem)。 */
-const TIME_COL = 5.6;
+/** 縦軸の分の位置。1 分の高さは Table.module.css の `--minute`。 */
+function minutes(n: number): string {
+  return `calc(var(--minute) * ${n})`;
+}
 
 export default function ProgramTable(props: Props) {
   const fromMs = props.displayFromMs;
   const toMs = props.displayToMs;
-  const hourCount = (toMs - fromMs) / (60 * 60 * 1000);
+  const hourCount = Math.round((toMs - fromMs) / (60 * MINUTE_MS));
   const maxEnd = 60 * hourCount;
 
-  const programs = props.programs.filter((program) => {
-    if (!program.name) {
-      return false;
-    }
-    const startAt = program.startAt;
-    const endAt = program.startAt + program.duration;
-    return (startAt > fromMs && startAt < toMs) || (endAt > fromMs && endAt < toMs);
-  });
+  const programs = props.programs.filter(
+    (program) =>
+      program.name && program.startAt < toMs && program.startAt + program.duration > fromMs,
+  );
 
   const services = props.services.filter((service) =>
     programs.some((program) => program.serviceId === service.serviceId),
@@ -79,115 +63,101 @@ export default function ProgramTable(props: Props) {
 
   const now = props.currentDate.epochMilliseconds;
   const showNow = fromMs <= now && now < toMs;
-  const nowRow = Math.round((now - fromMs) / (60 * 1000)) + 2;
+  const nowMinutes = (now - fromMs) / MINUTE_MS;
+
+  const stateOf = new Map(
+    props.recordingSchedules.map((schedule) => [schedule.program.id, schedule.state]),
+  );
 
   return (
-    <div className={styles.scroll} ref={props.scrollRef}>
-      <div
-        className={styles.grid}
-        style={{
-          gridTemplateColumns: `${TIME_COL}rem repeat(${Math.max(
-            services.length,
-            1,
-          )}, var(--service-col))`,
-        }}
-      >
-        <div className={styles.cornerHead} />
-
-        {services.map((service, index) => (
-          <Link
-            key={service.id}
-            to="/watch/$serviceId"
-            params={{ serviceId: String(service.id) }}
-            search={defaultWatchSearch}
-            state={{ selected: true }}
-            className={styles.serviceHeader}
-            style={{ gridColumn: `${index + 2} / ${index + 3}` }}
-          >
-            <span className={styles.serviceHeaderMark}>
+    <div
+      className={styles.scroll}
+      ref={props.scrollRef}
+      style={{ "--hours": hourCount } as CSSProperties}
+    >
+      <div className={styles.inner}>
+        <div className={styles.head}>
+          <div className={styles.corner} />
+          {services.map((service) => (
+            <Link
+              key={service.id}
+              to="/watch/$serviceId"
+              params={{ serviceId: String(service.id) }}
+              search={defaultWatchSearch}
+              state={{ selected: true }}
+              className={styles.serviceHeader}
+              aria-label={t("program.watchService", { name: service.name })}
+            >
               <ChannelBadge service={service} size="sm" />
               <ServiceLogo service={service} />
-            </span>
-            <span className={styles.serviceHeaderName}>{service.name}</span>
-          </Link>
-        ))}
+              <span className={styles.serviceName}>{service.name}</span>
+              <span className={styles.serviceIcon}>
+                <Icon name="play" size={16} />
+              </span>
+            </Link>
+          ))}
+        </div>
 
-        {[...Array(hourCount)].map((_, hour) => {
-          const hourMs = fromMs + hour * 60 * 60 * 1000;
-          return (
-            <div
-              key={hour}
-              className={styles.timeCell}
-              style={{ gridRow: `${hour * 60 + 2} / ${(hour + 1) * 60 + 2}` }}
-            >
-              <span className={styles.timeNum}>{formatH(hourMs)}</span>
+        <div className={styles.body}>
+          <div className={styles.times}>
+            {[...Array(hourCount)].map((_, hour) => (
+              <span key={hour} className={styles.hour} style={{ top: minutes(hour * 60) }}>
+                {formatH(fromMs + hour * 60 * MINUTE_MS)}
+              </span>
+            ))}
+            {showNow && (
+              <span
+                className={styles.nowChip}
+                data-now="chip"
+                style={{ "--now": minutes(nowMinutes) } as CSSProperties}
+              >
+                {formatHm(now)}
+              </span>
+            )}
+          </div>
+
+          {services.map((service) => (
+            <div key={service.id} className={styles.column}>
+              {programs
+                .filter((program) => program.serviceId === service.serviceId)
+                .map((program) => {
+                  // 表の範囲の端で切る。
+                  const start = Math.max((program.startAt - fromMs) / MINUTE_MS, 0);
+                  const end = Math.min(
+                    (program.startAt + program.duration - fromMs) / MINUTE_MS,
+                    maxEnd,
+                  );
+                  return (
+                    <div
+                      key={program.id}
+                      className={styles.slot}
+                      style={{
+                        top: minutes(start),
+                        height: `calc(${minutes(end - start)} - 2px)`,
+                      }}
+                    >
+                      <ProgramCell
+                        program={program}
+                        state={stateOf.get(program.id)}
+                        now={now}
+                        visibleMinutes={end - start}
+                        onSelect={() => props.setProgram(program)}
+                      />
+                    </div>
+                  );
+                })}
             </div>
-          );
-        })}
+          ))}
 
-        {programs.map((program) => {
-          const start = (program.startAt - fromMs) / (60 * 1000);
-          const end = (program.startAt + program.duration - fromMs) / (60 * 1000);
-          const serviceIndex = services.findIndex(
-            (service) => service.serviceId === program.serviceId,
-          );
-          if (serviceIndex < 0) {
-            return null;
-          }
-
-          const { key } = genreOf(program);
-          const schedule = props.recordingSchedules.find(
-            (recordingSchedule) => recordingSchedule.program.id === program.id,
-          );
-
-          return (
-            <div
-              key={program.id}
-              className={`${styles.programCell} ${GENRE_CLASS[key]}`}
-              data-mark={schedule?.state}
-              style={{
-                gridRowStart: Math.max(start, 0) + 2,
-                gridRowEnd: Math.min(end, maxEnd) + 2,
-                gridColumn: `${serviceIndex + 2} / ${serviceIndex + 3}`,
-              }}
-              role="button"
-              tabIndex={0}
-              onClick={() => props.setProgram(program)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  props.setProgram(program);
-                }
-              }}
-            >
-              <div className={styles.programContent}>
-                <ProgramItem program={program} state={schedule?.state} />
-              </div>
-            </div>
-          );
-        })}
-
-        {showNow && (
-          <>
-            <div
-              className={styles.nowChip}
-              style={{
-                gridColumn: "1 / 2",
-                gridRow: `${nowRow} / ${nowRow + 1}`,
-              }}
-            >
-              {formatHm(now)}
-            </div>
+          {showNow && (
             <div
               className={styles.nowLine}
-              style={{
-                gridColumn: "2 / -1",
-                gridRow: `${nowRow} / ${nowRow + 1}`,
-              }}
+              data-now="line"
+              style={{ top: minutes(nowMinutes) }}
               aria-hidden="true"
             />
-          </>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

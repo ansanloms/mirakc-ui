@@ -19,6 +19,14 @@ export default {
     failed: "録画失敗",
   },
 
+  // 番組表のセル。バッジの文言と、aria-label に添える予約の状態。録画中は recordingStatus.recording を使う。
+  cell: {
+    reserved: "予約",
+    reservedLabel: "録画予約済み",
+  },
+
+  watchService: "{{name}} を視聴",
+
   // 番組ステータス記号 (ARIB STD-B24) の表示文言。
   // キーは program-status.ts の MARK_DEFS の key と対応する。
   // short = グリッド (番組表セル) の囲み文字、label = 詳細・ツールチップの意味ラベル。
