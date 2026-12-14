@@ -26,6 +26,9 @@ type Story = StoryObj<typeof meta>;
 /** 新規登録。 */
 export const New: Story = {};
 
+/** 検索のページから開いた新規登録。キーワードの欄が埋まり、プレビューが出る。 */
+export const NewWithKeyword: Story = { args: { defaultKeyword: "ニュース" } };
+
 /** 既存ルールの編集。 */
 export const Edit: Story = {
   args: {

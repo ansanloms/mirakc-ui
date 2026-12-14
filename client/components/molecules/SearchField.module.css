@@ -1,0 +1,40 @@
+@import url("../../assets/styles/media.css");
+
+.field {
+  display: flex;
+  flex: 0 1 28rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-2);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+  color: var(--color-text-dim);
+
+  @media (--mobile) {
+    flex: 1 1 auto;
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: var(--color-text);
+  font: inherit;
+
+  &::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  /* iOS Safari は 16px 未満の入力に触れるとページを拡大するため。 */
+  @media (--mobile) {
+    font-size: var(--font-size-subheading);
+  }
+}

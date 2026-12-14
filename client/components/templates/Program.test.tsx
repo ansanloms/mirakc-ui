@@ -25,16 +25,16 @@ function setup(overrides: Partial<Parameters<typeof Program>[0]> = {}) {
       channelType="GR"
       onChangeChannelType={() => {}}
       onSelectProgram={() => {}}
-      onOpenSearch={() => {}}
       {...overrides}
     />,
   );
 }
 
 describe("Program template", () => {
-  it("ツールバーの検索トリガーを描画する", async () => {
+  it("ツールバーに検索のボタンを出さない (検索はヘッダの入口から開く)", async () => {
     setup();
-    expect(await screen.findByText(t("program.toolbar.search"))).toBeTruthy();
+    expect(await screen.findByText(t("program.channelType.GR"))).toBeTruthy();
+    expect(screen.queryByText(t("search.label"))).toBeNull();
   });
 
   it("channelType=GR では地上波の番組表 (サービスヘッダ Link) を描画する", async () => {
@@ -63,23 +63,6 @@ describe("Program template", () => {
     setup({ onChangeChannelType });
     fireEvent.click(await screen.findByText(t("program.channelType.BS")));
     expect(onChangeChannelType).toHaveBeenCalledWith("BS");
-  });
-
-  it("検索トリガーのクリックで onOpenSearch が発火する", async () => {
-    const onOpenSearch = vi.fn();
-    setup({ onOpenSearch });
-    fireEvent.click(await screen.findByText(t("program.toolbar.search")));
-    expect(onOpenSearch).toHaveBeenCalledTimes(1);
-  });
-
-  it("Ctrl+K の押下で onOpenSearch が発火する（検索ショートカット）", async () => {
-    const onOpenSearch = vi.fn();
-    setup({ onOpenSearch });
-    // ツールバー描画 = リスナ登録後にキーを送る。happy-dom は非 Mac 判定なので
-    // mod は Ctrl に解決される。
-    await screen.findByText(t("program.toolbar.search"));
-    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
-    expect(onOpenSearch).toHaveBeenCalledTimes(1);
   });
 
   it("番組セルのクリックで onSelectProgram が発火する", async () => {

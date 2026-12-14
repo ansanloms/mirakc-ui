@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import AppShell from "./AppShell.tsx";
 import { renderWithRouter } from "../../lib/test-router.tsx";
@@ -32,5 +32,20 @@ describe("AppShell", () => {
           .getAttribute("aria-current"),
       ).toBe("page");
     }
+  });
+
+  it("search をヘッダへ渡す", async () => {
+    renderWithRouter(
+      <AppShell
+        current="program"
+        title="番組表"
+        search={{ query: undefined, onQueryChange: vi.fn() }}
+      >
+        <p>中身</p>
+      </AppShell>,
+    );
+    expect(
+      (await screen.findByRole("link", { name: t("search.label") })).getAttribute("href"),
+    ).toBe("/search");
   });
 });

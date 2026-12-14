@@ -1,6 +1,5 @@
 import ProgramDatePicker from "../../molecules/Program/DatePicker.tsx";
 import ChannelTypeTabList from "../../molecules/Program/ChannelTypeTabList.tsx";
-import SearchTrigger from "../../molecules/Program/SearchTrigger.tsx";
 import type { ChannelType } from "../../../lib/service.ts";
 import styles from "./Toolbar.module.css";
 
@@ -17,14 +16,11 @@ type Props = {
   /** channel type を切り替える。 */
   onChangeChannelType: (channelType: ChannelType) => void;
 
-  /** 検索モーダルを開く。 */
-  onOpenSearch: () => void;
-
   /** 「今日」の基準時刻。日付ナビゲーションの起点に使う。テスト時に固定できるよう注入可能。 */
   now?: Temporal.ZonedDateTime;
 };
 
-/** 番組表ページ上部のツールバー。日付ナビ・channel type タブ・検索を束ねる。 */
+/** 番組表ページ上部のツールバー。日付ナビ・channel type タブを束ねる。 */
 export default function ProgramToolbar(props: Props) {
   return (
     <div className={styles.toolbar}>
@@ -37,7 +33,6 @@ export default function ProgramToolbar(props: Props) {
         channelType={props.channelType}
         onChangeChannelType={props.onChangeChannelType}
       />
-      <SearchTrigger onOpen={props.onOpenSearch} />
     </div>
   );
 }

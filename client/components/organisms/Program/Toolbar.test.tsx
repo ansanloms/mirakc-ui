@@ -13,7 +13,6 @@ function setup(override: Partial<ComponentProps<typeof ProgramToolbar>> = {}) {
     onChangeDate: vi.fn(),
     channelType: "GR" as const,
     onChangeChannelType: vi.fn(),
-    onOpenSearch: vi.fn(),
     now: today,
     ...override,
   };
@@ -21,7 +20,7 @@ function setup(override: Partial<ComponentProps<typeof ProgramToolbar>> = {}) {
 }
 
 describe("ProgramToolbar", () => {
-  it("日付ナビ・channel type タブ・検索トリガを内包する", () => {
+  it("日付ナビ・channel type タブを内包する", () => {
     setup();
     // DatePicker
     expect(screen.getByLabelText(t("program.toolbar.prevDay"))).toBeTruthy();
@@ -30,14 +29,10 @@ describe("ProgramToolbar", () => {
     for (const id of CHANNEL_TYPES) {
       expect(screen.getByText(channelTypeLabel(id))).toBeTruthy();
     }
-    // SearchTrigger
-    expect(screen.getByText(t("program.toolbar.search"))).toBeTruthy();
   });
 
   it("子コンポーネントのコールバックを props へ繋いでいる", () => {
     const { props } = setup();
-    fireEvent.click(screen.getByText(t("program.toolbar.search")));
-    expect(props.onOpenSearch).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText(channelTypeLabel("BS")));
     expect(props.onChangeChannelType).toHaveBeenCalledWith("BS");
   });

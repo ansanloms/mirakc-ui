@@ -37,9 +37,12 @@ export const appNavItems: readonly AppNavItem[] = [
   },
 ];
 
-/** パスの先頭の区間から、今いる画面を決める。 */
+/** パスの先頭の区間から、今いる画面を決める。検索 (/search) は番組表の一部として扱う。 */
 export function resolveCurrent(pathname: string): AppCurrent {
   const head = pathname.split("/")[1];
+  if (head === "search") {
+    return "program";
+  }
   if (head === "program" || head === "watch" || head === "recordings" || head === "settings") {
     return head;
   }

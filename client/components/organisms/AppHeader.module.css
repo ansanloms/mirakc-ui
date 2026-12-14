@@ -40,7 +40,18 @@
   }
 }
 
-/* 右の設定ボタンを右端へ押しやる。 */
+/* 検索のページのモバイル。画面の名前は見た目だけ隠し、戻るリンクと検索欄に幅を譲る。 */
+.titleHidden {
+  @media (--mobile) {
+    position: absolute;
+    flex: none;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+/* 右の検索と設定のボタンを右端へ押しやる。 */
 .nav {
   display: flex;
   flex: 1;
@@ -78,6 +89,84 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+}
+
+/* 検索のページへのリンク。PC・タブレットは検索欄の形、モバイルはアイコンだけ (設定と同じ寸法)。 */
+.searchLink {
+  display: flex;
+  flex: 0 1 28rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2);
+  background-color: var(--color-surface-2);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color var(--duration-fast),
+    color var(--duration-fast);
+
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  @media (--mobile) {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--control-height);
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+
+    &:hover {
+      border-color: transparent;
+      background-color: var(--color-surface-2);
+    }
+
+    & svg {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.searchLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (--mobile) {
+    display: none;
+  }
+}
+
+/* 検索のページのモバイルだけ見える、番組表へ戻るリンク。 */
+.back {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-2);
+  color: var(--color-text-dim);
+
+  &:hover {
+    background-color: var(--color-surface-2);
+  }
+
+  @media (--mobile) {
+    display: inline-grid;
   }
 }
 

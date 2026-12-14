@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { formatHotkey, useHotkey } from "./use-hotkey.ts";
+import { shouldHandleSearchHotkey, useHotkey } from "./use-hotkey.ts";
 
 /** keydown を組み立てて dispatch し、その KeyboardEvent を返す（defaultPrevented 検証用）。 */
 function press(
@@ -90,20 +90,38 @@ describe("useHotkey", () => {
   });
 });
 
-describe("formatHotkey", () => {
-  it("非 Mac は Ctrl+K 表記", () => {
-    expect(formatHotkey("mod+k", false)).toBe("Ctrl+K");
+describe("shouldHandleSearchHotkey", () => {
+  const make = (html: string) => {
+    document.body.innerHTML = html;
+    return document;
+  };
+
+  it("入力欄にも dialog にもいなければ処理する", () => {
+    expect(shouldHandleSearchHotkey(make("<button id=b></button>"), document.body, null)).toBe(
+      true,
+    );
+    expect(shouldHandleSearchHotkey(document, null, null)).toBe(true);
   });
 
-  it("Mac は ⌘K 表記（区切りなし）", () => {
-    expect(formatHotkey("mod+k", true)).toBe("⌘K");
+  it("開いた dialog があれば処理しない", () => {
+    const doc = make("<dialog open><input id=i></dialog>");
+    expect(shouldHandleSearchHotkey(doc, null, null)).toBe(false);
   });
 
-  it("複合修飾子を並べる（非 Mac）", () => {
-    expect(formatHotkey("ctrl+shift+k", false)).toBe("Ctrl+Shift+K");
+  it("閉じた dialog は無視する", () => {
+    expect(shouldHandleSearchHotkey(make("<dialog></dialog>"), null, null)).toBe(true);
   });
 
-  it("名前付きキーを整形する", () => {
-    expect(formatHotkey("escape", false)).toBe("Esc");
+  it("検索欄以外の入力要素にフォーカスがあれば処理しない", () => {
+    const doc = make("<input id=i><textarea id=t></textarea><select id=s></select>");
+    for (const id of ["i", "t", "s"]) {
+      expect(shouldHandleSearchHotkey(doc, doc.getElementById(id), null)).toBe(false);
+    }
+  });
+
+  it("検索欄にフォーカスがあれば処理する", () => {
+    const doc = make("<input id=i>");
+    const input = doc.getElementById("i");
+    expect(shouldHandleSearchHotkey(doc, input, input)).toBe(true);
   });
 });

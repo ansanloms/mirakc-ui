@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import AppHeader from "./AppHeader.tsx";
 import { renderWithRouter } from "../../lib/test-router.tsx";
 import { t } from "../../locales/i18n.ts";
@@ -84,5 +84,84 @@ describe("AppHeader", () => {
   it("current が null ならどの入口も選択中にしない", async () => {
     await setup(null);
     expect(screen.getAllByRole("link").filter((a) => a.hasAttribute("aria-current"))).toEqual([]);
+  });
+
+  describe("search", () => {
+    const linkName = t("search.label");
+
+    function renderSearch(query: string | undefined, path = "/") {
+      const onQueryChange = vi.fn();
+      renderWithRouter(
+        <AppHeader current="program" title="番組表" search={{ query, onQueryChange }} />,
+        path,
+      );
+      return onQueryChange;
+    }
+
+    it("search を渡さなければ検索の入口を出さない", async () => {
+      await setup("program");
+      expect(screen.queryByRole("link", { name: linkName })).toBeNull();
+      expect(screen.queryByRole("searchbox")).toBeNull();
+      expect(screen.queryByRole("link", { name: t("search.back") })).toBeNull();
+    });
+
+    it("query が undefined なら検索のページへのリンクを、設定の前に出す", async () => {
+      renderSearch(undefined);
+      const link = await screen.findByRole("link", { name: linkName });
+      expect(link.getAttribute("href")).toBe("/search");
+      expect(link.hasAttribute("aria-keyshortcuts")).toBe(false);
+      expect(link.getAttribute("aria-current")).toBeNull();
+      expect(screen.queryByRole("searchbox")).toBeNull();
+      expect(screen.queryByRole("link", { name: t("search.back") })).toBeNull();
+      const settings = screen.getByRole("link", { name: t("nav.settings") });
+      expect(
+        link.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("query が文字列なら、検索欄と番組表へ戻るリンクを出し、検索のリンクは出さない", async () => {
+      renderSearch("ニュース", "/search");
+      const input = (await screen.findByRole("searchbox", { name: linkName })) as HTMLInputElement;
+      expect(input.value).toBe("ニュース");
+      expect(document.activeElement).toBe(input);
+      expect(screen.queryByRole("link", { name: linkName })).toBeNull();
+      expect(screen.getByRole("link", { name: t("search.back") }).getAttribute("href")).toBe("/");
+    });
+
+    it("戻るリンクにも検索のリンクにも、意図しない aria-current が付かない", async () => {
+      // 戻る先の "/" は、既定の前方一致だとどのパスでも選択中になる。
+      const { unmount } = renderWithRouter(
+        <AppHeader
+          current="program"
+          title="番組表"
+          search={{ query: "", onQueryChange: vi.fn() }}
+        />,
+        "/search",
+      );
+      expect(
+        (await screen.findByRole("link", { name: t("search.back") })).getAttribute("aria-current"),
+      ).toBeNull();
+      unmount();
+
+      renderSearch(undefined, "/recordings");
+      expect(
+        (await screen.findByRole("link", { name: linkName })).getAttribute("aria-current"),
+      ).toBeNull();
+    });
+
+    it("検索欄の入力は onQueryChange に渡る", async () => {
+      const onQueryChange = renderSearch("", "/search");
+      const input = await screen.findByRole("searchbox");
+      vi.useFakeTimers();
+      try {
+        fireEvent.change(input, { target: { value: "ニュース" } });
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(300);
+        });
+        expect(onQueryChange).toHaveBeenCalledWith("ニュース");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

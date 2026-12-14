@@ -1,0 +1,61 @@
+@import url("../../assets/styles/media.css");
+
+/* 結果と、その右端に付く番組詳細のパネルを包む。残りの高さを占め、パネルの基準になる。 */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.page {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.pageInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6);
+
+  @media (--mobile) {
+    padding: var(--space-4);
+  }
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.keyword {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+/* 検索語が長いと 1 行に収まらない。折り返し、高さは文字に合わせて伸ばす。 */
+.pageInner .keywordLink {
+  height: auto;
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  & svg {
+    flex: none;
+  }
+}

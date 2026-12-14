@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramTemplate from "./Program.tsx";
-import ProgramSearchModal from "../organisms/Program/SearchModal.tsx";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 import { nowZoned, zonedFromEpochMs } from "../../lib/datetime.ts";
@@ -31,7 +30,6 @@ const meta = {
     channelType: "GR",
     onChangeChannelType: () => {},
     onSelectProgram: () => {},
-    onOpenSearch: () => {},
   },
 } satisfies Meta<typeof ProgramTemplate>;
 
@@ -64,30 +62,6 @@ const demoArgs = {
  * バッジ・放送中ラインを含む。
  */
 export const Demo: Story = { args: demoArgs };
-
-/**
- * README スクリーンショット用 (番組検索ページ)。番組表の上に検索モーダルを重ねた、
- * 実ページと同じ合成。
- */
-export const DemoSearch: Story = {
-  args: demoArgs,
-  render: (args) => (
-    <ProgramTemplate {...args}>
-      <ProgramSearchModal
-        open
-        onClose={() => {}}
-        query="ニュース"
-        onQueryChange={() => {}}
-        filter="all"
-        onFilterChange={() => {}}
-        programs={demoPrograms}
-        services={demoServices}
-        schedules={demoSchedules}
-        onPick={() => {}}
-      />
-    </ProgramTemplate>
-  ),
-};
 
 /**
  * README スクリーンショット用 (番組詳細ページ)。番組表の上に番組詳細のパネルを
