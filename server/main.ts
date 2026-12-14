@@ -35,7 +35,8 @@ const keywordRuleStore = createKeywordRuleStore(kv);
 const notificationSettingsStore = createNotificationSettingsStore(kv);
 const liveCommentSettingsStore = createLiveCommentMappingStore(kv);
 
-const mirakcUrl = process.env.MIRAKC_URL;
+// 空文字は未設定として扱う。空文字が届くのは `docker run -e MIRAKC_URL=` や、空の値を export しての起動 (compose は `${MIRAKC_URL:?...}` で起動前に弾く)。
+const mirakcUrl = process.env.MIRAKC_URL || undefined;
 const apiUrl = mirakcUrl === undefined ? undefined : mirakcApiUrlOf(mirakcUrl);
 
 // 日付表示のタイムゾーン。プロセスの TZ 環境変数を反映する (未設定なら
@@ -161,6 +162,7 @@ const app = createApp({
       createNxJikkyoSource({ resolveChannelId: resolveChannelId("nx-jikkyo") }),
     ],
   },
+  transcode: { mirakcApiUrl: apiUrl },
 });
 
 // --- バックグラウンドジョブ ---
