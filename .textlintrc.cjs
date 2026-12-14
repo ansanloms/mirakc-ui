@@ -10,8 +10,10 @@
 module.exports = {
   plugins: {
     "@ansanloms/textlint-plugin-yaml-keys": {
-      // 全ファイルで抽出対象とする yaml キー。`files` / `keys` の記法は ansanloms/textlint-plugin-yaml-keys を参照。
-      files: [{ keys: ["description", "summary"] }],
+      // dist/openapi.json を検査するため、.json を扱う拡張子に足す。JSON の文字列は引用符付きなので quoted: true が要る。
+      // `files` / `keys` の記法は ansanloms/textlint-plugin-yaml-keys を参照。
+      extensions: [".json"],
+      files: [{ keys: ["description", "summary"], quoted: true }],
     },
   },
   rules: {
