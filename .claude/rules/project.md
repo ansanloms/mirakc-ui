@@ -25,6 +25,7 @@
 - 旧データ: 0.10.x 以前の Deno 版が Deno KV（`kv.sqlite3`）に保存した設定は引き継がない。
 - 表示文言: `client/locales/` と `server/locales/` で管理する。ログと API のエラーメッセージは表示文言ではないので対象外。
 - トランスコード: ライブ視聴のトランスコードは ffmpeg・tsreadex を mirakc-ui 内部で実行する方式で確定している（[#11](https://github.com/ansanloms/mirakc-ui/issues/11)・[#16](https://github.com/ansanloms/mirakc-ui/issues/16)）。
+- 日時: `Date` を使わず `Temporal` を使う。oxlint（`no-restricted-globals`・`no-restricted-properties`・`typescript/no-restricted-types`）が、値としての利用と型注釈の両方を error にする。server の整形と現在時刻は `server/lib/datetime.ts` に集め、タイムゾーンは引数で受け取る。client 側の規約は `components.md` の 9 にある。
 
 ## Node / npm 構成の注意点
 

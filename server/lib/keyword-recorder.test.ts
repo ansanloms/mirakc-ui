@@ -9,7 +9,7 @@ import {
 import type { KeywordRule } from "./keyword-rules.ts";
 
 // 2026-01-02T03:04:05+09:00
-const startAt = Date.UTC(2026, 0, 1, 18, 4, 5);
+const startAt = Temporal.Instant.from("2026-01-01T18:04:05Z").epochMilliseconds;
 
 const services = [
   // テレビA と テレビA-2 は同じ物理チャンネル "27" に相乗りしている。

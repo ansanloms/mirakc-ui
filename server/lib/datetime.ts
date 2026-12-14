@@ -4,6 +4,11 @@
  * テストで固定できるよう timeZone を引数で受け取る。
  */
 
+/** 現在時刻の epoch ミリ秒。 */
+export function nowEpochMs(): number {
+  return Temporal.Now.instant().epochMilliseconds;
+}
+
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }

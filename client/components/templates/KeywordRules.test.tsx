@@ -5,7 +5,7 @@ import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
 import { buildSamplePrograms, sampleChannelGroups, sampleServices } from "../../lib/fixtures.ts";
 import { t } from "../../locales/i18n.ts";
 
-const now = Date.UTC(2026, 5, 10, 12, 0, 0);
+const now = Temporal.Instant.from("2026-06-10T12:00:00Z").epochMilliseconds;
 const programs = buildSamplePrograms(now + 60 * 60 * 1000);
 
 function ruleOf(overrides: Partial<KeywordRule> = {}): KeywordRule {

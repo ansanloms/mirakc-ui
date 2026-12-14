@@ -5,7 +5,7 @@ import type { components } from "./api/schema.d.ts";
 type Program = components["schemas"]["MirakurunProgram"];
 type Service = components["schemas"]["MirakurunService"];
 
-const now = Date.UTC(2026, 5, 10, 12, 0, 0);
+const now = Temporal.Instant.from("2026-06-10T12:00:00Z").epochMilliseconds;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 

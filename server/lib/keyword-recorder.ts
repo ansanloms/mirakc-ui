@@ -12,7 +12,7 @@
 
 import { type KeywordRule, matchesKeywordRule } from "./keyword-rules.ts";
 import type { NotificationPayload } from "./notification.ts";
-import { formatDisplayDateTime, formatDisplayTime, formatYmdHms } from "./datetime.ts";
+import { formatDisplayDateTime, formatDisplayTime, formatYmdHms, nowEpochMs } from "./datetime.ts";
 import { t } from "../locales/i18n.ts";
 
 /** このジョブが登録した予約に付ける識別タグ。 */
@@ -91,7 +91,7 @@ export async function runKeywordRecording(
   }
 
   const fetchFn = deps.fetchFn ?? fetch;
-  const now = deps.now ?? Date.now();
+  const now = deps.now ?? nowEpochMs();
   const apiUrl = deps.mirakcApiUrl.replace(/\/$/, "");
 
   const [programs, services, schedules] = await Promise.all([
