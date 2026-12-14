@@ -4,8 +4,9 @@
  * IO (実際の add) は route 側が実行する。テスト可能性のため分離する。
  *
  * 既存の設定は見ない。デフォルトは常に「既存とは別の新規エントリ」として追加する
- * (上書きしない)。同一チャンネルが二重に並んでもよく、コメント取得側で uniq する
- * 想定。これにより enable を切り替えて既存 / デフォルトを素早く使い分けられる。
+ * (上書きしない)。同一チャンネルが二重に並んでもよい。コメント解決側
+ * (server/main.ts の resolveChannelId) が、取得元ごとに最初の有効な割り当てだけを使う。
+ * これにより enable を切り替えて既存 / デフォルトを素早く使い分けられる。
  */
 import type { LiveCommentDefaultMapping } from "../assets/datas/live-comment-defaults.ts";
 import type { LiveCommentMappingInput } from "./api/live-comment-settings.ts";
