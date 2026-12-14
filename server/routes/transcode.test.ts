@@ -197,6 +197,10 @@ test("正常系: tsreadex と ffmpeg を起動し、client の切断で両方に
   assert.notEqual(probesize, -1);
   assert.equal(ffmpegArgs[probesize + 1], "500000");
   assert.ok(probesize < ffmpegArgs.indexOf("-i"), "-probesize が -i より後ろにある");
+  const interleaveDelta = ffmpegArgs.indexOf("-max_interleave_delta");
+  assert.notEqual(interleaveDelta, -1);
+  assert.equal(ffmpegArgs[interleaveDelta + 1], "500000");
+  assert.ok(interleaveDelta > ffmpegArgs.indexOf("-i"), "-max_interleave_delta が -i より前にある");
   const pairAt = (flag: string, value: string) =>
     ffmpegArgs.findIndex((a, i) => a === flag && ffmpegArgs[i + 1] === value);
   const mapData = pairAt("-map", "0:d?");
