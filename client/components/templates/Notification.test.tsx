@@ -6,6 +6,8 @@ import { t } from "../../locales/i18n.ts";
 
 function setup(override: Partial<Parameters<typeof Notification>[0]> = {}) {
   const props = {
+    status: "ready" as const,
+    onRetry: vi.fn(),
     settings: DEFAULT_NOTIFICATION_SETTINGS,
     saving: false,
     testing: false,
@@ -36,6 +38,24 @@ describe("Notification template", () => {
     expect(screen.getByText(t("notification.lead"))).toBeTruthy();
     expect(screen.getByText(t("notification.discord.title"))).toBeTruthy();
     expect(screen.getByText(t("notification.events.title"))).toBeTruthy();
+  });
+
+  it("loading は見出しを出して入力欄を骨組みにする", () => {
+    setup({ status: "loading", settings: undefined });
+    expect(screen.getByText(t("notification.lead"))).toBeTruthy();
+    expect(screen.getByRole("status", { name: t("common.loading") })).toBeTruthy();
+    expect(screen.queryByPlaceholderText(t("notification.discord.urlPlaceholder"))).toBeNull();
+    expect(screen.queryByText(t("notification.save"))).toBeNull();
+  });
+
+  it("error は入力欄と保存を出さず、再試行で onRetry が発火する", () => {
+    const { props } = setup({ status: "error", settings: undefined });
+    expect(screen.getByRole("alert").textContent).toContain(t("notification.loadFailed"));
+    expect(screen.queryByPlaceholderText(t("notification.discord.urlPlaceholder"))).toBeNull();
+    expect(screen.queryByText(t("notification.save"))).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: t("common.retry") }));
+    expect(props.onRetry).toHaveBeenCalledTimes(1);
   });
 
   it("変更が無ければ保存不可、変更で dirty ピルが出る", () => {

@@ -7,7 +7,7 @@ import { t } from "../../locales/i18n.ts";
 import ProgramToolbar from "../organisms/Program/Toolbar.tsx";
 import ProgramTable from "../organisms/Program/Table.tsx";
 import { SEARCH_HOTKEY } from "../molecules/Program/SearchTrigger.tsx";
-import Empty from "../molecules/Empty.tsx";
+import State from "../molecules/State.tsx";
 
 type Program = components["schemas"]["MirakurunProgram"];
 type Service = components["schemas"]["MirakurunService"];
@@ -85,7 +85,8 @@ export default function Program(props: Props) {
         onOpenSettings={props.onOpenSettings}
       />
       {filteredServices.length === 0 ? (
-        <Empty
+        <State
+          card={false}
           title={t("program.empty.title", {
             channelType: channelTypeLabel(channelType),
           })}

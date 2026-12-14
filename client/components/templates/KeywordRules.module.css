@@ -44,50 +44,6 @@
   flex: 0 0 auto;
 }
 
-/* ---- 空状態 ---- */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 5.6rem 2.4rem;
-
-  /* .addButton の margin-left: auto はヘッダでの右寄せ用。空状態では
-     打ち消して中央 (align-items: center) に乗せる。 */
-  & .addButton {
-    margin-left: 0;
-  }
-}
-
-.emptyIcon {
-  width: 8.8rem;
-  height: 8.8rem;
-  border-radius: 2.4rem;
-  display: grid;
-  place-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-faint);
-  margin-bottom: 2.4rem;
-}
-
-.emptyTitle {
-  margin: 0 0 1.2rem;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 0.02rem;
-}
-
-.emptyText {
-  margin: 0 0 2.4rem;
-  font-size: 1.4rem;
-  line-height: 1.78;
-  color: var(--color-text-dim);
-  text-wrap: pretty;
-}
-
 /* ---- mobile ---- */
 @media (--mobile) {
   .pageInner {

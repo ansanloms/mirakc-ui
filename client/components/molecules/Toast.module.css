@@ -1,3 +1,4 @@
+/* 反転色。地と文字をテーマの逆にするので、ライトでもダークでも読める。 */
 .toast {
   position: fixed;
   bottom: 2.4rem;
@@ -6,23 +7,63 @@
   z-index: var(--z-index-toolbar);
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 1.2rem 2rem;
-  border-radius: 1.2rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  box-shadow: var(--shadow-dialog);
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--color-text);
-  white-space: nowrap;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: 4.8rem;
+
+  /* left: 50% のままだと使える幅が画面の半分に縮むので、内容の幅から始めて上限で止める。 */
+  width: max-content;
+  max-width: calc(100vw - 3.2rem);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-3);
+  background-color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--font-size-body);
+  color: var(--color-surface);
   animation: toast-in 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  /* 操作ボタンが無いときは右も左と同じ余白。 */
+  &.plain {
+    padding-right: var(--space-4);
+  }
 
   /* 退場。アンマウントは leave 時間経過後に呼び出し側が行うため、
      forwards で終了状態 (透明) を保持する。 */
   &.leaving {
     animation: toast-out 0.2s ease forwards;
   }
+
+  & > svg {
+    flex: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+
+    &.leaving {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+.message {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  flex: none;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-2);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 @keyframes toast-in {
@@ -46,19 +87,5 @@
   to {
     transform: translate(-50%, 0.8rem);
     opacity: 0;
-  }
-}
-
-.success {
-  & > :first-child {
-    color: var(--color-ok);
-  }
-}
-
-.error {
-  border-color: color-mix(in srgb, var(--color-now) 40%, transparent);
-
-  & > :first-child {
-    color: var(--color-now);
   }
 }

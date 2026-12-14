@@ -1,15 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { DEFAULT_NOTIFICATION_SETTINGS } from "../../../server/lib/notification-settings.ts";
 import {
   fetchNotificationSettings,
   type NotificationSettings,
   saveNotificationSettings,
   sendTestDiscord,
 } from "../../lib/api/notification-settings.ts";
+import { resolvePageStatus } from "../../lib/query-status.ts";
 import { t } from "../../locales/i18n.ts";
-import LoadingTemplate from "../../components/templates/Loading.tsx";
 import NotificationTemplate from "../../components/templates/Notification.tsx";
 
 export const Route = createFileRoute("/settings/notification")({
@@ -42,13 +41,15 @@ function NotificationSettingsPage() {
     mutationFn: (target: { webhookUrl: string }) => sendTestDiscord(target),
   });
 
-  if (settings.isPending) {
-    return <LoadingTemplate label={t("notification.loading")} />;
-  }
+  // データが無いまま失敗している間は、既定値で上書きしないよう入力欄を出さない。
+  // 取得済みなら、再取得が失敗しても入力欄を残す。
+  const status = resolvePageStatus([settings]);
 
   return (
     <NotificationTemplate
-      settings={settings.data ?? DEFAULT_NOTIFICATION_SETTINGS}
+      status={status}
+      onRetry={() => void settings.refetch()}
+      settings={status === "ready" ? settings.data : undefined}
       saving={save.isPending}
       testing={testDiscord.isPending}
       onSave={async (input) => {

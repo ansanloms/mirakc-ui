@@ -1,0 +1,22 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  background-color: var(--color-surface);
+}
+
+/* ListRow と同じ行の高さ・余白・罫線。 */
+.row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 5.6rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}

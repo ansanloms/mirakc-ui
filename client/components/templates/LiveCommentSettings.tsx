@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../lib/service.ts";
 import Button from "../atoms/Button.tsx";
-import Icon from "../atoms/Icon.tsx";
 import PageHeader from "../organisms/PageHeader.tsx";
 import MappingCard from "../organisms/LiveComment/MappingCard.tsx";
 import DefaultsButton, {
@@ -11,14 +10,27 @@ import DefaultsButton, {
 import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
 import List from "../molecules/List.tsx";
+import ListSkeleton from "../molecules/ListSkeleton.tsx";
+import State from "../molecules/State.tsx";
+import Toast from "../molecules/Toast.tsx";
+import { useToast } from "../../hooks/use-toast.ts";
 import styles from "./LiveCommentSettings.module.css";
 
-type Props = {
-  /** 登録済みの割り当て一覧。 */
-  mappings: LiveCommentMapping[];
+const NO_MAPPINGS: LiveCommentMapping[] = [];
+const NO_CHANNELS: ChannelGroup[] = [];
 
-  /** チャンネルのバッジ・名前の表示に使うチャンネル一覧。 */
-  channels: ChannelGroup[];
+type Props = {
+  /** 一覧の状態。loading は一覧の位置を骨組みに、error は取得失敗の表示にする。 */
+  status: "loading" | "error" | "ready";
+
+  /** error の「再試行」。 */
+  onRetry: () => void;
+
+  /** 登録済みの割り当て一覧。ready のときに渡す。 */
+  mappings?: LiveCommentMapping[];
+
+  /** チャンネルのバッジ・名前の表示に使うチャンネル一覧。ready のときに渡す。 */
+  channels?: ChannelGroup[];
 
   /** トグル・削除の処理中。操作を無効にする。 */
   busy?: boolean;
@@ -38,11 +50,11 @@ type Props = {
   /** 編集モーダル (/settings/live-comments/$id) へ遷移する。 */
   onEdit: (mapping: LiveCommentMapping) => void;
 
-  /** 有効/停止を切り替える。 */
-  onToggle: (mapping: LiveCommentMapping) => void;
+  /** 有効/停止を切り替える。失敗は reject。結果は template がトーストで出す。 */
+  onToggle: (mapping: LiveCommentMapping) => Promise<void>;
 
-  /** 割り当てを削除する。 */
-  onRemove: (mapping: LiveCommentMapping) => void;
+  /** 割り当てを削除する。失敗は reject。結果は template がトーストで出す。 */
+  onRemove: (mapping: LiveCommentMapping) => Promise<void>;
 
   /** 設定ポータル (/settings) へ戻る。 */
   onBackToSettings: () => void;
@@ -59,23 +71,46 @@ type Props = {
 
 /**
  * 実況連携の管理ページ。ツールバー + 集計付きヘッダ + 割り当てカード一覧。
- * 空状態は登録ボタン付きの案内を出す。登録/編集モーダルは子ルートが描画し、
- * `children` (Outlet) としてこの上に重なる (KeywordRules テンプレと同じ構成)。
+ * 読み込み中は見出しだけ出して一覧を骨組みにし、取得に失敗したら「再試行」
+ * 付きのエラーを出す。登録/編集モーダルは子ルートが描画し、`children`
+ * (Outlet) としてこの上に重なる (KeywordRules テンプレと同じ構成)。切り替え・
+ * 削除の結果はトーストで出す。
  */
 export default function LiveCommentSettings(props: Props) {
-  const channelOf = (mapping: LiveCommentMapping): ChannelGroup | undefined =>
-    props.channels.find((channel) => channel.id === mapping.channel);
+  const { toast, show } = useToast();
+  const ready = props.status === "ready";
+  const mappings = props.mappings ?? NO_MAPPINGS;
+  const channels = props.channels ?? NO_CHANNELS;
 
-  const enabledCount = props.mappings.filter((m) => m.enabled).length;
+  const channelOf = (mapping: LiveCommentMapping): ChannelGroup | undefined =>
+    channels.find((channel) => channel.id === mapping.channel);
+
+  const enabledCount = mappings.filter((m) => m.enabled).length;
+
+  const toggle = (mapping: LiveCommentMapping) => {
+    props
+      .onToggle(mapping)
+      .then(() =>
+        show(t(mapping.enabled ? "common.toast.disabled" : "common.toast.enabled"), "success"),
+      )
+      .catch(() => show(t("common.toast.toggleFailed"), "error"));
+  };
+
+  const remove = (mapping: LiveCommentMapping) => {
+    props
+      .onRemove(mapping)
+      .then(() => show(t("common.toast.removed"), "success"))
+      .catch(() => show(t("common.toast.removeFailed"), "error"));
+  };
 
   // 表示は選局番号順。サービスが引けない行は末尾に置き、channel の昇順で並べる。
   // 数値混じり ("9" < "16") と BS ("BS15_0") を素直に並べるため numeric 比較を使う。
   const rankOf = new Map(
-    sortChannelGroups(props.channels.filter((channel) => channel.services.length > 0)).map(
+    sortChannelGroups(channels.filter((channel) => channel.services.length > 0)).map(
       (channel, index) => [channel.id, index] as const,
     ),
   );
-  const sorted = [...props.mappings].sort((a, b) => {
+  const sorted = [...mappings].sort((a, b) => {
     const rankA = rankOf.get(a.channel) ?? Number.POSITIVE_INFINITY;
     const rankB = rankOf.get(b.channel) ?? Number.POSITIVE_INFINITY;
     if (rankA !== rankB) {
@@ -113,78 +148,85 @@ export default function LiveCommentSettings(props: Props) {
 
       <main className={styles.page}>
         <div className={styles.pageInner}>
-          {props.mappings.length === 0 ? (
-            <div className={styles.empty}>
-              <span className={styles.emptyIcon}>
-                <Icon name="message-square" size={44} />
-              </span>
-              <h2 className={styles.emptyTitle}>{t("liveComment.empty.title")}</h2>
-              <p className={styles.emptyText}>{t("liveComment.empty.description")}</p>
-              <div className={styles.emptyActions}>
-                <Button
-                  variant="primary"
-                  icon="plus"
-                  className={styles.addButton}
-                  onClick={props.onAdd}
-                >
-                  {t("liveComment.add")}
-                </Button>
-                <DefaultsButton
-                  regions={props.regions}
-                  busy={props.applyingDefaults}
-                  onApply={props.onApplyDefaults}
-                />
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className={styles.pageHead}>
-                <div className={styles.pageHeadText}>
-                  <h2 className={styles.pageTitle}>{t("liveComment.head.title")}</h2>
-                  <p className={styles.pageSummary}>
-                    {t("liveComment.head.summary", {
-                      total: props.mappings.length,
-                      enabled: enabledCount,
-                    })}
-                  </p>
-                </div>
-                <Button
-                  variant="primary"
-                  icon="plus"
-                  className={styles.addButton}
-                  onClick={props.onAdd}
-                >
-                  {t("liveComment.add")}
-                </Button>
-              </div>
-              {props.regions.length > 0 && (
-                <div className={styles.defaultsRow}>
-                  <DefaultsButton
-                    regions={props.regions}
-                    busy={props.applyingDefaults}
-                    onApply={props.onApplyDefaults}
-                  />
-                </div>
+          <div className={styles.pageHead}>
+            <div className={styles.pageHeadText}>
+              <h2 className={styles.pageTitle}>{t("liveComment.head.title")}</h2>
+              {ready && (
+                <p className={styles.pageSummary}>
+                  {t("liveComment.head.summary", {
+                    total: mappings.length,
+                    enabled: enabledCount,
+                  })}
+                </p>
               )}
-              <List>
-                {sorted.map((mapping) => (
-                  <MappingCard
-                    key={mapping.id}
-                    mapping={mapping}
-                    channel={channelOf(mapping)}
-                    disabled={props.busy}
-                    onToggle={() => props.onToggle(mapping)}
-                    onEdit={() => props.onEdit(mapping)}
-                    onRemove={() => props.onRemove(mapping)}
-                  />
-                ))}
-              </List>
-            </>
+            </div>
+            {ready && (
+              <Button
+                variant="primary"
+                icon="plus"
+                className={styles.addButton}
+                onClick={props.onAdd}
+              >
+                {t("liveComment.add")}
+              </Button>
+            )}
+          </div>
+          {ready && props.regions.length > 0 && (
+            <div className={styles.defaultsRow}>
+              <DefaultsButton
+                regions={props.regions}
+                busy={props.applyingDefaults}
+                onApply={props.onApplyDefaults}
+              />
+            </div>
+          )}
+          {props.status === "loading" && <ListSkeleton rows={3} label={t("common.loading")} />}
+          {props.status === "error" && (
+            <State
+              variant="error"
+              title={t("liveComment.loadFailed")}
+              description={t("common.loadFailedDescription")}
+              action={
+                <Button icon="refresh-cw" onClick={props.onRetry}>
+                  {t("common.retry")}
+                </Button>
+              }
+            />
+          )}
+          {ready && mappings.length === 0 && (
+            <State
+              title={t("liveComment.empty.title")}
+              description={t("liveComment.empty.description")}
+            />
+          )}
+          {ready && mappings.length > 0 && (
+            <List>
+              {sorted.map((mapping) => (
+                <MappingCard
+                  key={mapping.id}
+                  mapping={mapping}
+                  channel={channelOf(mapping)}
+                  disabled={props.busy}
+                  onToggle={() => toggle(mapping)}
+                  onEdit={() => props.onEdit(mapping)}
+                  onRemove={() => remove(mapping)}
+                />
+              ))}
+            </List>
           )}
         </div>
       </main>
 
       {props.children}
+
+      {toast !== null && (
+        <Toast
+          message={toast.message}
+          variant={toast.variant}
+          leaving={toast.leaving}
+          action={toast.action}
+        />
+      )}
     </div>
   );
 }

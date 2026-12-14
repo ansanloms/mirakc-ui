@@ -46,6 +46,9 @@ export const Default: Story = {};
 /** BS タブ選択時。 */
 export const BS: Story = { args: { channelType: "BS" } };
 
+/** 該当する放送局が無い (State を親いっぱいに出す)。 */
+export const Empty: Story = { args: { services: [] } };
+
 // README スクリーンショット用の共有 args。架空の局・番組のみ (実 TV 情報を出さない)。
 // 番組・グリッド原点・現在時刻ラインを固定基準時刻 (DEMO_BASE_MS) に揃え、開いた時刻に
 // 依らず常に同じ見た目になるようにする。

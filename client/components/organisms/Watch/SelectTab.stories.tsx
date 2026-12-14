@@ -43,3 +43,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** 放送局が無い。 */
+export const Empty: Story = { args: { channels: [] } };

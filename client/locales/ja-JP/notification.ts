@@ -2,7 +2,7 @@ export default {
   title: "通知設定",
   subtitle: "録画イベントを Discord で通知します。",
   lead: "録画の開始・終了などを Discord のチャンネルへ送信します。通知を受け取りたいイベントを有効にしてください。",
-  loading: "通知設定を読み込んでいます",
+  loadFailed: "通知設定を取得できません",
   settings: "設定へ",
   epg: "番組表へ",
   discord: {

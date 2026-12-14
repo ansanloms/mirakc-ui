@@ -10,10 +10,10 @@ import {
   updateLiveCommentMapping,
 } from "../../lib/api/live-comment-settings.ts";
 import { buildChannelGroups } from "../../lib/service.ts";
+import { resolvePageStatus } from "../../lib/query-status.ts";
 import { planDefaultApply } from "../../lib/live-comment-defaults.ts";
 import { LIVE_COMMENT_DEFAULT_REGIONS } from "../../assets/datas/live-comment-defaults.ts";
 import { t } from "../../locales/i18n.ts";
-import LoadingTemplate from "../../components/templates/Loading.tsx";
 import LiveCommentSettingsTemplate from "../../components/templates/LiveCommentSettings.tsx";
 
 export const Route = createFileRoute("/settings/live-comments")({
@@ -84,14 +84,23 @@ function LiveCommentSettingsPage() {
     onSuccess: invalidate,
   });
 
-  if (mappings.isPending || services.isPending || channels.isPending) {
-    return <LoadingTemplate label={t("liveComment.loading")} />;
-  }
+  // error にするのは mirakc-ui 自身の取得 (対応) の失敗だけ。mirakc 由来の取得が
+  // 失敗したときは、空の一覧で ready として続ける。
+  const queries = [mappings, services, channels];
+  const status = resolvePageStatus([mappings], [services, channels]);
 
   return (
     <LiveCommentSettingsTemplate
-      mappings={mappings.data ?? []}
-      channels={channelGroups}
+      status={status}
+      onRetry={() => {
+        for (const query of queries) {
+          if (query.isError) {
+            void query.refetch();
+          }
+        }
+      }}
+      mappings={status === "ready" ? mappings.data : undefined}
+      channels={status === "ready" ? channelGroups : undefined}
       busy={toggle.isPending || remove.isPending}
       regions={LIVE_COMMENT_DEFAULT_REGIONS.map(({ id, label }) => ({
         id,
@@ -106,8 +115,12 @@ function LiveCommentSettingsPage() {
           params: { id: mapping.id },
         })
       }
-      onToggle={(mapping) => toggle.mutate(mapping)}
-      onRemove={(mapping) => remove.mutate(mapping)}
+      onToggle={async (mapping) => {
+        await toggle.mutateAsync(mapping);
+      }}
+      onRemove={async (mapping) => {
+        await remove.mutateAsync(mapping);
+      }}
       onBackToSettings={() => navigate({ to: "/settings" })}
       onOpenWatch={() => navigate({ to: "/watch" })}
       onBack={() => navigate({ to: "/" })}

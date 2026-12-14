@@ -22,6 +22,8 @@ function ruleOf(overrides: Partial<KeywordRule> = {}): KeywordRule {
 
 function setup(override: Partial<Parameters<typeof KeywordRulesTemplate>[0]> = {}) {
   const props = {
+    status: "ready" as const,
+    onRetry: vi.fn(),
     rules: [ruleOf(), ruleOf({ id: "b", keyword: "映画", enabled: false })],
     services: sampleServices,
     channels: sampleChannelGroups,
@@ -29,8 +31,8 @@ function setup(override: Partial<Parameters<typeof KeywordRulesTemplate>[0]> = {
     currentEpochMs: now,
     onAdd: vi.fn(),
     onEdit: vi.fn(),
-    onToggle: vi.fn(),
-    onRemove: vi.fn(),
+    onToggle: vi.fn(() => Promise.resolve()),
+    onRemove: vi.fn(() => Promise.resolve()),
     onBackToSettings: vi.fn(),
     onOpenWatch: vi.fn(),
     onBack: vi.fn(),
@@ -59,12 +61,32 @@ describe("KeywordRules template", () => {
     ).toBeTruthy();
   });
 
-  it("ルールが無ければ空状態を出し、登録ボタンで onAdd が発火する", () => {
+  it("ルールが無ければ空状態を出し、ヘッダの登録ボタンで onAdd が発火する", () => {
     const { props } = setup({ rules: [] });
     expect(screen.getByText(t("keyword.empty.title"))).toBeTruthy();
+    // 空の表示の中には追加ボタンを置かない (ヘッダの 1 つだけ)。
+    expect(screen.getAllByText(t("keyword.add"))).toHaveLength(1);
 
     fireEvent.click(screen.getByText(t("keyword.add")));
     expect(props.onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("loading は見出しを出して一覧を骨組みにし、追加ボタンと集計は出さない", () => {
+    setup({ status: "loading", rules: undefined });
+    expect(screen.getByText(t("keyword.head.title"))).toBeTruthy();
+    expect(screen.getByRole("status", { name: t("common.loading") })).toBeTruthy();
+    expect(screen.queryByText(t("keyword.add"))).toBeNull();
+    expect(screen.queryByText(t("keyword.empty.title"))).toBeNull();
+  });
+
+  it("error は取得失敗を出し、再試行で onRetry が発火する (空の表示は出さない)", () => {
+    const { props } = setup({ status: "error", rules: undefined });
+    expect(screen.getByRole("alert").textContent).toContain(t("keyword.loadFailed"));
+    expect(screen.queryByText(t("keyword.empty.title"))).toBeNull();
+    expect(screen.queryByText(t("keyword.add"))).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: t("common.retry") }));
+    expect(props.onRetry).toHaveBeenCalledTimes(1);
   });
 
   it("登録ボタンで onAdd が発火する (新規モーダルは子ルートが描画)", () => {
@@ -79,14 +101,38 @@ describe("KeywordRules template", () => {
     expect(props.onEdit).toHaveBeenCalledWith(props.rules[0]);
   });
 
-  it("トグル・削除がルール付きで発火する", () => {
+  it("トグル・削除がルール付きで発火し、成功のトーストが出る", async () => {
     const { props } = setup();
     fireEvent.click(screen.getAllByRole("switch")[0]);
     expect(props.onToggle).toHaveBeenCalledWith(props.rules[0]);
+    // 有効だったルールを切り替えたので「停止しました」。
+    expect(await screen.findByText(t("common.toast.disabled"))).toBeTruthy();
 
     fireEvent.click(screen.getAllByLabelText(t("keyword.card.remove"))[0]);
     fireEvent.click(screen.getByText(t("keyword.card.confirmRemove")));
     expect(props.onRemove).toHaveBeenCalledWith(props.rules[0]);
+    expect(await screen.findByText(t("common.toast.removed"))).toBeTruthy();
+  });
+
+  it("停止中のルールを切り替えると「有効にしました」が出る", async () => {
+    setup();
+    fireEvent.click(screen.getAllByRole("switch")[1]);
+    expect(await screen.findByText(t("common.toast.enabled"))).toBeTruthy();
+  });
+
+  it("切り替え・削除が失敗すると失敗のトーストが role=alert で出る", async () => {
+    setup({
+      onToggle: vi.fn(() => Promise.reject(new Error("ng"))),
+      onRemove: vi.fn(() => Promise.reject(new Error("ng"))),
+    });
+    fireEvent.click(screen.getAllByRole("switch")[0]);
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      t("common.toast.toggleFailed"),
+    );
+
+    fireEvent.click(screen.getAllByLabelText(t("keyword.card.remove"))[0]);
+    fireEvent.click(screen.getByText(t("keyword.card.confirmRemove")));
+    expect(await screen.findByText(t("common.toast.removeFailed"))).toBeTruthy();
   });
 
   it("children (モーダル用スロット) を描画する", () => {

@@ -37,6 +37,13 @@
   line-height: 1.7;
 }
 
+/* 読み込み中の骨組み。カードと同じ角丸・間隔にする。 */
+.skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
 /* ---- mobile ---- */
 @media (--mobile) {
   .pageInner {

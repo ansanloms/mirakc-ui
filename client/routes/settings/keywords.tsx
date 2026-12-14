@@ -9,9 +9,9 @@ import {
   updateKeywordRule,
 } from "../../lib/api/keyword-rules.ts";
 import { buildChannelGroups } from "../../lib/service.ts";
+import { resolvePageStatus } from "../../lib/query-status.ts";
 import { useNow } from "../../hooks/use-now.ts";
 import { t } from "../../locales/i18n.ts";
-import LoadingTemplate from "../../components/templates/Loading.tsx";
 import KeywordRulesTemplate from "../../components/templates/KeywordRules.tsx";
 
 export const Route = createFileRoute("/settings/keywords")({
@@ -68,16 +68,25 @@ function KeywordRulesPage() {
     onSuccess: invalidate,
   });
 
-  if (rules.isPending || services.isPending || channels.isPending || programs.isPending) {
-    return <LoadingTemplate label={t("keyword.loading")} />;
-  }
+  // error にするのは mirakc-ui 自身の取得 (ルール) の失敗だけ。mirakc 由来の取得が
+  // 失敗したときは、空の一覧で ready として続ける。
+  const queries = [rules, services, channels, programs];
+  const status = resolvePageStatus([rules], [services, channels, programs]);
 
   return (
     <KeywordRulesTemplate
-      rules={rules.data ?? []}
-      services={services.data ?? []}
-      channels={channelGroups}
-      programs={programs.data ?? []}
+      status={status}
+      onRetry={() => {
+        for (const query of queries) {
+          if (query.isError) {
+            void query.refetch();
+          }
+        }
+      }}
+      rules={status === "ready" ? rules.data : undefined}
+      services={status === "ready" ? services.data : undefined}
+      channels={status === "ready" ? channelGroups : undefined}
+      programs={status === "ready" ? programs.data : undefined}
       currentEpochMs={currentEpochMs}
       busy={toggle.isPending || remove.isPending}
       onAdd={() => navigate({ to: "/settings/keywords/new" })}
@@ -87,8 +96,12 @@ function KeywordRulesPage() {
           params: { ruleId: rule.id },
         })
       }
-      onToggle={(rule) => toggle.mutate(rule)}
-      onRemove={(rule) => remove.mutate(rule)}
+      onToggle={async (rule) => {
+        await toggle.mutateAsync(rule);
+      }}
+      onRemove={async (rule) => {
+        await remove.mutateAsync(rule);
+      }}
       onBackToSettings={() => navigate({ to: "/settings" })}
       onOpenWatch={() => navigate({ to: "/watch" })}
       onBack={() => navigate({ to: "/" })}
