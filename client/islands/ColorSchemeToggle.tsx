@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Icon from "../components/atoms/Icon.tsx";
-import type { IconName } from "../assets/images/icons/index.ts";
+import type { IconName } from "../components/atoms/icons.ts";
 
 type ColorScheme = "light" | "dark" | "auto";
 

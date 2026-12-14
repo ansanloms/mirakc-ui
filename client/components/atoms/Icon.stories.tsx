@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import Icon from "./Icon.tsx";
-import { icons, type IconName } from "../../assets/images/icons/index.ts";
+import { icons, type IconName } from "./icons.ts";
 
 const meta = {
   title: "atoms/Icon",

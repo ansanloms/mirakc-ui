@@ -47,8 +47,6 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev
 COPY --from=mirakc-ui-build /app/client/dist ./client/dist
 COPY server ./server
-# バンドルに Lucide の絵柄が入るので、イメージにも許諾文を同梱する。
-COPY client/assets/images/icons/LICENSE ./licenses/lucide/LICENSE
 
 EXPOSE 8000
 

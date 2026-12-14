@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Icon from "../atoms/Icon.tsx";
-import type { IconName } from "../../assets/images/icons/index.ts";
+import type { IconName } from "../atoms/icons.ts";
 import styles from "./PageHeader.module.css";
 
 /** ヘッダ右側のナビゲーションリンク (アイコンのみ)。 */

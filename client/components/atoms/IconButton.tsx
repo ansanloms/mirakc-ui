@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import Icon from "./Icon.tsx";
-import type { IconName } from "../../assets/images/icons/index.ts";
+import type { IconName } from "./icons.ts";
 import styles from "./IconButton.module.css";
 
 type Props = Omit<ComponentProps<"button">, "children"> & {

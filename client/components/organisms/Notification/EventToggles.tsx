@@ -4,7 +4,7 @@ import {
 } from "../../../../server/lib/notification-settings.ts";
 import type { NotificationSettings } from "../../../lib/api/notification-settings.ts";
 import Icon from "../../atoms/Icon.tsx";
-import type { IconName } from "../../../assets/images/icons/index.ts";
+import type { IconName } from "../../atoms/icons.ts";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./EventToggles.module.css";

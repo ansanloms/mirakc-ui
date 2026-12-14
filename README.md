@@ -105,17 +105,10 @@ problems, set `VIDEO_ENCODER=libx264` to switch back to software encoding.
 
 ## Third-Party Notices
 
-mirakc-ui itself is MIT licensed (see [LICENSE](./LICENSE)).
-
-The icons are SVGs from [Lucide](https://lucide.dev/) (ISC licensed; some are
-derived from Feather, which is MIT licensed), bundled in
-`client/assets/images/icons/`. The full license text is in the `LICENSE` file
-in the same directory, and the published image carries it at
-`/app/licenses/lucide/LICENSE`.
-
-The live-comment feature references the following third-party works, each used
-as a reference implementation or as derived data rather than bundled verbatim.
-All of them are MIT licensed.
+mirakc-ui itself is MIT licensed (see [LICENSE](./LICENSE)). The live-comment
+feature references the following third-party works, each used as a reference
+implementation or as derived data rather than bundled verbatim. All are MIT
+licensed.
 
 - **[NDGRClient](https://github.com/tsukumijima/NDGRClient)** — The NDGR
   (Niconico's post-2024/08 message server) receive flow in
