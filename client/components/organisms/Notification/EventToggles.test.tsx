@@ -67,4 +67,22 @@ describe("EventToggles", () => {
     setup({ values: { ...allOff, onRemove: true } });
     expect(screen.queryByText(t("notification.events.none"))).toBeNull();
   });
+
+  it("urlMissing ならスイッチが無効で、URL の保存を促す注記を出す", () => {
+    const { props } = setup({ values: allOff, urlMissing: true });
+    expect(screen.getByText(t("notification.events.needUrl"))).toBeTruthy();
+    for (const sw of screen.getAllByRole<HTMLButtonElement>("switch")) {
+      expect(sw.disabled).toBe(true);
+    }
+    fireEvent.click(screen.getAllByRole("switch")[0]);
+    expect(props.onToggle).not.toHaveBeenCalled();
+  });
+
+  it("urlMissing でなければ注記を出さず、disabled でスイッチが無効になる", () => {
+    setup({ disabled: true });
+    expect(screen.queryByText(t("notification.events.needUrl"))).toBeNull();
+    for (const sw of screen.getAllByRole<HTMLButtonElement>("switch")) {
+      expect(sw.disabled).toBe(true);
+    }
+  });
 });

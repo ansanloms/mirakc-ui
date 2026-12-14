@@ -14,6 +14,12 @@ type Props = {
   /** 各イベントの ON/OFF。NotificationSettings のトグル部分。 */
   values: Pick<NotificationSettings, NotificationEventKey>;
 
+  /** 保存済みの Webhook URL が空。スイッチを無効にして注記を出す (URL が空でイベントが ON の設定は保存できない)。 */
+  urlMissing?: boolean;
+
+  /** 保存中など、操作を受け付けない状態。 */
+  disabled?: boolean;
+
   /** イベントの ON/OFF を切り替える。 */
   onToggle: (key: NotificationEventKey) => void;
 };
@@ -39,6 +45,7 @@ export default function EventToggles(props: Props) {
               <ToggleSwitch
                 checked={props.values[key]}
                 label={t(`notification.events.items.${key}.label`)}
+                disabled={props.disabled || props.urlMissing}
                 className={styles.switch}
                 onToggle={() => props.onToggle(key)}
               />
@@ -47,6 +54,7 @@ export default function EventToggles(props: Props) {
         ))}
       </List>
 
+      {props.urlMissing && <p className={styles.hint}>{t("notification.events.needUrl")}</p>}
       {!anyEnabled && <p className={styles.hint}>{t("notification.events.none")}</p>}
     </section>
   );

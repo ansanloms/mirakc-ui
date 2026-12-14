@@ -4,7 +4,7 @@
   gap: var(--space-2);
 }
 
-/* 節の見出しの下で、Discord・イベント・保存バーを縦に並べる。 */
+/* 節の見出しの下で、Discord・イベントを縦に並べる。 */
 .body {
   display: flex;
   flex-direction: column;

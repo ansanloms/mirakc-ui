@@ -57,7 +57,6 @@ export default {
         "client/components/organisms/KeywordRules/RuleFormModal.module.css",
         "client/components/organisms/LiveComment/DefaultsButton.module.css",
         "client/components/organisms/LiveComment/MappingFormModal.module.css",
-        "client/components/organisms/Notification/SaveBar.module.css",
         "client/components/templates/KeywordRules.module.css",
       ],
       rules: {
