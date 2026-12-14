@@ -37,17 +37,19 @@ async function setup(override: Partial<Parameters<typeof KeywordRulesTemplate>[0
     ...override,
   };
   const view = renderWithRouter(<KeywordRulesTemplate {...props} />);
-  await screen.findByRole("link", { name: t("settings.title") });
+  await screen.findByRole("navigation", { name: t("recordings.tabsLabel") });
   return { ...view, props };
 }
 
 describe("KeywordRules template", () => {
-  it("ヘッダに登録数・有効数・一致番組数の集計を出す", async () => {
+  it("ヘッダに予約とキーワード録画のタブを出し、キーワード録画が選択中になる", async () => {
     await setup();
-    // ニュース (有効) は ニュース７ / BSニュース の 2 番組に一致。映画は停止中。
     expect(
-      screen.getByText(t("keyword.head.summary", { total: 2, enabled: 1, matches: 2 })),
-    ).toBeTruthy();
+      screen
+        .getByRole("link", { name: t("recordings.tabs.keywords") })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(screen.queryByRole("link", { name: t("settings.title") })).toBeNull();
   });
 
   it("各ルールのカードを描画する", async () => {
@@ -71,11 +73,10 @@ describe("KeywordRules template", () => {
     expect(props.onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("loading は見出しを出して一覧を骨組みにし、追加ボタンと集計は出さない", async () => {
+  it("loading はタブと追加ボタンを出して一覧を骨組みにする", async () => {
     await setup({ status: "loading", rules: undefined });
-    expect(screen.getByText(t("keyword.head.title"))).toBeTruthy();
+    expect(screen.getByText(t("keyword.add"))).toBeTruthy();
     expect(screen.getByRole("status", { name: t("common.loading") })).toBeTruthy();
-    expect(screen.queryByText(t("keyword.add"))).toBeNull();
     expect(screen.queryByText(t("keyword.empty.title"))).toBeNull();
   });
 
@@ -177,12 +178,5 @@ describe("KeywordRules template", () => {
   it("children (モーダル用スロット) を描画する", async () => {
     await setup({ children: <div data-testid="modal-slot">modal</div> });
     expect(screen.getByTestId("modal-slot")).toBeTruthy();
-  });
-
-  it("設定へ戻るリンクを描画する", async () => {
-    await setup();
-    expect(screen.getByRole("link", { name: t("settings.title") }).getAttribute("href")).toBe(
-      "/settings",
-    );
   });
 });

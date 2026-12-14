@@ -4,7 +4,7 @@ import { t } from "../../locales/i18n.ts";
 import type { IconName } from "../atoms/icons.ts";
 
 /** ヘッダ (PC・タブレット) と下のナビ (モバイル) が共有する、画面の入口。 */
-export type AppNavId = "program" | "watch";
+export type AppNavId = "program" | "watch" | "recordings";
 
 /** 今いる画面。設定はヘッダの右端のボタンが指す。どれでもなければ null。 */
 export type AppCurrent = AppNavId | "settings" | null;
@@ -29,12 +29,18 @@ export const appNavItems: readonly AppNavItem[] = [
     label: () => t("nav.watch"),
     linkProps: { to: "/watch" },
   },
+  {
+    id: "recordings",
+    icon: "circle-dot",
+    label: () => t("nav.recordings"),
+    linkProps: { to: "/recordings" },
+  },
 ];
 
 /** パスの先頭の区間から、今いる画面を決める。 */
 export function resolveCurrent(pathname: string): AppCurrent {
   const head = pathname.split("/")[1];
-  if (head === "program" || head === "watch" || head === "settings") {
+  if (head === "program" || head === "watch" || head === "recordings" || head === "settings") {
     return head;
   }
   return null;

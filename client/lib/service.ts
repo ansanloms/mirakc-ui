@@ -5,6 +5,23 @@ type Service = components["schemas"]["MirakurunService"];
 type Program = components["schemas"]["MirakurunProgram"];
 type Channel = components["schemas"]["MirakurunChannel"];
 
+/**
+ * URL の ?program= を番組の id (0 以上の安全な整数) として読む。数値か、数字だけの文字列を受ける。
+ * 16 進・指数・符号・空白は受けない。
+ * 文字列のまま持つと Router が URL に引用符を付けて書くため、number で持つ。
+ */
+export function parseProgramId(value: unknown): number | undefined {
+  let n: number;
+  if (typeof value === "number") {
+    n = value;
+  } else if (typeof value === "string" && /^[0-9]+$/.test(value)) {
+    n = Number(value);
+  } else {
+    return undefined;
+  }
+  return Number.isSafeInteger(n) && n >= 0 ? n : undefined;
+}
+
 /** 番組の属するサービス (channel) を networkId / serviceId で引く。 */
 export function serviceOfProgram(services: Service[], program: Program): Service | undefined {
   return services.find(

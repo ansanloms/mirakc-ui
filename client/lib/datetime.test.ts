@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dateOf,
+  formatDayTimeRange,
   formatH,
   formatHm,
   formatMd,
@@ -53,6 +54,24 @@ describe("datetime (epoch ms 入力)", () => {
       zoned.toLocaleString(locale, { month: "long", day: "numeric", weekday: "short" }),
     );
     expect(formatMonthDayWeekday(ms)).toContain(String(zoned.day));
+  });
+
+  it("formatDayTimeRange は同じ日なら今日の表記、別の日なら M/d(曜) の表記", () => {
+    const start = zoned.with({ hour: 20, minute: 0, second: 0 }).epochMilliseconds;
+    const end = start + 54 * 60 * 1000;
+    const today = formatDayTimeRange(start, end, start - HOUR, "今日");
+    expect(today).toBe(`今日 ${formatHm(start)} – ${formatHm(end)}`);
+
+    const other = formatDayTimeRange(start, end, start - 48 * HOUR, "今日");
+    expect(other).toBe(
+      `${formatMd(start)}(${formatWeekday(start)}) ${formatHm(start)} – ${formatHm(end)}`,
+    );
+  });
+
+  it("formatDayTimeRange は日をまたいでも終了を実時刻で出す", () => {
+    const start = zoned.with({ hour: 23, minute: 30, second: 0 }).epochMilliseconds;
+    const end = start + HOUR;
+    expect(formatDayTimeRange(start, end, start, "今日")).toBe("今日 23:30 – 0:30");
   });
 
   it("nowEpochMs は正の数を返す", () => {

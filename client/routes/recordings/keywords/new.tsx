@@ -8,7 +8,7 @@ import { buildChannelGroups } from "../../../lib/service.ts";
 import { useNow } from "../../../hooks/use-now.ts";
 import RuleFormModal from "../../../components/organisms/KeywordRules/RuleFormModal.tsx";
 
-export const Route = createFileRoute("/settings/keywords/new")({
+export const Route = createFileRoute("/recordings/keywords/new")({
   component: NewKeywordRuleModal,
 });
 
@@ -27,7 +27,7 @@ function NewKeywordRuleModal() {
     [channels.data, services.data],
   );
 
-  const close = () => navigate({ to: "/settings/keywords" });
+  const close = () => navigate({ to: "/recordings/keywords" });
 
   const add = useMutation({
     mutationFn: (input: KeywordRuleInput) => addKeywordRule(input),

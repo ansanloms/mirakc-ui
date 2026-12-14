@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import ListRow from "./ListRow.tsx";
 
 describe("ListRow", () => {
@@ -47,5 +47,30 @@ describe("ListRow", () => {
   it("className を足せる", () => {
     render(<ListRow title="a" className="extra" />);
     expect(screen.getByRole("listitem").classList.contains("extra")).toBe(true);
+  });
+
+  it("onSelect を渡すと leading・title・caption を 1 つのボタンで包み、trailing は外に置く", () => {
+    const onSelect = vi.fn();
+    render(
+      <ListRow
+        leading={<i data-testid="lead" />}
+        title="サッカー"
+        caption="NHK総合"
+        trailing={<button type="button">trail</button>}
+        onSelect={onSelect}
+      />,
+    );
+    const select = screen.getByRole("button", { name: "サッカー NHK総合" });
+    expect(select.querySelector("[data-testid=lead]")).not.toBeNull();
+    expect(select.closest("li")?.firstElementChild).toBe(select);
+    expect(select.contains(screen.getByText("trail"))).toBe(false);
+
+    fireEvent.click(select);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("onSelect を渡さなければボタンを作らない", () => {
+    render(<ListRow title="a" />);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

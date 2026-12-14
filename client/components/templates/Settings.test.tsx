@@ -5,7 +5,6 @@ import { t } from "../../locales/i18n.ts";
 
 function setup(override: Partial<Parameters<typeof Settings>[0]> = {}) {
   const props = {
-    onOpenKeywords: vi.fn(),
     onOpenNotification: vi.fn(),
     onOpenLiveComments: vi.fn(),
     colorScheme: "auto" as const,
@@ -16,18 +15,11 @@ function setup(override: Partial<Parameters<typeof Settings>[0]> = {}) {
 }
 
 describe("Settings template", () => {
-  it("タイトル・リード文・キーワード自動録画のカードを描画する", () => {
+  it("タイトルとリード文を描画する", () => {
     setup();
     expect(screen.getAllByText(t("settings.title")).length).toBeGreaterThan(0);
     expect(screen.getByText(t("settings.lead"))).toBeTruthy();
-    expect(screen.getByText(t("keyword.title"))).toBeTruthy();
-    expect(screen.getByText(t("settings.cards.keyword.description"))).toBeTruthy();
-  });
-
-  it("キーワード自動録画のカードで onOpenKeywords が発火する", () => {
-    const { props } = setup();
-    fireEvent.click(screen.getByText(t("keyword.title")));
-    expect(props.onOpenKeywords).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(t("keyword.title"))).toBeNull();
   });
 
   it("通知設定のカードで onOpenNotification が発火する", () => {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { components } from "./api/schema.d.ts";
-import { buildChannelGroups, serviceNumber, sortChannelGroups, sortServices } from "./service.ts";
+import {
+  buildChannelGroups,
+  parseProgramId,
+  serviceNumber,
+  sortChannelGroups,
+  sortServices,
+} from "./service.ts";
 
 type Service = components["schemas"]["MirakurunService"];
 
@@ -121,5 +127,37 @@ describe("buildChannelGroups", () => {
       services,
     );
     expect(groups.map((g) => g.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("parseProgramId", () => {
+  it("数値と、整数として読める文字列は number にする", () => {
+    expect(parseProgramId(327360102405)).toBe(327360102405);
+    expect(parseProgramId("327360102405")).toBe(327360102405);
+  });
+
+  it("0 は受ける", () => {
+    expect(parseProgramId("0")).toBe(0);
+    expect(parseProgramId(0)).toBe(0);
+  });
+
+  it("16 進・指数・負の数・前後の空白は undefined にする", () => {
+    expect(parseProgramId("0x1F")).toBeUndefined();
+    expect(parseProgramId("1e3")).toBeUndefined();
+    expect(parseProgramId("-5")).toBeUndefined();
+    expect(parseProgramId(-5)).toBeUndefined();
+    expect(parseProgramId(" 12 ")).toBeUndefined();
+  });
+
+  it("整数でない値・安全な整数を超える値・空・その他の型は undefined にする", () => {
+    expect(parseProgramId("abc")).toBeUndefined();
+    expect(parseProgramId(1.5)).toBeUndefined();
+    expect(parseProgramId("1.5")).toBeUndefined();
+    expect(parseProgramId("")).toBeUndefined();
+    expect(parseProgramId("9007199254740993")).toBeUndefined();
+    expect(parseProgramId("9".repeat(400))).toBeUndefined();
+    expect(parseProgramId(null)).toBeUndefined();
+    expect(parseProgramId(undefined)).toBeUndefined();
+    expect(parseProgramId({})).toBeUndefined();
   });
 });

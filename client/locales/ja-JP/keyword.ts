@@ -1,11 +1,6 @@
 export default {
   title: "キーワード自動録画",
   loadFailed: "キーワード録画を取得できません",
-  head: {
-    title: "登録済みキーワード",
-    summary:
-      "{{total}}件を登録中（有効 {{enabled}}件）· 今後7日間で {{matches}} 番組が自動予約の対象",
-  },
   card: {
     off: "停止中",
     matches: "今後7日間 {{count}}件",
@@ -24,11 +19,10 @@ export default {
     description: "登録済みの予約は取り消されません。",
   },
   empty: {
-    title: "キーワードが登録されていません",
-    description:
-      "キーワードを登録すると、番組名に一致する番組が見つかったとき自動で録画予約されます。期間・チャンネル・ジャンルで対象を絞り込むこともできます。",
+    title: "キーワード録画はありません",
+    description: "番組名に含まれる文字を決めておくと、合う番組を自動で予約します。",
   },
-  add: "キーワードを登録",
+  add: "追加",
   modal: {
     titleNew: "キーワードを登録",
     titleEdit: "キーワードを編集",

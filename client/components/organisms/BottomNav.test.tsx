@@ -5,12 +5,19 @@ import { renderWithRouter } from "../../lib/test-router.tsx";
 import { t } from "../../locales/i18n.ts";
 
 describe("BottomNav", () => {
-  it("番組表と視聴の入口を並べる", async () => {
+  it("番組表・視聴・録画の入口を並べる", async () => {
     renderWithRouter(<BottomNav current="program" />);
     const nav = await screen.findByRole("navigation", { name: t("nav.label") });
     const links = nav.querySelectorAll("a");
-    expect(Array.from(links).map((a) => a.textContent)).toEqual([t("nav.program"), t("nav.watch")]);
+    expect(Array.from(links).map((a) => a.textContent)).toEqual([
+      t("nav.program"),
+      t("nav.watch"),
+      t("nav.recordings"),
+    ]);
     expect(screen.getByRole("link", { name: t("nav.watch") }).getAttribute("href")).toBe("/watch");
+    expect(screen.getByRole("link", { name: t("nav.recordings") }).getAttribute("href")).toBe(
+      "/recordings",
+    );
   });
 
   it("current の入口にだけ aria-current=page を付ける", async () => {

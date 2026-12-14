@@ -11,6 +11,35 @@
   }
 }
 
+/* 押せる行。余白はボタンが持ち、押せる範囲を行の高さいっぱいにする。 */
+.selectable {
+  padding: 0 var(--space-2) 0 0;
+}
+
+.select {
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: stretch;
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast);
+
+  &:hover {
+    background-color: var(--color-surface-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .leading {
   display: flex;
   flex: none;
@@ -20,17 +49,20 @@
 
 /* 基準幅を持たせ、中央が潰れる前に末尾を次の行へ落とす。 */
 .main {
+  display: block;
   flex: 1 1 8rem;
   min-width: 0;
 }
 
 .title {
+  display: block;
   font-size: var(--font-size-body);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .caption {
+  display: block;
   font-size: var(--font-size-caption);
   line-height: 1.6rem;
   color: var(--color-text-dim);

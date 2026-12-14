@@ -5,19 +5,23 @@ import {
   CHANNEL_TYPES,
   type ChannelType,
   DEFAULT_CHANNEL_TYPE,
+  parseProgramId,
   serviceOfProgram,
 } from "../../lib/service.ts";
 import { useProgramQueries } from "../../hooks/use-program-queries.ts";
 import { useNow } from "../../hooks/use-now.ts";
 import { nowEpochMs, startOfHourEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
 import { t } from "../../locales/i18n.ts";
+import ProgramDetail from "../../islands/ProgramDetail.tsx";
 import LoadingTemplate from "../../components/templates/Loading.tsx";
 import ProgramTemplate from "../../components/templates/Program.tsx";
 
 type Program = components["schemas"]["MirakurunProgram"];
 
-/** ?d=<epoch ms> 日付。子ルート (詳細・検索) にも継承される。 */
-type ProgramSearch = { d?: number };
+/**
+ * ?d=<epoch ms> 日付、?program=<番組の id> 番組詳細。子ルート (検索) にも継承される。
+ */
+type ProgramSearch = { d?: number; program?: number };
 
 /** 既定の表示基準 (本日の現在時。分秒は切り捨て) の epoch ms。 */
 function defaultTargetMs(): number {
@@ -40,17 +44,18 @@ export const Route = createFileRoute("/program/$channelType")({
   },
   validateSearch: (search: Record<string, unknown>): ProgramSearch => ({
     d: search.d !== undefined && Number.isInteger(Number(search.d)) ? Number(search.d) : undefined,
+    program: parseProgramId(search.program),
   }),
   component: ProgramLayout,
 });
 
 /**
- * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、詳細のパネル / 検索モーダルは
- * 子ルートが `<Outlet/>` としてこの上に重なる。
+ * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、検索モーダルは子ルートが
+ * `<Outlet/>` として、番組詳細は ?program= を受けた `ProgramDetail` として、この上に重なる。
  */
 function ProgramLayout() {
   const { channelType: rawChannelType } = Route.useParams();
-  const { d } = Route.useSearch();
+  const { d, program } = Route.useSearch();
   const navigate = Route.useNavigate();
 
   // beforeLoad で検証済みのため channel type として確定できる。
@@ -81,28 +86,37 @@ function ProgramLayout() {
     navigate({
       to: "/program/$channelType",
       params: { channelType: next },
-      search: (prev) => prev,
+      search: (prev) => ({ ...prev, program: undefined }),
     });
   };
 
-  // 番組セルのクリック = 詳細のパネル (子ルート) へ。番組の属する channel type に
+  // 番組セルのクリック = 詳細のパネルを開く (?program=)。番組の属する channel type に
   // 合わせて遷移する。
   const handleSelectProgram = (program: Program) => {
     const service = serviceOfProgram(services.data ?? [], program);
     const nextChannelType = service?.channel.type ?? channelType;
     navigate({
-      to: "/program/$channelType/$programId",
-      params: { channelType: nextChannelType, programId: String(program.id) },
-      search: (prev) => prev,
+      to: "/program/$channelType",
+      params: { channelType: nextChannelType },
+      search: (prev) => ({ ...prev, program: program.id }),
     });
   };
 
-  // 検索モーダル (子ルート) へ。
+  // 検索モーダル (子ルート) へ。詳細は閉じる (重ねない)。
   const handleOpenSearch = () => {
     navigate({
       to: "/program/$channelType/search",
       params: { channelType },
-      search: (prev) => prev,
+      search: (prev) => ({ ...prev, program: undefined }),
+    });
+  };
+
+  // 詳細を閉じる = ?program= を落とす。?d= は保つ。
+  const handleCloseDetail = () => {
+    navigate({
+      to: "/program/$channelType",
+      params: { channelType },
+      search: (prev) => ({ ...prev, program: undefined }),
     });
   };
 
@@ -124,6 +138,7 @@ function ProgramLayout() {
       onOpenSearch={handleOpenSearch}
     >
       <Outlet />
+      <ProgramDetail programId={program} onClose={handleCloseDetail} />
     </ProgramTemplate>
   );
 }

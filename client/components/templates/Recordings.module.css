@@ -1,0 +1,34 @@
+@import url("../../assets/styles/media.css");
+
+/* 一覧と、その右端に付く番組詳細のパネルを包む。残りの高さを占め、パネルの基準になる。 */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.page {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.pageInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6);
+
+  @media (--mobile) {
+    padding: var(--space-4);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

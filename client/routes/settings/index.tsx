@@ -19,7 +19,6 @@ function SettingsPage() {
 
   return (
     <SettingsTemplate
-      onOpenKeywords={() => navigate({ to: "/settings/keywords" })}
       onOpenNotification={() => navigate({ to: "/settings/notification" })}
       onOpenLiveComments={() => navigate({ to: "/settings/live-comments" })}
       colorScheme={colorScheme}

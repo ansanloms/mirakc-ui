@@ -11,6 +11,12 @@ type Props = {
   /** 題の下の補足。長いときは折り返す。 */
   caption?: ReactNode;
 
+  /**
+   * 渡すと、leading・title・caption を 1 つのボタンで包み、押したときに呼ぶ。trailing はボタンの外。
+   * 行いっぱいに伸びる。
+   */
+  onSelect?: () => void;
+
   /** 行の末尾に置くもの (ボタン・スイッチ等)。収まらないときは次の行に落ちる。 */
   trailing?: ReactNode;
 
@@ -24,14 +30,27 @@ function isShown(node: ReactNode): boolean {
 }
 
 /** List の 1 行。 */
-export default function ListRow({ leading, title, caption, trailing, className }: Props) {
+export default function ListRow({ leading, title, caption, onSelect, trailing, className }: Props) {
+  // ボタンの中は phrasing content だけが入るので、ボタンで包むときは span にする。
+  const Tag = onSelect ? "span" : "div";
+  const body = (
+    <>
+      {isShown(leading) && <Tag className={styles.leading}>{leading}</Tag>}
+      <Tag className={styles.main}>
+        <Tag className={styles.title}>{title}</Tag>
+        {isShown(caption) && <Tag className={styles.caption}>{caption}</Tag>}
+      </Tag>
+    </>
+  );
   return (
-    <li className={`${styles.row} ${className ?? ""}`}>
-      {isShown(leading) && <div className={styles.leading}>{leading}</div>}
-      <div className={styles.main}>
-        <div className={styles.title}>{title}</div>
-        {isShown(caption) && <div className={styles.caption}>{caption}</div>}
-      </div>
+    <li className={`${styles.row} ${onSelect ? styles.selectable : ""} ${className ?? ""}`}>
+      {onSelect ? (
+        <button type="button" className={styles.select} onClick={onSelect}>
+          {body}
+        </button>
+      ) : (
+        body
+      )}
       {isShown(trailing) && <div className={styles.trailing}>{trailing}</div>}
     </li>
   );

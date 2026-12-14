@@ -21,5 +21,7 @@ export const Program: Story = {};
 
 export const Watch: Story = { args: { current: "watch" } };
 
+export const Recordings: Story = { args: { current: "recordings" } };
+
 /** 設定の配下。下のナビには設定の入口が無いので、どの項目も選択中にならない。 */
 export const Settings: Story = { args: { current: "settings" } };
