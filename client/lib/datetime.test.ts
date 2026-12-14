@@ -6,6 +6,7 @@ import {
   formatMd,
   formatMdHm,
   formatMdZoned,
+  formatMonthDayWeekday,
   formatWeekday,
   formatWeekdayZoned,
   formatYmdHms,
@@ -45,6 +46,13 @@ describe("datetime (epoch ms 入力)", () => {
 
   it("formatWeekday はロケールの曜日短縮名（Intl と一致）", () => {
     expect(formatWeekday(ms)).toBe(zoned.toLocaleString(locale, { weekday: "short" }));
+  });
+
+  it("formatMonthDayWeekday はロケールの月日と曜日（Intl と一致）", () => {
+    expect(formatMonthDayWeekday(ms)).toBe(
+      zoned.toLocaleString(locale, { month: "long", day: "numeric", weekday: "short" }),
+    );
+    expect(formatMonthDayWeekday(ms)).toContain(String(zoned.day));
   });
 
   it("nowEpochMs は正の数を返す", () => {

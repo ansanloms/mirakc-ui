@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramTemplate from "./Program.tsx";
 import ProgramSearchModal from "../organisms/Program/SearchModal.tsx";
-import ProgramModalDetail from "../organisms/Program/Modal/Detail.tsx";
+import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
 import { withRouter } from "../../lib/storybook.tsx";
 import { nowZoned, zonedFromEpochMs } from "../../lib/datetime.ts";
 import {
@@ -92,15 +92,16 @@ export const DemoSearch: Story = {
 };
 
 /**
- * README スクリーンショット用 (番組詳細ページ)。番組表の上に番組詳細モーダルを
+ * README スクリーンショット用 (番組詳細ページ)。番組表の上に番組詳細のパネルを
  * 重ねた、実ページと同じ合成。放送中の番組 (あらすじ・出演者つき) を表示する。
  */
 export const DemoDetail: Story = {
   args: demoArgs,
   render: (args) => (
     <ProgramTemplate {...args}>
-      <ProgramModalDetail
+      <ProgramDetailPanel
         open
+        modal={false}
         program={demoFeaturedProgram}
         service={demoFeaturedService}
         recordingSchedule={undefined}
@@ -108,6 +109,48 @@ export const DemoDetail: Story = {
         removeRecordingSchedule={() => {}}
         loading={false}
         currentDate={demoNow}
+        onClose={() => {}}
+      />
+    </ProgramTemplate>
+  ),
+};
+
+/** 番組詳細のパネルを開いた状態 (幅 1440)。表の右端に付き、ツールバーを覆わない。 */
+export const PanelOpen: Story = {
+  args: { programs: samplePrograms },
+  render: (args) => (
+    <ProgramTemplate {...args}>
+      <ProgramDetailPanel
+        open
+        modal={false}
+        program={samplePrograms[2]}
+        service={sampleServices[0]}
+        recordingSchedule={sampleSchedules[0]}
+        addRecordingSchedule={() => {}}
+        removeRecordingSchedule={() => {}}
+        loading={false}
+        currentDate={args.currentDate}
+        onClose={() => {}}
+      />
+    </ProgramTemplate>
+  ),
+};
+
+/** 番組詳細のシートを開いた状態 (幅 800・390)。下に付き、幕が出る。 */
+export const SheetOpen: Story = {
+  args: { programs: samplePrograms },
+  render: (args) => (
+    <ProgramTemplate {...args}>
+      <ProgramDetailPanel
+        open
+        modal
+        program={samplePrograms[2]}
+        service={sampleServices[0]}
+        recordingSchedule={sampleSchedules[0]}
+        addRecordingSchedule={() => {}}
+        removeRecordingSchedule={() => {}}
+        loading={false}
+        currentDate={args.currentDate}
         onClose={() => {}}
       />
     </ProgramTemplate>

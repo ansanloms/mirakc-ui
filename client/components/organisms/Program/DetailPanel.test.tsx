@@ -1,12 +1,12 @@
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
-import ProgramModalDetail from "./Detail.tsx";
-import { renderWithRouter } from "../../../../lib/test-router.tsx";
-import { zonedFromEpochMs } from "../../../../lib/datetime.ts";
-import { buildSamplePrograms, sampleServices } from "../../../../lib/fixtures.ts";
-import type { components } from "../../../../lib/api/schema.d.ts";
-import { t } from "../../../../locales/i18n.ts";
+import ProgramDetailPanel from "./DetailPanel.tsx";
+import { renderWithRouter } from "../../../lib/test-router.tsx";
+import { formatMonthDayWeekday, zonedFromEpochMs } from "../../../lib/datetime.ts";
+import { buildSamplePrograms, sampleServices } from "../../../lib/fixtures.ts";
+import type { components } from "../../../lib/api/schema.d.ts";
+import { t } from "../../../locales/i18n.ts";
 
 type Schedule = components["schemas"]["WebRecordingSchedule"];
 
@@ -21,7 +21,7 @@ const duringAir = program.startAt + 60 * 1000; // airing
 const afterEnd = program.startAt + program.duration + 60 * 1000; // ended
 
 function setup(
-  override: Partial<ComponentProps<typeof ProgramModalDetail>> & { now?: number } = {},
+  override: Partial<ComponentProps<typeof ProgramDetailPanel>> & { now?: number } = {},
 ) {
   // テストは放送状態を epoch ms の now で指定する。component が要求する
   // currentDate (ZonedDateTime) へここで変換する。
@@ -33,15 +33,16 @@ function setup(
     removeRecordingSchedule: vi.fn(),
     loading: false,
     open: true,
+    modal: false,
     onClose: vi.fn(),
     currentDate: zonedFromEpochMs(now),
     ...rest,
   };
-  return { ...renderWithRouter(<ProgramModalDetail {...props} />), props };
+  return { ...renderWithRouter(<ProgramDetailPanel {...props} />), props };
 }
 
-describe("ProgramModalDetail", () => {
-  it("タイトル・チャンネル名・番組内容を描画する", async () => {
+describe("ProgramDetailPanel", () => {
+  it("題・チャンネル名・説明を描画する", async () => {
     setup();
     expect(await screen.findByText(program.name!)).toBeTruthy();
     expect(screen.getByText(service.name!)).toBeTruthy();
@@ -68,7 +69,7 @@ describe("ProgramModalDetail", () => {
     expect(props.removeRecordingSchedule).toHaveBeenCalledTimes(1);
     // 予約ボタンは出ない。
     expect(screen.queryByText(t("program.detail.reserve"))).toBeNull();
-    // タグ行に録画予約バッジを出す。
+    // 頭に録画予約バッジを出す。
     expect(screen.getByText(t("program.recordingStatus.scheduled"))).toBeTruthy();
   });
 
@@ -81,16 +82,20 @@ describe("ProgramModalDetail", () => {
     expect(screen.queryByText(t("program.detail.reserve"))).toBeNull();
   });
 
-  it("終了 (ended) かつ録画済でなければ操作ボタンは閉じるのみ", async () => {
+  it("終了 (ended) かつ録画済でなければ操作のボタンは無い", async () => {
     setup({ now: afterEnd, recordingSchedule: undefined });
     await screen.findByText(program.name!);
     expect(screen.queryByText(t("program.detail.reserve"))).toBeNull();
     expect(screen.queryByText(t("program.detail.cancelReserve"))).toBeNull();
     expect(screen.queryByText(t("program.detail.watch"))).toBeNull();
-    expect(screen.getByText(t("program.detail.close"))).toBeTruthy();
+    // 閉じるは頭のボタンだけ。操作のボタンは 1 つも無い。
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      t("common.close"),
+    ]);
   });
 
-  it("録画済 (state=finished) でタグ行に録画済バッジを出し、フッターは操作なし", async () => {
+  it("録画済 (state=finished) で頭に録画済バッジを出し、操作は無い", async () => {
     const schedule: Schedule = {
       program,
       state: "finished",
@@ -99,15 +104,15 @@ describe("ProgramModalDetail", () => {
     };
     setup({ now: afterEnd, recordingSchedule: schedule });
     await screen.findByText(program.name!);
-    // タグ行に録画済バッジを出す。
+    // 頭に録画済バッジを出す。
     expect(screen.getByText(t("program.recordingStatus.finished"))).toBeTruthy();
-    // records 再生 API は無いのでフッターに録画系操作は出さない (閉じるのみ)。
+    // records 再生 API は無いので録画系の操作は出さない。
     expect(screen.queryByText(t("program.detail.watch"))).toBeNull();
     expect(screen.queryByText(t("program.detail.reserve"))).toBeNull();
-    expect(screen.getByText(t("program.detail.close"))).toBeTruthy();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
   });
 
-  it("録画中 (state=recording) でタグ行に録画中バッジを出す", async () => {
+  it("録画中 (state=recording) で頭に録画中バッジを出す", async () => {
     const schedule: Schedule = {
       program,
       state: "recording",
@@ -121,7 +126,7 @@ describe("ProgramModalDetail", () => {
 
   it("閉じるボタンで onClose が発火する", async () => {
     const { props } = setup();
-    const closeBtn = await screen.findByText(t("program.detail.close"));
+    const closeBtn = await screen.findByRole("button", { name: t("common.close") });
     fireEvent.click(closeBtn);
     expect(props.onClose).toHaveBeenCalledTimes(1);
   });
@@ -147,5 +152,41 @@ describe("ProgramModalDetail", () => {
     setup({ now: beforeStart, recordingSchedule: undefined, loading: false });
     await screen.findByText(t("program.detail.reserve"));
     expect(document.querySelector('[data-icon="loader-circle"]')).toBeNull();
+  });
+
+  it("放送中に「放送中」のバッジを出す", async () => {
+    setup({ now: duringAir });
+    expect(await screen.findByText(t("program.detail.airing"))).toBeTruthy();
+  });
+
+  it("放送前と終了後は「放送中」のバッジを出さない", async () => {
+    const { unmount } = setup({ now: beforeStart });
+    await screen.findByText(program.name!);
+    expect(screen.queryByText(t("program.detail.airing"))).toBeNull();
+    unmount();
+    setup({ now: afterEnd });
+    await screen.findByText(program.name!);
+    expect(screen.queryByText(t("program.detail.airing"))).toBeNull();
+  });
+
+  it("日時に「月日(曜日)」と所要時間を出す", async () => {
+    const { container } = setup();
+    await screen.findByText(program.name!);
+    expect(container.textContent).toContain(formatMonthDayWeekday(program.startAt));
+    expect(container.textContent).toContain(
+      t("program.duration", { min: Math.round(program.duration / 60000) }),
+    );
+  });
+
+  it("modal=false では aside、modal=true では dialog で描く", async () => {
+    const view = setup({ modal: false });
+    await screen.findByText(program.name!);
+    expect(view.container.querySelector("aside")).not.toBeNull();
+    expect(view.container.querySelector("dialog")).toBeNull();
+    view.unmount();
+    const sheet = setup({ modal: true });
+    await screen.findByText(program.name!);
+    expect(sheet.container.querySelector("dialog")).not.toBeNull();
+    expect(sheet.container.querySelector("aside")).toBeNull();
   });
 });

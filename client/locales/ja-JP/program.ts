@@ -77,13 +77,11 @@ export default {
   },
 
   detail: {
-    content: "番組内容",
-    extended: "詳細情報",
-    reserve: "録画予約する",
-    cancelReserve: "録画予約を解除",
-    watch: "視聴する",
-    recorded: "録画済",
-    close: "閉じる",
+    label: "番組詳細",
+    airing: "放送中",
+    reserve: "録画を予約",
+    cancelReserve: "予約を取り消す",
+    watch: "視聴",
   },
 
   duration: "{{min}}分",

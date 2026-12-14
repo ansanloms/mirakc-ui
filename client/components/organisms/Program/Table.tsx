@@ -25,7 +25,7 @@ type Props = {
   /** 表示終了日時 (epoch ms)。 */
   displayToMs: number;
 
-  /** 番組を選択する (詳細モーダルを開く)。 */
+  /** 番組を選択する (詳細のパネルを開く)。 */
   setProgram: (program: components["schemas"]["MirakurunProgram"]) => void;
 
   /**
