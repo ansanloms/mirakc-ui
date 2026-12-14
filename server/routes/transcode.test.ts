@@ -4,11 +4,12 @@ import { createTranscodeRoutes, type PipedProcess, type TranscodeRouteDeps } fro
 
 type FakeProcess = PipedProcess & {
   command: string;
+  args: string[];
   kills: NodeJS.Signals[];
   exit(): void;
 };
 
-function fakeProcessOf(command: string): FakeProcess {
+function fakeProcessOf(command: string, args: string[]): FakeProcess {
   let exit!: () => void;
   const status = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
     exit = () => resolve({ code: 0, signal: null });
@@ -16,6 +17,7 @@ function fakeProcessOf(command: string): FakeProcess {
   const kills: NodeJS.Signals[] = [];
   return {
     command,
+    args,
     stdin: new WritableStream<Uint8Array>(),
     stdout: new ReadableStream<Uint8Array>(),
     stderr: new ReadableStream<Uint8Array>(),
@@ -38,8 +40,8 @@ function depsOf(overrides: Partial<TranscodeRouteDeps> = {}) {
   const deps: TranscodeRouteDeps = {
     mirakcApiUrl: "http://mirakc.invalid/api",
     detectVideoEncoder: () => Promise.resolve("libx264"),
-    spawnPiped: (command) => {
-      const child = fakeProcessOf(command);
+    spawnPiped: (command, args) => {
+      const child = fakeProcessOf(command, args);
       spawned.push(child);
       return child;
     },
@@ -175,6 +177,18 @@ test("正常系: tsreadex と ffmpeg を起動し、client の切断で両方に
     spawned.map((p) => p.command),
     ["ffmpeg", "tsreadex"],
   );
+
+  const ffmpegArgs = spawned[0].args;
+  const probesize = ffmpegArgs.indexOf("-probesize");
+  assert.notEqual(probesize, -1);
+  assert.equal(ffmpegArgs[probesize + 1], "500000");
+  assert.ok(probesize < ffmpegArgs.indexOf("-i"), "-probesize が -i より後ろにある");
+  const pairAt = (flag: string, value: string) =>
+    ffmpegArgs.findIndex((a, i) => a === flag && ffmpegArgs[i + 1] === value);
+  const mapData = pairAt("-map", "0:d?");
+  const mapNoEpg = pairAt("-map", "-0:#0x12");
+  assert.notEqual(mapData, -1);
+  assert.ok(mapNoEpg > mapData, "-map -0:#0x12 が -map 0:d? より前にある");
 
   ac.abort();
   assert.equal(fetchSignals[0]?.aborted, true);
