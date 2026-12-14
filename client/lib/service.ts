@@ -66,10 +66,11 @@ export function channelTypeLabel(id: ChannelType): string {
 }
 
 /**
- * ch バッジに出す番号。リモコン番号を優先し、無ければ serviceId。
+ * ch バッジに出す番号。リモコン番号を優先し、無いか 0 なら serviceId。
+ * 0 は番号なしの扱い (BS/CS は 0 が来うる) なので、?? ではなく || で落とす。
  */
 export function serviceNumber(service: Service): number {
-  return service.remoteControlKeyId ?? service.serviceId;
+  return service.remoteControlKeyId || service.serviceId;
 }
 
 /**
