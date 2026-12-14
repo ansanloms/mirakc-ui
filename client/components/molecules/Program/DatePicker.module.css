@@ -1,4 +1,4 @@
-@import "../../../assets/styles/media.css";
+@import url("../../../assets/styles/media.css");
 
 .dateSwitch {
   display: flex;
@@ -48,6 +48,7 @@
   border-radius: 1.2rem;
   box-shadow: var(--shadow-modal);
   padding: 0.8rem;
+
   /* "M/d (曜)" + 「今日」バッジが 1 行に収まる幅。狭いと "12/31" がスラッシュ位置で
      折り返すため、最大ケースが入る幅を確保する。 */
   min-width: 18rem;

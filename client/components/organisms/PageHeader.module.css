@@ -1,4 +1,4 @@
-@import "../../assets/styles/media.css";
+@import url("../../assets/styles/media.css");
 
 /* 設定系ページ・視聴ページで共通のヘッダ骨格。
    mark + titles + right (ナビゲーションリンク群) で構成する。 */

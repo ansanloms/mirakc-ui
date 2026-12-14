@@ -1,4 +1,4 @@
-@import "../../../assets/styles/media.css";
+@import url("../../../assets/styles/media.css");
 
 .channelTypeTabs {
   display: flex;
@@ -30,7 +30,7 @@
 .channelTypeTabActive {
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
 }
 
 /* ---- mobile ---- */

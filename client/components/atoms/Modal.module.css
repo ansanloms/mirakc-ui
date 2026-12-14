@@ -1,4 +1,4 @@
-@import "../../assets/styles/media.css";
+@import url("../../assets/styles/media.css");
 
 .dialog {
   width: min(56rem, 100% - 4.8rem);
