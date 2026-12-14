@@ -62,7 +62,7 @@
 }
 
 .metaTime {
-  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .metaDur {
@@ -115,7 +115,7 @@
   border: none;
   cursor: pointer;
   background: var(--color-now);
-  color: #fff;
+  color: var(--color-on-now);
   font-size: 1.6rem;
   font-weight: 700;
   font-family: inherit;

@@ -36,7 +36,7 @@
   flex-wrap: wrap;
   font-size: 1.2rem;
   color: var(--color-text-dim);
-  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .ch {

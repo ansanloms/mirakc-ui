@@ -103,7 +103,7 @@
 }
 
 .filterCount {
-  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.1rem;
   background: var(--color-accent);
   color: var(--color-accent-text);

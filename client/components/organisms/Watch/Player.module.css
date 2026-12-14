@@ -370,6 +370,7 @@
   padding: 2.4rem;
   text-align: center;
   background: rgb(5 7 11 / 86%);
+  color-scheme: dark;
   animation: overlayFadeIn 0.22s ease;
 }
 
@@ -387,7 +388,7 @@
   height: 6rem;
   margin-bottom: 2rem;
   border-radius: 50%;
-  background: color-mix(in srgb, #e23b50 22%, transparent);
+  background: color-mix(in srgb, var(--color-now) 22%, transparent);
   color: #ff7080;
 }
 
@@ -411,9 +412,9 @@
   margin-bottom: 2rem;
   padding: 0.4rem 1.2rem;
   border-radius: 0.8rem;
-  background: color-mix(in srgb, #e23b50 16%, transparent);
+  background: color-mix(in srgb, var(--color-now) 16%, transparent);
   color: #ff8a96;
-  font-family: var(--font-family-code, monospace);
+  font-family: var(--font-family-mono);
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: 0.04em;

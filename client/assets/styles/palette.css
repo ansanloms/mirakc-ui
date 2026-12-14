@@ -1,122 +1,69 @@
 :root {
   /* font family */
   --font-family-default:
-    "IBM Plex Sans JP", "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans",
-    "Noto Sans JP", sans-serif;
-  --font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
-  /* 旧名互換 (一部コンポーネントが参照)。*/
-  --font-family-code: var(--font-family-mono);
+    "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic", Meiryo, sans-serif;
+  --font-family-mono:
+    ui-monospace, monospace, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic",
+    Meiryo, sans-serif;
 
-  /* font size (4px grid, 1rem = 10px) */
-  --font-size-xs: 1.2rem; /* 12px */
-  --font-size-sm: 1.4rem; /* 14px */
-  --font-size-md: 1.6rem; /* 16px */
-  --font-size-lg: 2rem; /* 20px */
-  --font-size-xl: 2.4rem; /* 24px */
-  --font-size-2xl: 3.2rem; /* 32px */
+  /* font size (1rem = 10px) */
+  --font-size-caption: 1.2rem; /* 12px */
+  --font-size-body: 1.4rem; /* 14px */
+  --font-size-subheading: 1.6rem; /* 16px */
+  --font-size-heading: 2rem; /* 20px */
 
-  /* semantic font size */
-  --font-size-body: var(--font-size-md);
-  --font-size-header: var(--font-size-md);
-  --font-size-title: var(--font-size-md);
-  --font-size-caption: var(--font-size-xs);
-  --font-size-button: var(--font-size-md);
+  /* space (4px grid) */
+  --space-1: 0.4rem;
+  --space-2: 0.8rem;
+  --space-3: 1.2rem;
+  --space-4: 1.6rem;
+  --space-5: 2.4rem;
+  --space-6: 3.2rem;
+
+  /* radius */
+  --radius-1: 0.4rem;
+  --radius-2: 0.8rem;
+  --radius-3: 1.2rem;
+  --radius-4: 1.6rem;
 
   /* ============================================================
-     カラートークン。
-     light/dark の値を --color-light-<name> / --color-dark-<name> で
-     定義し、--color-<name>: light-dark(...) でセマンティックに公開する。
+     カラートークン。light/dark の値を light-dark() に直接書く。
      ============================================================ */
 
-  /* ---- light ---- */
-  --color-light-bg: #eceef3;
-  --color-light-surface: #ffffff;
-  --color-light-surface-2: #f4f6fa;
-  --color-light-text: #191d27;
-  --color-light-text-dim: #5a6371;
-  --color-light-text-faint: #8b93a1;
-  --color-light-border: #e4e7ee;
-  --color-light-border-strong: #d2d7e0;
-  --color-light-gridline: #edf0f5;
-  --color-light-surface-glass: rgba(255, 255, 255, 0.62);
-  --color-light-surface-2-glass: rgba(241, 244, 250, 0.74);
-  --color-light-now: #e23b50;
-  --color-light-accent: #3a63f0;
-  --color-light-accent-text: #ffffff;
-  --color-light-ok: #0e9f6e;
-  --color-light-warn: #c47d12;
-  --color-light-mark-movie: #7a52e0;
-  --color-light-scrim: rgba(22, 28, 44, 0.42);
-
-  /* ---- dark ---- */
-  --color-dark-bg: #0a0d13;
-  --color-dark-surface: #161b24;
-  --color-dark-surface-2: #1d2430;
-  --color-dark-text: #e8ecf4;
-  --color-dark-text-dim: #9aa4b4;
-  --color-dark-text-faint: #646e7d;
-  --color-dark-border: #232b38;
-  --color-dark-border-strong: #333d4d;
-  --color-dark-gridline: #181f29;
-  --color-dark-surface-glass: rgba(20, 25, 34, 0.55);
-  --color-dark-surface-2-glass: rgba(30, 37, 49, 0.7);
-  --color-dark-now: #ff5d6e;
-  --color-dark-accent: #4a70f2;
-  --color-dark-accent-text: #ffffff;
-  --color-dark-ok: #34d39c;
-  --color-dark-warn: #e8a94b;
-  --color-dark-mark-movie: #a98bff;
-  --color-dark-scrim: rgba(4, 7, 14, 0.62);
-
-  /* ---- semantic tokens ---- */
-  --color-bg: light-dark(var(--color-light-bg), var(--color-dark-bg));
-  --color-surface: light-dark(var(--color-light-surface), var(--color-dark-surface));
-  --color-surface-2: light-dark(var(--color-light-surface-2), var(--color-dark-surface-2));
-  --color-text: light-dark(var(--color-light-text), var(--color-dark-text));
-  --color-text-dim: light-dark(var(--color-light-text-dim), var(--color-dark-text-dim));
-  --color-text-faint: light-dark(var(--color-light-text-faint), var(--color-dark-text-faint));
-  --color-border: light-dark(var(--color-light-border), var(--color-dark-border));
-  --color-border-strong: light-dark(
-    var(--color-light-border-strong),
-    var(--color-dark-border-strong)
-  );
-  --color-gridline: light-dark(var(--color-light-gridline), var(--color-dark-gridline));
-  --color-surface-glass: light-dark(
-    var(--color-light-surface-glass),
-    var(--color-dark-surface-glass)
-  );
-  --color-surface-2-glass: light-dark(
-    var(--color-light-surface-2-glass),
-    var(--color-dark-surface-2-glass)
-  );
-  --color-now: light-dark(var(--color-light-now), var(--color-dark-now));
-  --color-accent: light-dark(var(--color-light-accent), var(--color-dark-accent));
-  --color-accent-text: light-dark(var(--color-light-accent-text), var(--color-dark-accent-text));
-  --color-ok: light-dark(var(--color-light-ok), var(--color-dark-ok));
+  --color-bg: light-dark(oklch(0.949 0.007 268.546), oklch(0.159 0.014 264.082));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.221 0.019 262.09));
+  --color-surface-2: light-dark(oklch(0.973 0.006 264.533), oklch(0.259 0.025 261.09));
+  --color-text: light-dark(oklch(0.231 0.02 267.781), oklch(0.942 0.012 264.509));
+  --color-text-dim: light-dark(oklch(0.458 0.026 259.177), oklch(0.755 0.024 260.713));
+  --color-text-faint: light-dark(oklch(0.544 0.035 265.114), oklch(0.667 0.028 259.044));
+  --color-border: light-dark(oklch(0.928 0.01 267.356), oklch(0.287 0.026 260.026));
+  --color-border-strong: light-dark(oklch(0.837 0.018 261.333), oklch(0.399 0.032 259.001));
+  --color-gridline: light-dark(oklch(0.934 0.01 267.356), oklch(0.254 0.023 259.333));
+  --color-accent: light-dark(oklch(0.557 0.217 266.669), oklch(0.563 0.209 267.102));
+  /* accent の上の文字 */
+  --color-accent-text: light-dark(oklch(1 0 0), oklch(1 0 0));
+  /* 地の上に置く accent 色の文字 */
+  --color-accent-ink: light-dark(oklch(0.507 0.205 266.399), oklch(0.777 0.113 271.889));
+  --color-accent-soft: light-dark(oklch(0.948 0.025 273.503), oklch(0.277 0.063 268.227));
+  --color-now: light-dark(oklch(0.569 0.203 20.18), oklch(0.715 0.18 16.362));
+  --color-on-now: light-dark(oklch(1 0 0), oklch(0.202 0.053 11.86));
+  --color-now-soft: light-dark(oklch(0.949 0.023 7.695), oklch(0.264 0.053 7.923));
+  --color-ok: light-dark(oklch(0.523 0.11 162.975), oklch(0.774 0.151 164.438));
+  --color-ok-soft: light-dark(oklch(0.954 0.022 171.787), oklch(0.284 0.038 178.546));
   /* 警告 (最終回 [終] / 有料 [料][PPV])。ジャンル色とは別系統の意味論。 */
-  --color-warn: light-dark(var(--color-light-warn), var(--color-dark-warn));
+  --color-warn: light-dark(oklch(0.515 0.11 69.518), oklch(0.777 0.132 74.349));
+  --color-warn-soft: light-dark(oklch(0.958 0.03 83.634), oklch(0.281 0.042 82.899));
+  --color-scrim: light-dark(oklch(0.229 0.032 268.039 / 42%), oklch(0.128 0.018 260.704 / 62%));
+  --color-surface-glass: light-dark(oklch(1 0 0 / 62%), oklch(0.213 0.019 262.066 / 55%));
   /* 映画記号 [映] 用。genre-movie とは別の専用トーン。 */
-  --color-mark-movie: light-dark(var(--color-light-mark-movie), var(--color-dark-mark-movie));
-  --color-scrim: light-dark(var(--color-light-scrim), var(--color-dark-scrim));
+  --color-mark-movie: light-dark(oklch(0.559 0.205 291.272), oklch(0.713 0.166 293.675));
 
-  /* 旧名のセマンティックトークン (既存コンポーネント互換)。新トークンへ寄せる。*/
-  --color-button-bg: var(--color-accent);
-  --color-button-bg-hover: color-mix(in srgb, var(--color-accent) 86%, black);
-  --color-button-text: var(--color-accent-text);
-  --color-card-bg: var(--color-surface-2);
-  --color-card-border: var(--color-border-strong);
-  --color-recording-border: var(--color-now);
-
-  /* ---- glass / shadow / scrim (テーマ差は light-dark でインライン) ---- */
+  /* ---- glass / shadow ---- */
   /* light-dark() は <color> / <image> 専用で filter 値には使えない。
-     かつて light-dark(saturate(...) blur(...), ...) としていたが値ごと破棄され
-     backdrop-filter が無効化されていた。単一の filter 値に統一する
-     (light/dark の blur 量差は視認できないため、テーマ差は持たせない)。 */
+     単一の filter 値に統一する (テーマ差は持たせない)。 */
   --glass-blur: saturate(1.3) blur(10px);
-  --shadow-modal: light-dark(0 24px 70px rgba(18, 24, 45, 0.28), 0 28px 80px rgba(0, 0, 0, 0.6));
-  --shadow-toolbar: light-dark(0 2px 14px rgba(20, 28, 50, 0.05), 0 2px 16px rgba(0, 0, 0, 0.4));
-  --shadow-panel: var(--shadow-toolbar);
-  --shadow-prog-hover: light-dark(0 4px 16px rgba(20, 28, 50, 0.14), 0 4px 18px rgba(0, 0, 0, 0.5));
+  --shadow-overlay: 0 4px 16px light-dark(oklch(0.231 0.044 267.727 / 14%), oklch(0 0 0 / 50%));
+  --shadow-dialog: 0 24px 64px light-dark(oklch(0.215 0.042 270.459 / 28%), oklch(0 0 0 / 60%));
 
   /* ============================================================
      ジャンル色 (ARIB lv1 0..15)。
@@ -145,11 +92,11 @@
     oklch(0.72 0.16 var(--genre-news-hue))
   );
   --color-genre-news-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-news-hue)),
-    oklch(0.305 0.052 var(--genre-news-hue))
+    oklch(0.955 0.04 var(--genre-news-hue)),
+    oklch(0.3 0.052 var(--genre-news-hue))
   );
   --color-genre-news-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-news-hue)),
+    oklch(0.32 0.09 var(--genre-news-hue)),
     oklch(0.93 0.05 var(--genre-news-hue))
   );
 
@@ -158,11 +105,11 @@
     oklch(0.72 0.16 var(--genre-sports-hue))
   );
   --color-genre-sports-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-sports-hue)),
-    oklch(0.305 0.052 var(--genre-sports-hue))
+    oklch(0.955 0.04 var(--genre-sports-hue)),
+    oklch(0.3 0.052 var(--genre-sports-hue))
   );
   --color-genre-sports-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-sports-hue)),
+    oklch(0.32 0.09 var(--genre-sports-hue)),
     oklch(0.93 0.05 var(--genre-sports-hue))
   );
 
@@ -171,11 +118,11 @@
     oklch(0.72 0.16 var(--genre-wideshow-hue))
   );
   --color-genre-wideshow-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-wideshow-hue)),
-    oklch(0.305 0.052 var(--genre-wideshow-hue))
+    oklch(0.955 0.04 var(--genre-wideshow-hue)),
+    oklch(0.3 0.052 var(--genre-wideshow-hue))
   );
   --color-genre-wideshow-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-wideshow-hue)),
+    oklch(0.32 0.09 var(--genre-wideshow-hue)),
     oklch(0.93 0.05 var(--genre-wideshow-hue))
   );
 
@@ -184,11 +131,11 @@
     oklch(0.72 0.16 var(--genre-drama-hue))
   );
   --color-genre-drama-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-drama-hue)),
-    oklch(0.305 0.052 var(--genre-drama-hue))
+    oklch(0.955 0.04 var(--genre-drama-hue)),
+    oklch(0.3 0.052 var(--genre-drama-hue))
   );
   --color-genre-drama-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-drama-hue)),
+    oklch(0.32 0.09 var(--genre-drama-hue)),
     oklch(0.93 0.05 var(--genre-drama-hue))
   );
 
@@ -197,11 +144,11 @@
     oklch(0.72 0.16 var(--genre-music-hue))
   );
   --color-genre-music-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-music-hue)),
-    oklch(0.305 0.052 var(--genre-music-hue))
+    oklch(0.955 0.04 var(--genre-music-hue)),
+    oklch(0.3 0.052 var(--genre-music-hue))
   );
   --color-genre-music-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-music-hue)),
+    oklch(0.32 0.09 var(--genre-music-hue)),
     oklch(0.93 0.05 var(--genre-music-hue))
   );
 
@@ -210,11 +157,11 @@
     oklch(0.72 0.16 var(--genre-variety-hue))
   );
   --color-genre-variety-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-variety-hue)),
-    oklch(0.305 0.052 var(--genre-variety-hue))
+    oklch(0.955 0.04 var(--genre-variety-hue)),
+    oklch(0.3 0.052 var(--genre-variety-hue))
   );
   --color-genre-variety-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-variety-hue)),
+    oklch(0.32 0.09 var(--genre-variety-hue)),
     oklch(0.93 0.05 var(--genre-variety-hue))
   );
 
@@ -223,11 +170,11 @@
     oklch(0.72 0.16 var(--genre-movie-hue))
   );
   --color-genre-movie-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-movie-hue)),
-    oklch(0.305 0.052 var(--genre-movie-hue))
+    oklch(0.955 0.04 var(--genre-movie-hue)),
+    oklch(0.3 0.052 var(--genre-movie-hue))
   );
   --color-genre-movie-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-movie-hue)),
+    oklch(0.32 0.09 var(--genre-movie-hue)),
     oklch(0.93 0.05 var(--genre-movie-hue))
   );
 
@@ -236,11 +183,11 @@
     oklch(0.72 0.16 var(--genre-anime-hue))
   );
   --color-genre-anime-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-anime-hue)),
-    oklch(0.305 0.052 var(--genre-anime-hue))
+    oklch(0.955 0.04 var(--genre-anime-hue)),
+    oklch(0.3 0.052 var(--genre-anime-hue))
   );
   --color-genre-anime-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-anime-hue)),
+    oklch(0.32 0.09 var(--genre-anime-hue)),
     oklch(0.93 0.05 var(--genre-anime-hue))
   );
 
@@ -249,11 +196,11 @@
     oklch(0.72 0.16 var(--genre-documentary-hue))
   );
   --color-genre-documentary-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-documentary-hue)),
-    oklch(0.305 0.052 var(--genre-documentary-hue))
+    oklch(0.955 0.04 var(--genre-documentary-hue)),
+    oklch(0.3 0.052 var(--genre-documentary-hue))
   );
   --color-genre-documentary-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-documentary-hue)),
+    oklch(0.32 0.09 var(--genre-documentary-hue)),
     oklch(0.93 0.05 var(--genre-documentary-hue))
   );
 
@@ -262,11 +209,11 @@
     oklch(0.72 0.16 var(--genre-performance-hue))
   );
   --color-genre-performance-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-performance-hue)),
-    oklch(0.305 0.052 var(--genre-performance-hue))
+    oklch(0.955 0.04 var(--genre-performance-hue)),
+    oklch(0.3 0.052 var(--genre-performance-hue))
   );
   --color-genre-performance-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-performance-hue)),
+    oklch(0.32 0.09 var(--genre-performance-hue)),
     oklch(0.93 0.05 var(--genre-performance-hue))
   );
 
@@ -275,11 +222,11 @@
     oklch(0.72 0.16 var(--genre-education-hue))
   );
   --color-genre-education-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-education-hue)),
-    oklch(0.305 0.052 var(--genre-education-hue))
+    oklch(0.955 0.04 var(--genre-education-hue)),
+    oklch(0.3 0.052 var(--genre-education-hue))
   );
   --color-genre-education-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-education-hue)),
+    oklch(0.32 0.09 var(--genre-education-hue)),
     oklch(0.93 0.05 var(--genre-education-hue))
   );
 
@@ -288,18 +235,18 @@
     oklch(0.72 0.16 var(--genre-welfare-hue))
   );
   --color-genre-welfare-fill: light-dark(
-    oklch(0.962 0.04 var(--genre-welfare-hue)),
-    oklch(0.305 0.052 var(--genre-welfare-hue))
+    oklch(0.955 0.04 var(--genre-welfare-hue)),
+    oklch(0.3 0.052 var(--genre-welfare-hue))
   );
   --color-genre-welfare-ink: light-dark(
-    oklch(0.34 0.09 var(--genre-welfare-hue)),
+    oklch(0.32 0.09 var(--genre-welfare-hue)),
     oklch(0.93 0.05 var(--genre-welfare-hue))
   );
 
   /* other (reserve1/2/expansion を含む) — 無彩色 */
   --color-genre-other-strong: light-dark(oklch(0.6 0.02 260), oklch(0.7 0.02 260));
-  --color-genre-other-fill: light-dark(oklch(0.95 0.005 260), oklch(0.31 0.008 260));
-  --color-genre-other-ink: light-dark(oklch(0.4 0.02 260), oklch(0.9 0.01 260));
+  --color-genre-other-fill: light-dark(oklch(0.955 0.005 260), oklch(0.3 0.008 260));
+  --color-genre-other-ink: light-dark(oklch(0.32 0.02 260), oklch(0.93 0.01 260));
 
   /* ============================================================
      z-index レイヤー。全 z-index をここで一元管理する。
@@ -314,7 +261,6 @@
   --z-index-grid-time: 20; /* 番組表 時刻列 (sticky left) */
   --z-index-grid-header: 30; /* 番組表 サービス見出し (sticky top) */
   --z-index-grid-corner: 40; /* 番組表 左上角 (sticky top-left) */
-  --z-index-topbar: 40; /* watch トップバー */
   --z-index-toolbar: 60; /* 番組表ツールバー */
   --z-index-dropdown: 80; /* 日付ピッカー等のポップアウト */
 

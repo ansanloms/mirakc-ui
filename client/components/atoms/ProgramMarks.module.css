@@ -39,7 +39,7 @@
 .live {
   background: var(--color-now);
   border-color: var(--color-now);
-  color: #fff;
+  color: var(--color-on-now);
   opacity: 1;
 }
 

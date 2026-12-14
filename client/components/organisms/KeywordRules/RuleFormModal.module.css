@@ -114,7 +114,7 @@
 }
 
 .dateInput {
-  font-family: monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 1.3rem;
   font-weight: 600;
   padding: 0.8rem 1.2rem;
@@ -255,7 +255,7 @@
 
 .previewCount {
   margin-left: auto;
-  font-family: monospace;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--color-accent);
 
@@ -281,7 +281,7 @@
 }
 
 .previewWhen {
-  font-family: monospace;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: 1.1rem;
   color: var(--color-text-dim);

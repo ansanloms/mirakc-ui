@@ -1,7 +1,7 @@
 .badge {
   display: inline-block;
   color: #fff;
-  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: 0.03em;
   line-height: 1.4;

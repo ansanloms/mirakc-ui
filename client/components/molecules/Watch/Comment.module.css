@@ -17,7 +17,7 @@
   }
 
   .time {
-    font-family: var(--font-family-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 1.2rem;
     color: var(--color-text-faint);
   }
