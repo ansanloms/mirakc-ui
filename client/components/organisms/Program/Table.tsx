@@ -5,6 +5,7 @@ import { genreOf } from "../../../lib/genre.ts";
 import { formatH, formatHm } from "../../../lib/datetime.ts";
 import { defaultWatchSearch } from "../../../lib/watch-search.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
+import ServiceLogo from "../../atoms/ServiceLogo.tsx";
 import ProgramItem from "../../molecules/Program/Item.tsx";
 import styles from "./Table.module.css";
 
@@ -99,7 +100,10 @@ export default function ProgramTable(props: Props) {
             className={styles.serviceHeader}
             style={{ gridColumn: `${index + 2} / ${index + 3}` }}
           >
-            <ChannelBadge service={service} size="sm" />
+            <span className={styles.serviceHeaderMark}>
+              <ChannelBadge service={service} size="sm" />
+              <ServiceLogo service={service} />
+            </span>
             <span className={styles.serviceHeaderName}>{service.name}</span>
           </Link>
         ))}

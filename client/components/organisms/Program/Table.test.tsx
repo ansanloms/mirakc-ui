@@ -4,6 +4,7 @@ import ProgramTable from "./Table.tsx";
 import { renderWithRouter } from "../../../lib/test-router.tsx";
 import { zonedFromEpochMs } from "../../../lib/datetime.ts";
 import { buildSamplePrograms, sampleSchedules, sampleServices } from "../../../lib/fixtures.ts";
+import { serviceLogoUrl } from "../../../lib/service.ts";
 import type { components } from "../../../lib/api/schema.d.ts";
 
 type Schedule = components["schemas"]["WebRecordingSchedule"];
@@ -36,6 +37,29 @@ describe("ProgramTable", () => {
     expect(await screen.findByText("ニュース７")).toBeTruthy();
     expect(screen.getByText("NHK総合")).toBeTruthy();
     expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
+  });
+
+  it("ロゴを持つサービスの見出しにだけ img を出す", async () => {
+    const services = [
+      { ...sampleServices[0], hasLogoData: true },
+      { ...sampleServices[1], hasLogoData: false },
+    ];
+    const { container } = renderWithRouter(
+      <ProgramTable
+        services={services}
+        programs={programs}
+        recordingSchedules={sampleSchedules}
+        displayFromMs={fromMs}
+        displayToMs={toMs}
+        currentDate={zonedFromEpochMs(now)}
+        setProgram={() => {}}
+      />,
+    );
+    await screen.findByText("ニュース７");
+    const imgs = container.querySelectorAll("img");
+    expect(imgs.length).toBe(1);
+    expect(imgs[0].getAttribute("src")).toBe(serviceLogoUrl(services[0]));
+    expect(imgs[0].closest("a")?.textContent).toContain(services[0].name);
   });
 
   it("番組セルのクリックで setProgram が呼ばれる", async () => {
