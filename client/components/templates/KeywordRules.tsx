@@ -13,7 +13,7 @@ import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
 import State from "../molecules/State.tsx";
 import Toast from "../molecules/Toast.tsx";
-import { useToast } from "../../hooks/use-toast.ts";
+import { ToastContext, useToast } from "../../hooks/use-toast.ts";
 import styles from "./KeywordRules.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -192,7 +192,7 @@ export default function KeywordRules(props: Props) {
         {t("keyword.removeDialog.description")}
       </ConfirmDialog>
 
-      {props.children}
+      <ToastContext.Provider value={show}>{props.children}</ToastContext.Provider>
 
       {toast !== null && (
         <Toast

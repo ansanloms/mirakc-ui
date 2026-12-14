@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import KeywordRulesTemplate from "./KeywordRules.tsx";
 import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
 import { buildSamplePrograms, sampleChannelGroups, sampleServices } from "../../lib/fixtures.ts";
+import { useShowToast } from "../../hooks/use-toast.ts";
 import { renderWithRouter } from "../../lib/test-router.tsx";
 import { t } from "../../locales/i18n.ts";
 
@@ -178,5 +179,15 @@ describe("KeywordRules template", () => {
   it("children (モーダル用スロット) を描画する", async () => {
     await setup({ children: <div data-testid="modal-slot">modal</div> });
     expect(screen.getByTestId("modal-slot")).toBeTruthy();
+  });
+
+  it("children (子ルート) が useShowToast で出したトーストを、ページのトーストに出す", async () => {
+    function Child() {
+      const show = useShowToast();
+      return <button onClick={() => show(t("common.toast.added"), "success")}>child</button>;
+    }
+    await setup({ children: <Child /> });
+    fireEvent.click(screen.getByText("child"));
+    expect(await screen.findByText(t("common.toast.added"))).toBeTruthy();
   });
 });

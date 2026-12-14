@@ -54,8 +54,6 @@ export default {
         "client/components/atoms/ChannelBadge.module.css",
         "client/components/atoms/ProgramMarks.module.css",
         "client/components/molecules/Loading.module.css",
-        "client/components/organisms/KeywordRules/RuleFormModal.module.css",
-        "client/components/templates/KeywordRules.module.css",
       ],
       rules: {
         "scale-unlimited/declaration-strict-value": null,

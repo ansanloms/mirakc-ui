@@ -59,3 +59,11 @@ export const Busy: Story = {
     },
   },
 };
+
+/** 保存に失敗したところ。入力は残り、フッタの上に文言が出る。 */
+export const SaveFailed: Story = {
+  args: {
+    defaultKeyword: "ニュース",
+    error: "保存できませんでした",
+  },
+};
