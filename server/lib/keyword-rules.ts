@@ -6,17 +6,21 @@
  * (server/lib/quality.ts と同じ共有パターン)。永続化は
  * server/store/keyword-rules.ts (SQLite) が担う。
  */
-import type { FromSchema } from "json-schema-to-ts";
-import { internalSchemas } from "./api/internal-schemas.ts";
-import { matchesSchema, matchesStoredSchema, schemaErrorOf } from "./api/validate.ts";
+import * as v from "valibot";
+import { issueMessage } from "./schemas/common.ts";
+import {
+  keywordRuleInputSchema,
+  keywordRuleSchema,
+  storedKeywordRuleSchema,
+} from "./schemas/keyword-rules.ts";
 
 /**
- * キーワード自動録画のルール。docs/api の OpenAPI から生成した component
- * schema (internal-schemas.ts) を型の単一ソースとする。
+ * キーワード自動録画のルール。schemas/keyword-rules.ts の valibot スキーマを
+ * 型の単一ソースとする。
  * (id / keyword / channels / genres / enabled / createdAt を持ち、
  * from / to は任意。)
  */
-export type KeywordRule = FromSchema<(typeof internalSchemas)["KeywordRule"]>;
+export type KeywordRule = v.InferOutput<typeof keywordRuleSchema>;
 
 /** ルールの登録・更新入力 (id / createdAt を除く)。 */
 export type KeywordRuleInput = Omit<KeywordRule, "id" | "createdAt">;
@@ -36,15 +40,14 @@ export type KeywordRuleTarget = {
 };
 
 /**
- * KV から読み戻した値が KeywordRule か。型の単一ソースである生成スキーマ
- * (internal-schemas.ts) で検証する。@cfworker は format も検証するため、id の
- * uuid と from / to の RFC 3339 date-time もここで担保される。読み戻しは寛容で、
- * 未知キーを許し undefined 値のキーを均す (詳細は matchesStoredSchema)。
+ * KV から読み戻した値が KeywordRule か。型の単一ソースである valibot スキーマで
+ * 検証する (id の uuid と from / to の date-time も担保される)。読み戻しは寛容で、
+ * 未知キーを許す。undefined 値のキーは optional として通る。
  * keyword の非空 (スキーマに minLength は無い) と from <= to は入力側
- * (parseKeywordRuleInput) の責務で、ここでは見ない。
+ * (refineKeywordRuleInput) の責務で、ここでは見ない。
  */
 export function isKeywordRule(value: unknown): value is KeywordRule {
-  return matchesStoredSchema("KeywordRule", value);
+  return v.is(storedKeywordRuleSchema, value);
 }
 
 /** RFC 3339 日時文字列を Temporal.Instant にする。不正なら null (オフセット必須)。 */
@@ -59,27 +62,12 @@ function toInstant(value: string): Temporal.Instant | null {
 export type ParseResult = { ok: true; input: KeywordRuleInput } | { ok: false; error: string };
 
 /**
- * リクエストボディが KeywordRuleInput スキーマ (required 緩和済み) に適合するか
- * を判定する型ガード。適合すれば channels / genres / enabled / from / to は
- * 任意 (未指定は parse 側で既定値補完) の型に narrow される。
+ * 構造検証済みの入力を正規化する。keyword の trim と空チェック、from/to の
+ * RFC 3339 検証と `from <= to` は、スキーマに表現できないためここで行う。
  */
-function isKeywordRuleInputBody(
-  value: unknown,
-): value is FromSchema<(typeof internalSchemas)["KeywordRuleInput"]> {
-  return matchesSchema("KeywordRuleInput", value);
-}
-
-/**
- * API 入力を docs/api の OpenAPI スキーマ (internal-schemas.ts) で構造検証し、
- * 正規化する。型・必須・配列要素・数値範囲はスキーマ検証が担う。keyword の
- * trim と空チェック、from/to の RFC 3339 検証と `from <= to`、既定値の補完は
- * OpenAPI に表現できないためここで行う。
- */
-export function parseKeywordRuleInput(value: unknown): ParseResult {
-  if (!isKeywordRuleInputBody(value)) {
-    return { ok: false, error: schemaErrorOf("KeywordRuleInput", value) };
-  }
-
+export function refineKeywordRuleInput(
+  value: v.InferOutput<typeof keywordRuleInputSchema>,
+): ParseResult {
   const keyword = value.keyword.trim();
   if (keyword === "") {
     return { ok: false, error: "keyword must be a non-empty string" };
@@ -111,11 +99,23 @@ export function parseKeywordRuleInput(value: unknown): ParseResult {
       keyword,
       from,
       to,
-      channels: value.channels ?? [],
-      genres: value.genres ?? [],
-      enabled: value.enabled ?? true,
+      channels: value.channels,
+      genres: value.genres,
+      enabled: value.enabled,
     },
   };
+}
+
+/**
+ * API 入力を valibot スキーマ (schemas/keyword-rules.ts) で構造検証し、
+ * refineKeywordRuleInput で正規化する。
+ */
+export function parseKeywordRuleInput(value: unknown): ParseResult {
+  const parsed = v.safeParse(keywordRuleInputSchema, value);
+  if (!parsed.success) {
+    return { ok: false, error: issueMessage(parsed.issues) };
+  }
+  return refineKeywordRuleInput(parsed.output);
 }
 
 /**

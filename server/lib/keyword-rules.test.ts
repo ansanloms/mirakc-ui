@@ -202,11 +202,64 @@ test("isKeywordRule: 壊れた値は除外する", () => {
     // 範囲外ジャンル (minimum / maximum はアサーションとして効く)。
     { ...rule(), genres: [16] },
     { ...rule(), genres: [-1] },
-    // format 違反 (@cfworker は format も検証する)。
+    // format 違反 (スキーマは uuid / date-time の format も検証する)。
     { ...rule(), id: "r1" }, // uuid でない
     { ...rule(), from: "2026-01-01" }, // RFC 3339 date-time でない (旧 YYYY-MM-DD)
   ];
   for (const value of broken) {
     assert.deepStrictEqual(isKeywordRule(value), false, JSON.stringify(value));
   }
+});
+
+// date-time の受理範囲: 区切りは t / T / 空白、日付は実在日、オフセットは z かコロン付き ±hh:mm が必須、
+// うるう秒は UTC の 23:59 のときだけ。
+const ACCEPTED_DATE_TIMES = [
+  "2026-01-01t00:00:00z", // 小文字の t / z
+  "2026-01-01 00:00:00Z", // 区切りは空白でもよい
+  "2026-01-01T23:59:60Z", // うるう秒 (UTC の 23:59)
+  "2026-01-01T08:59:60+09:00", // オフセット込みで UTC の 23:59 になるうるう秒
+  "2026-01-01T00:00:00.123+09:00",
+];
+const REJECTED_DATE_TIMES = [
+  "2026-01-01T00:00:00+0900", // オフセットはコロン付きのみ
+  "2026-01-01T00:00:00+09", // 時のみは不可
+  "2026-01-01T00:00:00", // オフセット必須
+  "2026-01-01T00:00:60Z", // UTC の 23:59 でないうるう秒
+  "2026-02-30T00:00:00Z", // 存在しない日
+  "2026-01-01",
+];
+
+test("isKeywordRule: date-time の受理範囲", () => {
+  for (const from of ACCEPTED_DATE_TIMES) {
+    assert.deepStrictEqual(isKeywordRule({ ...rule(), from }), true, from);
+  }
+  for (const from of REJECTED_DATE_TIMES) {
+    assert.deepStrictEqual(isKeywordRule({ ...rule(), from }), false, from);
+  }
+});
+
+test("parseKeywordRuleInput: date-time の構造検証は同じ受理範囲", () => {
+  // 受理側は後段の Temporal 検証を通る値だけで確かめる (構造検証を通ったことが目的)。
+  for (const from of ["2026-01-01t00:00:00z", "2026-01-01T00:00:00.123+09:00"]) {
+    assert.deepStrictEqual(parseKeywordRuleInput({ keyword: "x", from }).ok, true, from);
+  }
+  for (const from of REJECTED_DATE_TIMES) {
+    assert.deepStrictEqual(parseKeywordRuleInput({ keyword: "x", from }).ok, false, from);
+  }
+});
+
+test("isKeywordRule: uuid は形だけを見る (従来の format: uuid と同じ)", () => {
+  // variant / version は問わない。
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "00000000-0000-0000-0000-000000000000" }),
+    true,
+  );
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "F47AC10B-58CC-4372-A567-0E02B2C3D479" }),
+    true,
+  );
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "f47ac10b58cc4372a5670e02b2c3d479" }),
+    false,
+  );
 });

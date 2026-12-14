@@ -20,14 +20,13 @@
     "test:client": "vitest run --coverage",
     "generate": "run-s generate:*",
     "generate:mirakc": "openapi-typescript $MIRAKC_URL/api/docs --output ./client/lib/api/schema.d.ts",
-    "generate:internal": "npm --prefix ./docs/api run bundle:json && npm --prefix ./docs/api run emit-server-schemas -- ../../server/lib/api/internal-schemas.ts",
     "storybook:dev": "storybook dev --port 6006 --no-open",
     "storybook:build": "storybook build --output-dir ./storybook-static"
   },
   "dependencies": {
-    "@cfworker/json-schema": "4.1.8",
     "@hono/node-server": "2.1.11",
-    "hono": "4.13.23"
+    "hono": "4.13.23",
+    "valibot": "1.6.0"
   },
   "devDependencies": {
     "@storybook/react-vite": "11.0.2",
@@ -46,7 +45,6 @@
     "aribb24.js": "2.0.36",
     "happy-dom": "21.0.4",
     "i18next": "27.2.11",
-    "json-schema-to-ts": "3.1.1",
     "mpegts.js": "1.8.2",
     "npm-run-all2": "9.1.0",
     "openapi-fetch": "0.17.0",
