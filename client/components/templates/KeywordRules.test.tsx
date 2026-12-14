@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import KeywordRulesTemplate from "./KeywordRules.tsx";
 import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
 import { buildSamplePrograms, sampleChannelGroups, sampleServices } from "../../lib/fixtures.ts";
@@ -109,9 +109,46 @@ describe("KeywordRules template", () => {
     expect(await screen.findByText(t("common.toast.disabled"))).toBeTruthy();
 
     fireEvent.click(screen.getAllByLabelText(t("keyword.card.remove"))[0]);
-    fireEvent.click(screen.getByText(t("keyword.card.confirmRemove")));
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: t("keyword.card.remove") }),
+    );
     expect(props.onRemove).toHaveBeenCalledWith(props.rules[0]);
     expect(await screen.findByText(t("common.toast.removed"))).toBeTruthy();
+  });
+
+  it("ゴミ箱で確認のダイアログが出て、キャンセルでは onRemove を呼ばない", () => {
+    const { props } = setup();
+    const dialog = screen.getByRole("dialog", { hidden: true }) as HTMLDialogElement;
+    expect(dialog.open).toBe(false);
+
+    fireEvent.click(screen.getAllByLabelText(t("keyword.card.remove"))[0]);
+    expect(dialog.open).toBe(true);
+    expect(props.onRemove).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: t("common.cancel") }));
+    expect(dialog.open).toBe(false);
+    expect(props.onRemove).not.toHaveBeenCalled();
+  });
+
+  it("確定を押して結果が返るまでは両方のボタンを無効にし、返ったら閉じる", async () => {
+    let resolve: () => void = () => {};
+    const { props } = setup({
+      onRemove: vi.fn(() => new Promise<void>((r) => (resolve = r))),
+    });
+    fireEvent.click(screen.getAllByLabelText(t("keyword.card.remove"))[0]);
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    fireEvent.click(within(dialog).getByRole("button", { name: t("keyword.card.remove") }));
+    expect(props.onRemove).toHaveBeenCalledTimes(1);
+    for (const button of within(dialog).getAllByRole("button", { name: /./ })) {
+      if (button.closest("footer")) {
+        expect((button as HTMLButtonElement).disabled).toBe(true);
+      }
+    }
+    expect(dialog.open).toBe(true);
+
+    resolve();
+    await screen.findByText(t("common.toast.removed"));
+    await waitFor(() => expect(dialog.open).toBe(false));
   });
 
   it("停止中のルールを切り替えると「有効にしました」が出る", async () => {
@@ -131,7 +168,9 @@ describe("KeywordRules template", () => {
     );
 
     fireEvent.click(screen.getAllByLabelText(t("keyword.card.remove"))[0]);
-    fireEvent.click(screen.getByText(t("keyword.card.confirmRemove")));
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: t("keyword.card.remove") }),
+    );
     expect(await screen.findByText(t("common.toast.removeFailed"))).toBeTruthy();
   });
 

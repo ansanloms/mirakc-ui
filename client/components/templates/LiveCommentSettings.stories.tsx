@@ -1,3 +1,5 @@
+import { userEvent, within } from "storybook/test";
+import { t } from "../../locales/i18n.ts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import LiveCommentSettings from "./LiveCommentSettings.tsx";
 import { sampleChannelGroups } from "../../lib/fixtures.ts";
@@ -60,4 +62,24 @@ export const Error: Story = {
 /** 割り当てが無い空状態。 */
 export const Empty: Story = {
   args: { mappings: [] },
+};
+
+/** 先頭の行の削除を押して、確認のダイアログを開いたところ。 */
+export const RemoveConfirm: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getAllByLabelText(t("liveComment.card.remove"))[0]);
+  },
+};
+
+/** 確定を押して、結果を待っているところ。両方のボタンが無効になる。 */
+export const RemovePending: Story = {
+  args: { onRemove: () => new Promise(() => {}) },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getAllByLabelText(t("liveComment.card.remove"))[0]);
+    await userEvent.click(
+      within(within(canvasElement).getByRole("dialog")).getByRole("button", {
+        name: t("liveComment.card.remove"),
+      }),
+    );
+  },
 };

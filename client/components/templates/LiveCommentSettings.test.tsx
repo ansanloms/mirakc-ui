@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import LiveCommentSettingsTemplate from "./LiveCommentSettings.tsx";
 import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
 import { sampleChannelGroups } from "../../lib/fixtures.ts";
@@ -143,9 +143,48 @@ describe("LiveCommentSettings template", () => {
     expect(await screen.findByText(t("common.toast.enabled"))).toBeTruthy();
 
     fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
-    fireEvent.click(screen.getByText(t("liveComment.card.confirmRemove")));
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: t("liveComment.card.remove"),
+      }),
+    );
     expect(props.onRemove).toHaveBeenCalledWith(props.mappings[0]);
     expect(await screen.findByText(t("common.toast.removed"))).toBeTruthy();
+  });
+
+  it("ゴミ箱で確認のダイアログが出て、キャンセルでは onRemove を呼ばない", () => {
+    const { props } = setup();
+    const dialog = screen.getByRole("dialog", { hidden: true }) as HTMLDialogElement;
+    expect(dialog.open).toBe(false);
+
+    fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
+    expect(dialog.open).toBe(true);
+    expect(props.onRemove).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: t("common.cancel") }));
+    expect(dialog.open).toBe(false);
+    expect(props.onRemove).not.toHaveBeenCalled();
+  });
+
+  it("確定を押して結果が返るまでは両方のボタンを無効にし、返ったら閉じる", async () => {
+    let resolve: () => void = () => {};
+    const { props } = setup({
+      onRemove: vi.fn(() => new Promise<void>((r) => (resolve = r))),
+    });
+    fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    fireEvent.click(within(dialog).getByRole("button", { name: t("liveComment.card.remove") }));
+    expect(props.onRemove).toHaveBeenCalledTimes(1);
+    for (const button of within(dialog).getAllByRole("button", { name: /./ })) {
+      if (button.closest("footer")) {
+        expect((button as HTMLButtonElement).disabled).toBe(true);
+      }
+    }
+    expect(dialog.open).toBe(true);
+
+    resolve();
+    await screen.findByText(t("common.toast.removed"));
+    await waitFor(() => expect(dialog.open).toBe(false));
   });
 
   it("有効な割り当てを切り替えると「停止しました」が出る", async () => {
@@ -165,7 +204,11 @@ describe("LiveCommentSettings template", () => {
     );
 
     fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
-    fireEvent.click(screen.getByText(t("liveComment.card.confirmRemove")));
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: t("liveComment.card.remove"),
+      }),
+    );
     expect(await screen.findByText(t("common.toast.removeFailed"))).toBeTruthy();
   });
 

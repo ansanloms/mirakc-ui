@@ -1,13 +1,10 @@
-import { useState } from "react";
 import type { KeywordRule } from "../../../lib/api/keyword-rules.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../../lib/service.ts";
 import { genreByLv1, genreLabel } from "../../../lib/genre.ts";
-import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ListRow from "../../molecules/ListRow.tsx";
 import { t } from "../../../locales/i18n.ts";
-import styles from "./RuleCard.module.css";
 
 type Props = {
   /** 表示するルール。 */
@@ -25,7 +22,7 @@ type Props = {
   /** 編集モーダルを開く。 */
   onEdit: () => void;
 
-  /** ルールを削除する (インライン確認の「削除」確定時)。 */
+  /** ルールを削除する (ゴミ箱を押したとき。確認は template のダイアログが出す)。 */
   onRemove: () => void;
 
   /** 更新処理中などで操作を受け付けない状態。 */
@@ -99,10 +96,9 @@ function ruleCaption(rule: KeywordRule, channels: ChannelGroup[], matchCount: nu
 
 /**
  * キーワード自動録画ルールのカード。有効/停止トグル・条件の補足文・一致件数・
- * 編集・削除 (インライン確認) を持つ。
+ * 編集・削除 (確認は template のダイアログ) を持つ。
  */
 export default function RuleCard(props: Props) {
-  const [confirming, setConfirming] = useState(false);
   const rule = props.rule;
 
   return (
@@ -120,33 +116,21 @@ export default function RuleCard(props: Props) {
       title={rule.keyword}
       caption={ruleCaption(rule, props.channels, props.matchCount)}
       trailing={
-        confirming ? (
-          <>
-            <span className={styles.confirmText}>{t("keyword.card.confirm")}</span>
-            <Button variant="danger" size="sm" disabled={props.disabled} onClick={props.onRemove}>
-              {t("keyword.card.confirmRemove")}
-            </Button>
-            <Button size="sm" onClick={() => setConfirming(false)}>
-              {t("keyword.card.confirmCancel")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <IconButton
-              icon="pencil"
-              label={t("keyword.card.edit")}
-              disabled={props.disabled}
-              onClick={props.onEdit}
-            />
-            <IconButton
-              icon="trash-2"
-              label={t("keyword.card.remove")}
-              danger
-              disabled={props.disabled}
-              onClick={() => setConfirming(true)}
-            />
-          </>
-        )
+        <>
+          <IconButton
+            icon="pencil"
+            label={t("keyword.card.edit")}
+            disabled={props.disabled}
+            onClick={props.onEdit}
+          />
+          <IconButton
+            icon="trash-2"
+            label={t("keyword.card.remove")}
+            danger
+            disabled={props.disabled}
+            onClick={props.onRemove}
+          />
+        </>
       }
     />
   );

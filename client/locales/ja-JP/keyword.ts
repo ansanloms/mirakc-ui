@@ -18,14 +18,15 @@ export default {
     disable: "「{{keyword}}」の自動録画を無効にする",
     edit: "編集",
     remove: "削除",
-    confirm: "削除しますか？",
-    confirmRemove: "削除",
-    confirmCancel: "取消",
     allChannels: "すべてのチャンネル",
     channelsMore: "{{name}} ほか {{count}}",
     periodRange: "{{from}} 〜 {{to}}",
     periodFrom: "{{from}} 以降",
     periodTo: "{{to}} まで",
+  },
+  removeDialog: {
+    title: "「{{keyword}}」を削除しますか？",
+    description: "登録済みの予約は取り消されません。",
   },
   empty: {
     title: "キーワードが登録されていません",

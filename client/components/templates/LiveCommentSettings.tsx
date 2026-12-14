@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../lib/service.ts";
 import Button from "../atoms/Button.tsx";
@@ -9,6 +9,7 @@ import DefaultsButton, {
 } from "../organisms/LiveComment/DefaultsButton.tsx";
 import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
+import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
 import State from "../molecules/State.tsx";
@@ -96,11 +97,27 @@ export default function LiveCommentSettings(props: Props) {
       .catch(() => show(t("common.toast.toggleFailed"), "error"));
   };
 
+  // 削除の確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
+  const [removing, setRemoving] = useState<LiveCommentMapping | null>(null);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removePending, setRemovePending] = useState(false);
+
+  const askRemove = (mapping: LiveCommentMapping) => {
+    setRemoving(mapping);
+    setRemoveOpen(true);
+  };
+
+  // 結果はトーストで伝わるので、成功でも失敗でも確認は閉じる。
   const remove = (mapping: LiveCommentMapping) => {
+    setRemovePending(true);
     props
       .onRemove(mapping)
       .then(() => show(t("common.toast.removed"), "success"))
-      .catch(() => show(t("common.toast.removeFailed"), "error"));
+      .catch(() => show(t("common.toast.removeFailed"), "error"))
+      .finally(() => {
+        setRemovePending(false);
+        setRemoveOpen(false);
+      });
   };
 
   // 表示は選局番号順。サービスが引けない行は末尾に置き、channel の昇順で並べる。
@@ -209,13 +226,26 @@ export default function LiveCommentSettings(props: Props) {
                   disabled={props.busy}
                   onToggle={() => toggle(mapping)}
                   onEdit={() => props.onEdit(mapping)}
-                  onRemove={() => remove(mapping)}
+                  onRemove={() => askRemove(mapping)}
                 />
               ))}
             </List>
           )}
         </div>
       </main>
+
+      <ConfirmDialog
+        open={removeOpen}
+        danger
+        pending={removePending}
+        title={t("liveComment.removeDialog.title", {
+          channel: removing ? (channelOf(removing)?.name ?? removing.channel) : "",
+        })}
+        confirmLabel={t("liveComment.card.remove")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={() => removing && remove(removing)}
+        onCancel={() => setRemoveOpen(false)}
+      />
 
       {props.children}
 

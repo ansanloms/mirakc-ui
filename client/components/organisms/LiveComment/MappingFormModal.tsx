@@ -12,8 +12,8 @@ import type {
 } from "../../../lib/api/live-comment-settings.ts";
 import { CHANNEL_TYPES, type ChannelGroup, channelTypeLabel } from "../../../lib/service.ts";
 import { commentSourceLabel } from "../../../lib/comment-source.ts";
-import Modal from "../../atoms/Modal.tsx";
 import Button from "../../atoms/Button.tsx";
+import Dialog from "../../molecules/Dialog.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
 import Input from "../../atoms/Input.tsx";
 import Chip from "../../atoms/Chip.tsx";
@@ -115,174 +115,165 @@ export default function MappingFormModal(props: Props) {
   });
 
   return (
-    <Modal open={props.open} onClose={props.onClose}>
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
+    <Dialog
+      open={props.open}
+      onClose={props.onClose}
+      title={initial ? t("liveComment.modal.titleEdit") : t("liveComment.modal.titleNew")}
+      form={{
+        onSubmit: (event) => {
           event.preventDefault();
           event.stopPropagation();
           form.handleSubmit();
-        }}
-      >
-        <div className={styles.body}>
-          <h2 className={styles.title}>
-            {initial ? t("liveComment.modal.titleEdit") : t("liveComment.modal.titleNew")}
-          </h2>
-          <p className={styles.lead}>{t("liveComment.modal.lead")}</p>
-
-          <form.Field name="channel">
-            {(field) => (
-              <div className={styles.field}>
-                <div className={styles.fieldHead}>
-                  <span className={styles.fieldLabel}>{t("liveComment.modal.channel")}</span>
-                  <Badge variant="reserved">{t("liveComment.modal.channelRequired")}</Badge>
-                  <span className={styles.fieldHint}>{t("liveComment.modal.channelHint")}</span>
-                </div>
-                {CHANNEL_TYPES.map((channelType) => {
-                  const group = props.channels.filter((channel) => channel.type === channelType);
-                  if (group.length === 0) {
-                    return null;
-                  }
-                  return (
-                    <div key={channelType} className={styles.bandGroup}>
-                      <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
-                      <div className={styles.channelGrid}>
-                        {group.map((channel) => (
-                          <Chip
-                            key={channel.id}
-                            selected={field.state.value === channel.id}
-                            onClick={() => field.handleChange(channel.id)}
-                          >
-                            {channel.services[0] && (
-                              <ChannelBadge service={channel.services[0]} size="xs" />
-                            )}
-                            <span className={styles.channelName}>{channel.name}</span>
-                          </Chip>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </form.Field>
-
-          <form.Field name="assignments">
-            {(field) => {
-              const rows = field.state.value;
-              const change = (index: number, patch: Partial<AssignmentRow>) =>
-                field.handleChange(
-                  rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-                );
-              const add = () =>
-                field.handleChange([
-                  ...rows,
-                  { source: LIVE_COMMENT_SOURCE_IDS[0], channelId: "" },
-                ]);
-              const removeAt = (index: number) =>
-                field.handleChange(rows.filter((_, i) => i !== index));
-
-              const { invalid, duplicateRows, duplicateIds } = validate({
-                channel: "",
-                assignments: rows,
-              });
-
-              return (
-                <div className={styles.field}>
-                  <div className={styles.fieldHead}>
-                    <span className={styles.fieldLabel}>{t("liveComment.modal.assignments")}</span>
-                    <Badge>{t("liveComment.modal.assignmentsOptional")}</Badge>
-                  </div>
-
-                  {rows.length === 0 ? (
-                    <div className={styles.empty}>{t("liveComment.modal.assignmentsEmpty")}</div>
-                  ) : (
-                    <div className={styles.rows}>
-                      {rows.map((row, index) => {
-                        const bad = invalid.has(index) || duplicateRows.has(index);
-                        return (
-                          <div key={index} className={styles.row}>
-                            <Select
-                              className={styles.sourceSelect}
-                              value={row.source}
-                              aria-label={t("liveComment.modal.sourceLabel")}
-                              onChange={(e) =>
-                                change(index, {
-                                  source: e.target.value as LiveCommentSourceId,
-                                })
-                              }
-                            >
-                              {LIVE_COMMENT_SOURCE_IDS.map((source) => (
-                                <option key={source} value={source}>
-                                  {commentSourceLabel(source)}
-                                </option>
-                              ))}
-                            </Select>
-                            <span className={styles.separator}>:</span>
-                            <Input
-                              mono
-                              className={styles.idInput}
-                              invalid={bad}
-                              value={row.channelId}
-                              placeholder={t(`liveComment.modal.idPlaceholder.${row.source}`)}
-                              spellCheck={false}
-                              aria-label={t("liveComment.modal.idLabel")}
-                              onChange={(e) => change(index, { channelId: e.target.value })}
-                            />
-                            <IconButton
-                              icon="minus"
-                              label={t("liveComment.modal.removeAssignment")}
-                              title={t("liveComment.modal.removeAssignment")}
-                              danger
-                              onClick={() => removeAt(index)}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <Button variant="quiet" icon="plus" className={styles.addRow} onClick={add}>
-                    {t("liveComment.modal.addAssignment")}
-                  </Button>
-
-                  {invalid.size > 0 && (
-                    <p className={styles.fieldError}>
-                      {t("liveComment.modal.error.format", {
-                        count: invalid.size,
-                      })}
-                    </p>
-                  )}
-                  {duplicateIds.length > 0 && (
-                    <p className={styles.fieldError}>
-                      {t("liveComment.modal.error.duplicate", {
-                        ids: duplicateIds.join(", "),
-                      })}
-                    </p>
-                  )}
-                </div>
-              );
-            }}
-          </form.Field>
-        </div>
-
-        <div className={styles.foot}>
+        },
+      }}
+      footer={
+        <>
+          <Button onClick={props.onClose}>{t("liveComment.modal.cancel")}</Button>
           <form.Subscribe selector={(s) => s.values}>
             {(values) => (
               <Button
                 type="submit"
                 variant="primary"
-                icon={initial ? "save" : "plus"}
-                className={styles.save}
                 disabled={!validate(values).valid || props.busy}
               >
                 {initial ? t("liveComment.modal.saveEdit") : t("liveComment.modal.save")}
               </Button>
             )}
           </form.Subscribe>
-          <Button onClick={props.onClose}>{t("liveComment.modal.cancel")}</Button>
-        </div>
-      </form>
-    </Modal>
+        </>
+      }
+    >
+      <p className={styles.lead}>{t("liveComment.modal.lead")}</p>
+
+      <form.Field name="channel">
+        {(field) => (
+          <div>
+            <div className={styles.fieldHead}>
+              <span className={styles.fieldLabel}>{t("liveComment.modal.channel")}</span>
+              <Badge variant="reserved">{t("liveComment.modal.channelRequired")}</Badge>
+              <span className={styles.fieldHint}>{t("liveComment.modal.channelHint")}</span>
+            </div>
+            {CHANNEL_TYPES.map((channelType) => {
+              const group = props.channels.filter((channel) => channel.type === channelType);
+              if (group.length === 0) {
+                return null;
+              }
+              return (
+                <div key={channelType} className={styles.bandGroup}>
+                  <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
+                  <div className={styles.channelGrid}>
+                    {group.map((channel) => (
+                      <Chip
+                        key={channel.id}
+                        selected={field.state.value === channel.id}
+                        onClick={() => field.handleChange(channel.id)}
+                      >
+                        {channel.services[0] && (
+                          <ChannelBadge service={channel.services[0]} size="xs" />
+                        )}
+                        <span className={styles.channelName}>{channel.name}</span>
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </form.Field>
+
+      <form.Field name="assignments">
+        {(field) => {
+          const rows = field.state.value;
+          const change = (index: number, patch: Partial<AssignmentRow>) =>
+            field.handleChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+          const add = () =>
+            field.handleChange([...rows, { source: LIVE_COMMENT_SOURCE_IDS[0], channelId: "" }]);
+          const removeAt = (index: number) =>
+            field.handleChange(rows.filter((_, i) => i !== index));
+
+          const { invalid, duplicateRows, duplicateIds } = validate({
+            channel: "",
+            assignments: rows,
+          });
+
+          return (
+            <div>
+              <div className={styles.fieldHead}>
+                <span className={styles.fieldLabel}>{t("liveComment.modal.assignments")}</span>
+                <Badge>{t("liveComment.modal.assignmentsOptional")}</Badge>
+              </div>
+
+              {rows.length === 0 ? (
+                <div className={styles.empty}>{t("liveComment.modal.assignmentsEmpty")}</div>
+              ) : (
+                <div className={styles.rows}>
+                  {rows.map((row, index) => {
+                    const bad = invalid.has(index) || duplicateRows.has(index);
+                    return (
+                      <div key={index} className={styles.row}>
+                        <Select
+                          className={styles.sourceSelect}
+                          value={row.source}
+                          aria-label={t("liveComment.modal.sourceLabel")}
+                          onChange={(e) =>
+                            change(index, {
+                              source: e.target.value as LiveCommentSourceId,
+                            })
+                          }
+                        >
+                          {LIVE_COMMENT_SOURCE_IDS.map((source) => (
+                            <option key={source} value={source}>
+                              {commentSourceLabel(source)}
+                            </option>
+                          ))}
+                        </Select>
+                        <span className={styles.separator}>:</span>
+                        <Input
+                          mono
+                          className={styles.idInput}
+                          invalid={bad}
+                          value={row.channelId}
+                          placeholder={t(`liveComment.modal.idPlaceholder.${row.source}`)}
+                          spellCheck={false}
+                          aria-label={t("liveComment.modal.idLabel")}
+                          onChange={(e) => change(index, { channelId: e.target.value })}
+                        />
+                        <IconButton
+                          icon="minus"
+                          label={t("liveComment.modal.removeAssignment")}
+                          title={t("liveComment.modal.removeAssignment")}
+                          danger
+                          onClick={() => removeAt(index)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <Button variant="quiet" icon="plus" className={styles.addRow} onClick={add}>
+                {t("liveComment.modal.addAssignment")}
+              </Button>
+
+              {invalid.size > 0 && (
+                <p className={styles.fieldError}>
+                  {t("liveComment.modal.error.format", {
+                    count: invalid.size,
+                  })}
+                </p>
+              )}
+              {duplicateIds.length > 0 && (
+                <p className={styles.fieldError}>
+                  {t("liveComment.modal.error.duplicate", {
+                    ids: duplicateIds.join(", "),
+                  })}
+                </p>
+              )}
+            </div>
+          );
+        }}
+      </form.Field>
+    </Dialog>
   );
 }
