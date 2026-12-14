@@ -108,6 +108,8 @@
   margin: 0;
   padding: 0.4rem 0.8rem;
   border: 1px solid transparent;
+  /* 同ジャンルの番組が縦に続くと塗りが繋がって 1 本に見えるため、境界を薄く見せる。 */
+  border-color: color-mix(in srgb, currentColor 18%, transparent);
   border-left: 4px solid transparent;
   border-radius: 0.4rem;
   /*
