@@ -82,7 +82,7 @@ export default function Modal({
             onClick={requestClose}
             aria-label={t("common.close")}
           >
-            <Icon size={16}>close</Icon>
+            <Icon name="x" size={16} />
           </button>
         )}
         {children}

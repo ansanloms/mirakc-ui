@@ -11,8 +11,8 @@ const meta = {
     title: "設定",
     subtitle: "録画・通知の設定をまとめて管理",
     links: [
-      { icon: "grid_view", label: "番組表へ", onClick: () => {} },
-      { icon: "live_tv", label: "視聴画面を開く", onClick: () => {} },
+      { icon: "table-2", label: "番組表へ", onClick: () => {} },
+      { icon: "tv", label: "視聴画面を開く", onClick: () => {} },
     ],
     children: <ColorSchemeToggle />,
   },
@@ -27,12 +27,12 @@ export const Default: Story = {};
 /** リンク 3 つ (設定詳細ページ相当)。 */
 export const ThreeLinks: Story = {
   args: {
-    icon: "notifications",
+    icon: "bell",
     title: "通知設定",
     subtitle: "録画イベントを Discord で通知します",
     links: [
-      { icon: "grid_view", label: "番組表へ", onClick: () => {} },
-      { icon: "live_tv", label: "視聴画面を開く", onClick: () => {} },
+      { icon: "table-2", label: "番組表へ", onClick: () => {} },
+      { icon: "tv", label: "視聴画面を開く", onClick: () => {} },
       { icon: "settings", label: "設定へ", onClick: () => {} },
     ],
   },

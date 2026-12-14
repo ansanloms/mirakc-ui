@@ -76,17 +76,17 @@ export default function Notification(props: Props) {
   return (
     <div className="app-root">
       <PageHeader
-        icon="notifications"
+        icon="bell"
         title={t("notification.title")}
         subtitle={t("notification.subtitle")}
         links={[
           {
-            icon: "grid_view",
+            icon: "table-2",
             label: t("notification.epg"),
             onClick: props.onBack,
           },
           {
-            icon: "live_tv",
+            icon: "tv",
             label: t("watch.open"),
             onClick: props.onOpenWatch,
           },

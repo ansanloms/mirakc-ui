@@ -1,16 +1,14 @@
-type Props = { children: string; size?: number | string; spin?: boolean };
+import { type IconName, icons } from "./icons.ts";
 
-export default function Icon({ children, size, spin }: Props) {
-  return (
-    <span
-      className={`material-symbols-outlined ${spin ? "animate-spin" : ""}`}
-      style={{
-        width: size ?? "auto",
-        fontSize: size ?? "auto",
-        fontVariationSettings: '"FILL" 0, "wght" 400, "GRAD" 0, "opsz" 48',
-      }}
-    >
-      {children}
-    </span>
-  );
+type Props = {
+  /** Lucide のアイコン名 (kebab-case)。 */
+  name: IconName;
+  /** サイズ (px)。線幅も大きさに比例する。 */
+  size?: number;
+  spin?: boolean;
+};
+
+export default function Icon({ name, size = 20, spin }: Props) {
+  const LucideIcon = icons[name];
+  return <LucideIcon size={size} data-icon={name} className={spin ? "animate-spin" : undefined} />;
 }

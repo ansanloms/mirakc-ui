@@ -19,7 +19,7 @@ type Props = {
 export default function SearchTrigger(props: Props) {
   return (
     <button type="button" className={styles.searchTrigger} onClick={props.onOpen}>
-      <Icon size={16}>search</Icon>
+      <Icon name="search" size={16} />
       <span className={styles.text}>{t("program.toolbar.search")}</span>
       <Kbd className={styles.hint}>{formatHotkey(SEARCH_HOTKEY)}</Kbd>
     </button>

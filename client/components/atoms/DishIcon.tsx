@@ -10,7 +10,6 @@ type Props = {
 
 /**
  * パラボラアンテナ (皿) のアイコン。BS/CS 等の未接続を表す空状態で使う。
- * Material Symbols に近い意匠が無いため独自 SVG。
  */
 export default function DishIcon({ size = 40 }: Props) {
   return <DishSvg width={size} height={size} aria-hidden="true" />;

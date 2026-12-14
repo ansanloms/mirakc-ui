@@ -617,7 +617,7 @@ export default function WatchPlayer(props: Props) {
               title={t("watch.tab.live")}
             >
               <span className={styles.commentsToggleIcon}>
-                <Icon size={20}>chevron_right</Icon>
+                <Icon name="chevron-right" size={20} />
               </span>
             </button>
           </>
@@ -646,14 +646,14 @@ export default function WatchPlayer(props: Props) {
           <div className={styles.playerError} role="alert">
             <div className={styles.errInner}>
               <span className={styles.errIc}>
-                <Icon size={32}>warning</Icon>
+                <Icon name="triangle-alert" size={32} />
               </span>
               <h3 className={styles.errTitle}>{error.title}</h3>
               {error.description && <p className={styles.errText}>{error.description}</p>}
               {error.code && <span className={styles.errCode}>{error.code}</span>}
               {error.retryable && (
                 <button type="button" className={styles.errRetry} onClick={handleRetry}>
-                  <Icon size={18}>refresh</Icon>
+                  <Icon name="refresh-cw" size={18} />
                   {t("watch.error.retry")}
                 </button>
               )}
@@ -674,7 +674,7 @@ export default function WatchPlayer(props: Props) {
                 onClick={handleToggleMute}
                 aria-label={muted ? t("watch.player.unmute") : t("watch.player.mute")}
               >
-                <Icon size={22}>{sliderValue === 0 ? "volume_off" : "volume_up"}</Icon>
+                <Icon name={sliderValue === 0 ? "volume-x" : "volume-2"} size={22} />
               </button>
               <input
                 type="range"
@@ -695,7 +695,7 @@ export default function WatchPlayer(props: Props) {
               aria-label={props.captionVisible ? t("watch.caption.hide") : t("watch.caption.show")}
               aria-pressed={props.captionVisible}
             >
-              <Icon size={24}>closed_caption</Icon>
+              <Icon name="captions" size={24} />
             </button>
 
             <span className={styles.spacer} />
@@ -770,7 +770,7 @@ export default function WatchPlayer(props: Props) {
                 isFullscreen ? t("watch.player.exitFullscreen") : t("watch.player.fullscreen")
               }
             >
-              <Icon size={22}>{isFullscreen ? "fullscreen_exit" : "fullscreen"}</Icon>
+              <Icon name={isFullscreen ? "minimize" : "maximize"} size={22} />
             </button>
           </div>
         </div>

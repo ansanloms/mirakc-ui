@@ -115,7 +115,7 @@ export default function ProgramModalDetail(props: Props) {
                 {props.service && <span className={styles.metaCh}>{props.service.name}</span>}
               </div>
               <div className={styles.metaRow}>
-                <Icon size={17}>schedule</Icon>
+                <Icon name="clock" size={17} />
                 <span className={styles.metaTime}>
                   {program &&
                     `${formatMdHm(program.startAt)} – ${formatHm(
@@ -153,7 +153,7 @@ export default function ProgramModalDetail(props: Props) {
                 search={defaultWatchSearch}
                 state={{ selected: true }}
               >
-                <Icon size={18}>play_arrow</Icon>
+                <Icon name="play" size={18} />
                 {t("program.detail.watch")}
               </Link>
             ) : status === "upcoming" ? (
@@ -166,11 +166,9 @@ export default function ProgramModalDetail(props: Props) {
                   disabled={props.loading}
                 >
                   {props.loading ? (
-                    <Icon size={18} spin>
-                      progress_activity
-                    </Icon>
+                    <Icon name="loader-circle" size={18} spin />
                   ) : (
-                    <Icon size={18}>close</Icon>
+                    <Icon name="x" size={18} />
                   )}
                   {t("program.detail.cancelReserve")}
                 </button>
@@ -182,9 +180,7 @@ export default function ProgramModalDetail(props: Props) {
                   disabled={props.loading}
                 >
                   {props.loading ? (
-                    <Icon size={18} spin>
-                      progress_activity
-                    </Icon>
+                    <Icon name="loader-circle" size={18} spin />
                   ) : (
                     <span className={styles.recDot} />
                   )}

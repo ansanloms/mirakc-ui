@@ -101,17 +101,17 @@ export default function KeywordRules(props: Props) {
   return (
     <div className="app-root">
       <PageHeader
-        icon="label"
+        icon="tag"
         title={t("keyword.title")}
         subtitle={t("keyword.subtitle")}
         links={[
           {
-            icon: "grid_view",
+            icon: "table-2",
             label: t("keyword.toolbar.epg"),
             onClick: props.onBack,
           },
           {
-            icon: "live_tv",
+            icon: "tv",
             label: t("watch.open"),
             onClick: props.onOpenWatch,
           },
@@ -130,12 +130,12 @@ export default function KeywordRules(props: Props) {
           {props.rules.length === 0 ? (
             <div className={styles.empty}>
               <span className={styles.emptyIcon}>
-                <Icon size={44}>label</Icon>
+                <Icon name="tag" size={44} />
               </span>
               <h2 className={styles.emptyTitle}>{t("keyword.empty.title")}</h2>
               <p className={styles.emptyText}>{t("keyword.empty.description")}</p>
               <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                <Icon size={16}>add</Icon>
+                <Icon name="plus" size={16} />
                 {t("keyword.add")}
               </button>
             </div>
@@ -153,7 +153,7 @@ export default function KeywordRules(props: Props) {
                   </p>
                 </div>
                 <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                  <Icon size={16}>add</Icon>
+                  <Icon name="plus" size={16} />
                   {t("keyword.add")}
                 </button>
               </div>

@@ -319,7 +319,7 @@ export default function RuleFormModal(props: Props) {
               return (
                 <div className={styles.preview}>
                   <div className={styles.previewHead}>
-                    <Icon size={14}>search</Icon>
+                    <Icon name="search" size={14} />
                     <span>{t("keyword.modal.preview.title")}</span>
                     <span
                       className={`${styles.previewCount} ${
@@ -374,7 +374,7 @@ export default function RuleFormModal(props: Props) {
                 className={styles.save}
                 disabled={!validate(values).valid || props.busy}
               >
-                <Icon size={16}>add</Icon>
+                <Icon name="plus" size={16} />
                 {initial ? t("keyword.modal.saveEdit") : t("keyword.modal.save")}
               </button>
             )}

@@ -5,13 +5,13 @@ import PageHeader from "./PageHeader.tsx";
 function setup(override: Partial<Parameters<typeof PageHeader>[0]> = {}) {
   const onBack = vi.fn();
   const onWatch = vi.fn();
-  const props = {
+  const props: Parameters<typeof PageHeader>[0] = {
     icon: "settings",
     title: "設定",
     subtitle: "サブタイトル",
     links: [
-      { icon: "grid_view", label: "番組表へ", onClick: onBack },
-      { icon: "live_tv", label: "視聴画面を開く", onClick: onWatch },
+      { icon: "table-2", label: "番組表へ", onClick: onBack },
+      { icon: "tv", label: "視聴画面を開く", onClick: onWatch },
     ],
     ...override,
   };

@@ -29,7 +29,8 @@
 
 ## SVG
 
-- `<svg>` をインラインで書かない。`client/assets/images/` に `*.svg` として置き、import して使う。
+- アイコンは `atoms/Icon` で描く。絵柄は `lucide-react` から取り、使う名前を `atoms/icons.ts` に足す。
+- Lucide に無い絵柄は `client/assets/images/` に `*.svg` として置き、import して使う。`<svg>` をインラインで書かない。
 
 ## CSS
 

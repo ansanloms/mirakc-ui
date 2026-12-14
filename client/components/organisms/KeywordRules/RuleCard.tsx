@@ -74,7 +74,7 @@ function ConditionChips({ rule, channels }: Pick<Props, "rule" | "channels">) {
     <>
       {period !== null && (
         <span className={styles.chip}>
-          <Icon size={12}>calendar_month</Icon>
+          <Icon name="calendar" size={12} />
           <span className={styles.mono}>{period}</span>
         </span>
       )}
@@ -161,14 +161,14 @@ export default function RuleCard(props: Props) {
         ) : (
           <>
             <IconButton
-              icon="edit"
+              icon="pencil"
               size={15}
               label={t("keyword.card.edit")}
               disabled={props.disabled}
               onClick={props.onEdit}
             />
             <IconButton
-              icon="delete"
+              icon="trash-2"
               size={15}
               label={t("keyword.card.remove")}
               className={styles.danger}

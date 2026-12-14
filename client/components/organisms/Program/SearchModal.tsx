@@ -141,7 +141,7 @@ export default function ProgramSearchModal(props: Props) {
     <Modal open={props.open} onClose={props.onClose} align="top" hideClose>
       <div className={styles.searchModal}>
         <div className={styles.head}>
-          <Icon size={20}>search</Icon>
+          <Icon name="search" size={20} />
           <input
             ref={inputRef}
             className={styles.input}
@@ -167,7 +167,7 @@ export default function ProgramSearchModal(props: Props) {
               }}
               aria-label={t("common.close")}
             >
-              <Icon size={14}>close</Icon>
+              <Icon name="x" size={14} />
             </button>
           )}
           <button type="button" className={styles.close} onClick={props.onClose}>
@@ -194,13 +194,13 @@ export default function ProgramSearchModal(props: Props) {
         <div className={styles.results}>
           {results === null ? (
             <div className={styles.empty}>
-              <Icon size={38}>search</Icon>
+              <Icon name="search" size={38} />
               <p className={styles.emptyTitle}>{t("search.emptyPrompt")}</p>
               <span className={styles.emptyHint}>{t("search.emptyHint")}</span>
             </div>
           ) : results.length === 0 ? (
             <div className={styles.empty}>
-              <Icon size={38}>search_off</Icon>
+              <Icon name="search-x" size={38} />
               <p className={styles.emptyTitle}>{t("search.noResults")}</p>
             </div>
           ) : (
@@ -229,7 +229,7 @@ export default function ProgramSearchModal(props: Props) {
                         </span>
                       </span>
                       {schedule && <RecordingStatusBadge state={schedule.state} />}
-                      <Icon size={16}>chevron_right</Icon>
+                      <Icon name="chevron-right" size={16} />
                     </button>
                   </li>
                 );

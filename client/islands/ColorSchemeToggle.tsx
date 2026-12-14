@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Icon from "../components/atoms/Icon.tsx";
+import type { IconName } from "../components/atoms/icons.ts";
 
 type ColorScheme = "light" | "dark" | "auto";
 
@@ -25,9 +26,9 @@ function applyScheme(scheme: ColorScheme) {
   }
 }
 
-const iconMap: Record<ColorScheme, string> = {
-  light: "light_mode",
-  dark: "dark_mode",
+const iconMap: Record<ColorScheme, IconName> = {
+  light: "sun",
+  dark: "moon",
   auto: "contrast",
 };
 
@@ -68,7 +69,7 @@ export default function ColorSchemeToggle() {
       className="color-scheme-toggle"
       aria-label={`Color scheme: ${scheme}`}
     >
-      <Icon>{iconMap[scheme]}</Icon>
+      <Icon name={iconMap[scheme]} size={24} />
     </button>
   );
 }

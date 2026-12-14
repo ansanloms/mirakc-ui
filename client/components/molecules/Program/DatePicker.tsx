@@ -73,7 +73,7 @@ export default function ProgramDatePicker(props: Props) {
   return (
     <div className={styles.dateSwitch}>
       <IconButton
-        icon="chevron_left"
+        icon="chevron-left"
         label={t("program.toolbar.prevDay")}
         disabled={isToday}
         onClick={() => shiftDay(-1)}
@@ -82,7 +82,7 @@ export default function ProgramDatePicker(props: Props) {
         <button type="button" className={styles.dateCur} onClick={() => setOpen((v) => !v)}>
           <span className={dowClassName(targetDate)}>{formatMdZoned(targetDate)}</span>
           <span className={dowClassName(targetDate)}>({formatWeekdayZoned(targetDate)})</span>
-          <Icon size={14}>expand_more</Icon>
+          <Icon name="chevron-down" size={14} />
         </button>
         {open && (
           <div className={styles.dateMenu} onMouseLeave={() => setOpen(false)}>
@@ -106,7 +106,7 @@ export default function ProgramDatePicker(props: Props) {
         )}
       </div>
       <IconButton
-        icon="chevron_right"
+        icon="chevron-right"
         label={t("program.toolbar.nextDay")}
         disabled={isLast}
         onClick={() => shiftDay(1)}

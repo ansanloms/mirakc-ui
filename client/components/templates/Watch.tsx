@@ -78,11 +78,11 @@ export default function Watch(props: Props) {
   return (
     <div className="app-root">
       <PageHeader
-        icon="live_tv"
+        icon="tv"
         title={t("watch.title")}
         subtitle={t("watch.subtitle")}
         links={[
-          { icon: "grid_view", label: t("watch.back"), onClick: props.onBack },
+          { icon: "table-2", label: t("watch.back"), onClick: props.onBack },
           {
             icon: "settings",
             label: t("settings.open"),
