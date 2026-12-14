@@ -10,13 +10,16 @@ const channels: ChannelEntry[] = [
   {
     service: sampleServices[0],
     program: samplePrograms[0],
-    nextProgram: samplePrograms[1],
     progress: 0.4,
   },
   {
     service: sampleServices[1],
     program: samplePrograms[3],
     progress: 0.1,
+  },
+  {
+    service: sampleServices[2],
+    progress: 0,
   },
 ];
 
@@ -47,6 +50,19 @@ describe("SelectTab", () => {
     );
     expect(screen.getByText("NHK総合")).toBeTruthy();
     expect(screen.getByText("ニュース７")).toBeTruthy();
+  });
+
+  it("番組情報の無い局も「番組情報なし」で一覧に出る", () => {
+    render(
+      <SelectTab
+        channelType="GR"
+        onChangeChannelType={() => {}}
+        channels={channels}
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByText(sampleServices[2].name!)).toBeTruthy();
+    expect(screen.getByText(t("watch.noProgram"))).toBeTruthy();
   });
 
   it("channel type 切替ボタンで onChangeChannelType がその id で発火する", () => {

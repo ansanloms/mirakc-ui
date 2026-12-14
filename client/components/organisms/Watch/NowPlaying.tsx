@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { components } from "../../../lib/api/schema.d.ts";
-import { formatHm } from "../../../lib/datetime.ts";
+import { formatHm, programProgress } from "../../../lib/datetime.ts";
 import { extractProgramMarks } from "../../../lib/program-status.ts";
 import { t } from "../../../locales/i18n.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
@@ -36,15 +36,12 @@ export default function NowPlaying({ service, program, now, onOpenDetail }: Prop
           <ChannelBadge service={service} size="xs" />
           <span className={styles.caption}>{service.name}</span>
         </div>
-        <p className={styles.empty}>{t("watch.nowPlaying.none")}</p>
+        <p className={styles.empty}>{t("watch.noProgram")}</p>
       </div>
     );
   }
 
-  const progress =
-    Number.isFinite(program.duration) && program.duration > 0
-      ? Math.min(1, Math.max(0, (now - program.startAt) / program.duration))
-      : 0;
+  const progress = programProgress(program, now);
   const title = (
     <>
       {name}

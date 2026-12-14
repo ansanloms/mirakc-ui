@@ -31,7 +31,7 @@ describe("NowPlaying", () => {
 
   it("番組が無ければ「番組情報なし」と局名を出し、ボタンも見出しも出さない", () => {
     render(<NowPlaying service={service} now={0} onOpenDetail={() => {}} />);
-    expect(screen.getByText(t("watch.nowPlaying.none"))).toBeTruthy();
+    expect(screen.getByText(t("watch.noProgram"))).toBeTruthy();
     expect(screen.getByText(service.name)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("heading")).toBeNull();

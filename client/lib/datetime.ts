@@ -113,6 +113,17 @@ export function startOfHourEpochMs(epochMs: number): number {
   }).epochMilliseconds;
 }
 
+/** 番組の進み具合 (0..1)。長さが 0 以下・非有限なら 0、範囲の外は 0 と 1 に収める。 */
+export function programProgress(
+  program: { startAt: number; duration: number },
+  now: number,
+): number {
+  if (!Number.isFinite(program.duration) || program.duration <= 0) {
+    return 0;
+  }
+  return Math.min(1, Math.max(0, (now - program.startAt) / program.duration));
+}
+
 // ---- ZonedDateTime 入力（日付ピッカー: TZ を保持したまま日単位で扱う） ----
 
 /** 現在時刻のローカル ZonedDateTime。 */

@@ -34,4 +34,13 @@ describe("Segmented", () => {
     );
     expect(screen.getByRole("group").classList.contains("x")).toBe(true);
   });
+
+  it("block を渡すと block 用のクラスが付く", () => {
+    const { rerender } = render(
+      <Segmented label="種類" options={options} value="a" onChange={() => {}} />,
+    );
+    const plain = screen.getByRole("group").className;
+    rerender(<Segmented label="種類" options={options} value="a" onChange={() => {}} block />);
+    expect(screen.getByRole("group").className).not.toBe(plain);
+  });
 });

@@ -15,8 +15,6 @@ export type ChannelEntry = {
   service: Service;
   /** 放送中の番組。 */
   program?: Program;
-  /** 次の番組。 */
-  nextProgram?: Program;
   /** 放送経過割合 (0..1)。 */
   progress: number;
 };
@@ -42,6 +40,7 @@ export default function SelectTab(props: Props) {
         <ChannelTypeTabList
           channelType={props.channelType}
           onChangeChannelType={props.onChangeChannelType}
+          block
         />
       </div>
       {props.channels.length === 0 ? (
@@ -61,7 +60,6 @@ export default function SelectTab(props: Props) {
               <ChannelRow
                 service={entry.service}
                 program={entry.program}
-                nextProgram={entry.nextProgram}
                 progress={entry.progress}
                 active={entry.service.id === props.activeServiceId}
                 onSelect={() => props.onSelect(entry.service)}

@@ -10,7 +10,7 @@ import {
   samplePrograms,
   sampleServices,
 } from "../../lib/fixtures.ts";
-import { nowEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
+import { nowEpochMs, programProgress, zonedFromEpochMs } from "../../lib/datetime.ts";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
 import type { ChannelEntry } from "../organisms/Watch/SelectTab.tsx";
 
@@ -29,10 +29,7 @@ function buildChannels(services: Service[], programs: Program[], now: number): C
           p.startAt <= now &&
           now < p.startAt + p.duration,
       );
-      const progress = program
-        ? Math.min(1, Math.max(0, (now - program.startAt) / program.duration))
-        : 0;
-      return { service, program, progress };
+      return { service, program, progress: program ? programProgress(program, now) : 0 };
     });
 }
 

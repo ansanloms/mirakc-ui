@@ -20,6 +20,10 @@ const channels: ChannelEntry[] = [
     program: samplePrograms[0],
     progress: 0.3,
   },
+  {
+    service: sampleServices[2],
+    progress: 0,
+  },
 ];
 
 function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
@@ -76,7 +80,6 @@ describe("Watch template", () => {
     setup();
     await screen.findByRole("button", { name: t("watch.tab.select") });
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
-    expect(screen.queryByText(t("watch.nowPlaying.none"))).toBeNull();
   });
 
   it("children を載せる", async () => {
@@ -92,6 +95,12 @@ describe("Watch template", () => {
   it("select タブの内容 (放送局名) が描画される", async () => {
     setup();
     expect(await screen.findByText("NHK総合")).toBeTruthy();
+  });
+
+  it("番組情報の無い局も一覧に出る", async () => {
+    setup();
+    expect(await screen.findByText(sampleServices[2].name!)).toBeTruthy();
+    expect(screen.getByText(t("watch.noProgram"))).toBeTruthy();
   });
 
   it("右パネルのタブクリックで onChangeTab が発火する", async () => {
