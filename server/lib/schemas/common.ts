@@ -2,9 +2,10 @@
  * 内部 API のスキーマが共有する部品と、ResponseError 系の共通スキーマ。
  *
  * client も実行時に import する純粋共有モジュールなので、依存は valibot、
- * ../quality.ts、同じディレクトリのモジュールだけにする。transform
- * (`v.trim`・`v.transform`) は入力と出力の型がずれ、JSON Schema にも変換できない
- * ので入れない。
+ * ../quality.ts、同じディレクトリのモジュールだけにする。入力スキーマは検証
+ * (`v.trim`・`v.check`・`v.partialCheck`) を持ってよい。JSON Schema には出ない
+ * (`minLength` 等は残る) ので、`v.description` に書き足す。型が変わる
+ * `v.transform` は入出力の型がずれるので入れない。
  */
 import * as v from "valibot";
 

@@ -16,7 +16,7 @@
 - 内部 API の単一ソース: 内部 API の型と構造検証は、`server/lib/schemas/` の valibot スキーマを単一ソースとする。スキーマは `valibot`・`server/lib/quality.ts`・同ディレクトリ以外を import しない。理由: client も実行時に import するため。
 - OpenAPI: route の `describeRoute` から `npm run openapi` で `dist/openapi.json`（gitignore 対象）に書き出す。`npm run lint` に含まれる `lint:openapi` が、これを redocly（`redocly.yaml`）で検査する。同じく `lint:textlint` が、JSON の `description`・`summary` を textlint（`.textlintrc.cjs`）で検査する。
   - 説明文の書き方: textlint は JSON の文字列を直接読むので、エスケープで書かれる文字（`"` と改行）は rule から見えない。`"` を含む説明文では、文字そのものへの指摘の位置が当てにならない（plugin の README の `quoted` の節）。
-- スキーマに入れないもの: valibot の transform（`v.trim`・`v.transform`）と `v.check`。理由: `@valibot/to-json-schema` が変換できず、OpenAPI の書き出しが失敗するため。trim 等は lib の `refineXxx` で行う。
+- 入力スキーマの検証: `v.trim`・`v.check`・`v.partialCheck` + `v.forward` は入力スキーマに入れる。JSON Schema には出ない (`minLength` 等は残る) ので、該当フィールドの `v.description` に書く。型が変わる `v.transform` は入れない。理由: 入出力の型がずれ、`@valibot/to-json-schema` も変換できないため。
 - route を組む関数の型注釈: `createXxxRoutes`・`createApp` の戻り値に `: Hono` と書かない。理由: 書くと route の型が空になり、client の `hc<AppType>` が使う型が失われるため。
 - 画質プリセット: `server/lib/quality.ts` が単一ソース。client と server の両方がここを参照する。
 - 設定系データ: KV（`server/store/kv.ts`）の `["settings", ...]` 名前空間に置く。設定系ページは `/settings/` 配下に集約する。

@@ -5,6 +5,15 @@
 import * as v from "valibot";
 import { epochMs, timestamp, uuid } from "./common.ts";
 
+/** RFC 3339 日時文字列を Temporal.Instant にする。不正なら null (オフセット必須)。 */
+export function toInstant(value: string): Temporal.Instant | null {
+  try {
+    return Temporal.Instant.from(value);
+  } catch {
+    return null;
+  }
+}
+
 const keywordRuleDescription =
   "キーワード自動録画のルール。\n\n一致した未予約かつ将来の番組を定期ジョブが自動で予約する。";
 const keywordRuleInputDescription =
@@ -24,6 +33,36 @@ const to = v.optional(
     "期間の終了日時。RFC 3339 形式でタイムゾーンを含み、終了日の 23:59:59 を表す。未指定は無制限。",
   ),
 );
+
+// 入力用。スキーマの date-time は正規表現だけの検査で実在しない日付を通すため、Temporal でも解釈する。
+const keywordInput = v.pipe(
+  v.string(),
+  v.trim(),
+  v.minLength(1, "must be a non-empty string"),
+  v.description(
+    "番組名に対して部分一致させるキーワード。大文字小文字は区別しない。前後の空白は取り除き、空にはできない。",
+  ),
+);
+const instantInput = (base: ReturnType<typeof timestamp>) =>
+  v.pipe(
+    base,
+    v.check((value) => toInstant(value) !== null, "must be an RFC 3339 date-time"),
+  );
+const fromInput = v.optional(
+  instantInput(
+    timestamp(
+      "期間の開始日時。RFC 3339 形式でタイムゾーンを含み、開始日の 00:00:00 を表す。未指定は無制限。終了日時より後にはできない。",
+    ),
+  ),
+);
+const toInput = v.optional(
+  instantInput(
+    timestamp(
+      "期間の終了日時。RFC 3339 形式でタイムゾーンを含み、終了日の 23:59:59 を表す。未指定は無制限。開始日時より前にはできない。",
+    ),
+  ),
+);
+
 const channelsItem = v.string();
 const genresItem = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(15));
 
@@ -57,9 +96,9 @@ export const storedKeywordRuleSchema = v.looseObject(keywordRuleEntries);
 
 export const keywordRuleInputSchema = v.pipe(
   v.strictObject({
-    keyword,
-    from,
-    to,
+    keyword: keywordInput,
+    from: fromInput,
+    to: toInput,
     channels: v.optional(
       v.pipe(
         v.array(channelsItem),
@@ -86,6 +125,22 @@ export const keywordRuleInputSchema = v.pipe(
       true,
     ),
   }),
+  v.forward(
+    v.partialCheck(
+      [["from"], ["to"]],
+      ({ from, to }) => {
+        const fromInstant = from === undefined ? null : toInstant(from);
+        const toInstantValue = to === undefined ? null : toInstant(to);
+        return (
+          fromInstant === null ||
+          toInstantValue === null ||
+          Temporal.Instant.compare(fromInstant, toInstantValue) <= 0
+        );
+      },
+      "must not be before from",
+    ),
+    ["to"],
+  ),
   v.description(keywordRuleInputDescription),
   v.metadata({ ref: "KeywordRuleInput" }),
 );

@@ -1,10 +1,6 @@
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
-import {
-  type KeywordRule,
-  type KeywordRuleInput,
-  refineKeywordRuleInput,
-} from "../lib/keyword-rules.ts";
+import type { KeywordRule, KeywordRuleInput } from "../lib/keyword-rules.ts";
 import {
   requestPostKeywordRulesSchema,
   requestPutKeywordRulesIdSchema,
@@ -42,7 +38,7 @@ export type KeywordRulesHooks = {
 };
 
 const tags = ["keyword-rules"];
-const invalidExample = "keyword must be a non-empty string";
+const invalidExample = "keyword: must be a non-empty string";
 const notFound = errorResponse("対象のルールが存在しない場合。", "rule not found");
 
 const getResponses = {
@@ -110,11 +106,7 @@ export function createKeywordRulesRoutes(
         responses: postResponses,
       }),
       async (c): Promise<ResponsesOf<typeof postResponses>> => {
-        const refined = refineKeywordRuleInput(c.req.valid("json"));
-        if (!refined.ok) {
-          return c.json({ error: refined.error }, 400);
-        }
-        const rule = await store.add(refined.input);
+        const rule = await store.add(c.req.valid("json"));
         hooks.onChanged?.();
         return c.json(rule, 201);
       },
@@ -140,11 +132,7 @@ export function createKeywordRulesRoutes(
         responses: putResponses,
       }),
       async (c): Promise<ResponsesOf<typeof putResponses>> => {
-        const refined = refineKeywordRuleInput(c.req.valid("json"));
-        if (!refined.ok) {
-          return c.json({ error: refined.error }, 400);
-        }
-        const updated = await store.update(c.req.param("id"), refined.input);
+        const updated = await store.update(c.req.param("id"), c.req.valid("json"));
         if (updated === null) {
           return c.json({ error: "rule not found" }, 404);
         }

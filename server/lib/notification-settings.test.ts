@@ -109,7 +109,7 @@ test("parse: いずれかのイベントが有効なら discordWebhookUrl 必須
     const result = parseNotificationSettingsInput({ discordWebhookUrl: "", [key]: true });
     assert.deepStrictEqual(
       result,
-      { ok: false, error: "discordWebhookUrl is required when notification is enabled" },
+      { ok: false, error: "discordWebhookUrl: is required when notification is enabled" },
       key,
     );
   }

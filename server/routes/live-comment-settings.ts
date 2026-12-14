@@ -1,10 +1,6 @@
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
-import {
-  type LiveCommentMapping,
-  type LiveCommentMappingInput,
-  refineLiveCommentMappingInput,
-} from "../lib/live-comment-settings.ts";
+import type { LiveCommentMapping, LiveCommentMappingInput } from "../lib/live-comment-settings.ts";
 import {
   requestPostLiveCommentSettingsSchema,
   requestPutLiveCommentSettingsIdSchema,
@@ -32,7 +28,7 @@ export type LiveCommentMappingStoreLike = {
 };
 
 const tags = ["live-comment-settings"];
-const invalidExample = "invalid channel id for nx-jikkyo: ch2646436";
+const invalidExample = "assignments.0.channelId: invalid channel id for nx-jikkyo: ch2646436";
 const notFound = errorResponse("対象の割り当てが存在しない場合。", "mapping not found");
 
 const getResponses = {
@@ -100,11 +96,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
         responses: postResponses,
       }),
       async (c): Promise<ResponsesOf<typeof postResponses>> => {
-        const refined = refineLiveCommentMappingInput(c.req.valid("json"));
-        if (!refined.ok) {
-          return c.json({ error: refined.error }, 400);
-        }
-        const mapping = await store.add(refined.input);
+        const mapping = await store.add(c.req.valid("json"));
         return c.json(mapping, 201);
       },
     )
@@ -127,11 +119,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
         responses: putResponses,
       }),
       async (c): Promise<ResponsesOf<typeof putResponses>> => {
-        const refined = refineLiveCommentMappingInput(c.req.valid("json"));
-        if (!refined.ok) {
-          return c.json({ error: refined.error }, 400);
-        }
-        const updated = await store.update(c.req.param("id"), refined.input);
+        const updated = await store.update(c.req.param("id"), c.req.valid("json"));
         if (updated === null) {
           return c.json({ error: "mapping not found" }, 404);
         }

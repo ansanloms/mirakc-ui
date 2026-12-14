@@ -9,21 +9,13 @@
 import * as v from "valibot";
 import { issueMessage } from "./schemas/common.ts";
 import {
+  isValidDiscordWebhookUrl,
+  NOTIFICATION_EVENT_KEYS,
   notificationSettingsSchema,
   requestPutNotificationSettingsSchema,
 } from "./schemas/notification-settings.ts";
 
-/**
- * 通知イベントのトグルキー (表示順)。
- * 録画登録 → 開始 → 終了 → 失敗 → 削除。
- */
-export const NOTIFICATION_EVENT_KEYS = [
-  "onSchedule",
-  "onStart",
-  "onEnd",
-  "onFail",
-  "onRemove",
-] as const;
+export { isValidDiscordWebhookUrl, NOTIFICATION_EVENT_KEYS };
 
 export type NotificationEventKey = (typeof NOTIFICATION_EVENT_KEYS)[number];
 
@@ -76,35 +68,6 @@ export function normalizeNotificationSettings(value: unknown): NotificationSetti
 }
 
 /**
- * Discord の Incoming Webhook URL か。`https` かつ host が discord(app).com 系
- * (ptb. / canary. サブドメイン含む)、path が `/api[/vN]/webhooks/{id}/{token}`
- * 形式かを緩く判定する。投稿は POST するだけなので厳密検証はせず、明らかな
- * 誤入力 (別サービスの URL・トピック欠落) の保存を防ぐ程度に留める。
- */
-export function isValidDiscordWebhookUrl(url: string): boolean {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== "https:") {
-    return false;
-  }
-  const host = parsed.hostname;
-  const hostOk =
-    host === "discord.com" ||
-    host === "discordapp.com" ||
-    host.endsWith(".discord.com") ||
-    host.endsWith(".discordapp.com");
-  if (!hostOk) {
-    return false;
-  }
-  const path = parsed.pathname.replace(/\/$/, "");
-  return /^\/api(?:\/v\d+)?\/webhooks\/\d+\/[\w-]+$/.test(path);
-}
-
-/**
  * イベント `key` のトグルが有効で、かつ妥当な Discord Webhook URL があるか。送信側 (notifyIfEnabled・SSE
  * ハンドラ) の発火判定を 1 箇所に集約する。
  */
@@ -118,49 +81,13 @@ export function hasEnabledDestination(
 export type ParseResult = { ok: true; input: NotificationSettings } | { ok: false; error: string };
 
 /**
- * 構造検証済みの入力を正規化する。discordWebhookUrl は trim。
- * イベントが 1 つでも有効なら discordWebhookUrl が必須。非空なら (イベントが
- * すべて無効でも) 形式を検証し、壊れた URL の保存を防ぐ。
- */
-export function refineNotificationSettingsInput(
-  value: v.InferOutput<typeof requestPutNotificationSettingsSchema>,
-): ParseResult {
-  const discordWebhookUrl = value.discordWebhookUrl.trim();
-  const anyEvent = NOTIFICATION_EVENT_KEYS.some((key) => value[key]);
-  if (anyEvent && discordWebhookUrl === "") {
-    return {
-      ok: false,
-      error: "discordWebhookUrl is required when notification is enabled",
-    };
-  }
-  if (discordWebhookUrl !== "" && !isValidDiscordWebhookUrl(discordWebhookUrl)) {
-    return {
-      ok: false,
-      error: "discordWebhookUrl must be a Discord webhook URL",
-    };
-  }
-
-  return {
-    ok: true,
-    input: {
-      discordWebhookUrl,
-      onSchedule: value.onSchedule,
-      onStart: value.onStart,
-      onEnd: value.onEnd,
-      onFail: value.onFail,
-      onRemove: value.onRemove,
-    },
-  };
-}
-
-/**
- * API 入力を valibot スキーマ (schemas/notification-settings.ts) で構造検証し、
- * refineNotificationSettingsInput で正規化する。トグルは未指定なら false。
+ * API 入力を入力スキーマ (schemas/notification-settings.ts) で検証する。URL は trim 済みで、
+ * トグルは未指定なら false。
  */
 export function parseNotificationSettingsInput(value: unknown): ParseResult {
   const parsed = v.safeParse(requestPutNotificationSettingsSchema, value);
   if (!parsed.success) {
     return { ok: false, error: issueMessage(parsed.issues) };
   }
-  return refineNotificationSettingsInput(parsed.output);
+  return { ok: true, input: parsed.output };
 }
