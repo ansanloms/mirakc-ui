@@ -32,6 +32,10 @@
     overflow: visible;
     gap: 1.2rem;
     flex: 0 0 auto;
-    padding: 1.2rem 1.2rem 0;
+  }
+
+  /* プレイヤーだけ画面の左右の端まで広げ、続く番組情報は余白を持つ。 */
+  .main > * + * {
+    margin-inline: 1.2rem;
   }
 }

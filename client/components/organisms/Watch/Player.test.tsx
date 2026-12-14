@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import WatchPlayer from "./Player.tsx";
 import styles from "./Player.module.css";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
@@ -34,6 +34,43 @@ function baseProps(overrides: Partial<Props> = {}): Props {
     loadAribb24: pending as any,
     ...overrides,
   };
+}
+
+// mpegts.js の ERROR を 1 回流す偽ローダー。createPlayer の呼び出し回数を数える。
+function errorLoader(detail?: [string, string]) {
+  const createPlayer = vi.fn(() => ({
+    on: (event: string, handler: (type?: string, detail?: string) => void) => {
+      if (event === "error") {
+        setTimeout(() => handler(detail?.[0], detail?.[1]), 0);
+      }
+    },
+    load: () => {},
+    play: () => {},
+    pause: () => {},
+    unload: () => {},
+    destroy: () => {},
+    detachMediaElement: () => {},
+    attachMediaElement: () => {},
+  }));
+  const loadMpegts = async () =>
+    ({
+      default: { isSupported: () => true, Events: { ERROR: "error" }, createPlayer },
+    }) as any;
+  // aribb24 は Controller 等を new するだけなので、空のクラスで足りる。
+  class Stub {
+    attachFeeder() {}
+    attachRenderer() {}
+    attachMedia() {}
+    detachMedia() {}
+    detachFeeder() {}
+    detachRenderer() {}
+    show() {}
+    hide() {}
+    destroy() {}
+  }
+  const loadAribb24 = async () =>
+    ({ Controller: Stub, MPEGTSFeeder: Stub, CanvasMainThreadRenderer: Stub }) as any;
+  return { createPlayer, loadMpegts, loadAribb24 };
 }
 
 describe("WatchPlayer", () => {
@@ -143,6 +180,62 @@ describe("WatchPlayer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: t("watch.live.overlayHide") }));
     expect(overlay.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("読み込み中は「映像を準備しています」を出し、局名の受信中表示は出さない", () => {
+    render(<WatchPlayer {...baseProps()} />);
+    expect(screen.getByRole("status").textContent).toBe(t("watch.buffering.label"));
+    expect(screen.queryByText(/受信中/)).toBeNull();
+  });
+
+  it("エラーで題・説明・コード・再試行を出し、再試行で再受信する", async () => {
+    const { createPlayer, loadMpegts, loadAribb24 } = errorLoader(["NetworkError", "Exception"]);
+    render(
+      <WatchPlayer
+        {...baseProps({ loadMpegts: loadMpegts as any, loadAribb24: loadAribb24 as any })}
+      />,
+    );
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText(t("watch.error.title"))).toBeTruthy();
+    expect(within(alert).getByText(t("watch.error.description"))).toBeTruthy();
+    expect(
+      within(alert).getByText(t("watch.error.code", { detail: "NetworkError / Exception" })),
+    ).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+
+    await waitFor(() => expect(createPlayer).toHaveBeenCalledTimes(1));
+    fireEvent.click(within(alert).getByRole("button", { name: t("watch.error.retry") }));
+    // 押した直後はエラーが消え、読み込み中に戻る。
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe(t("watch.buffering.label"));
+    await waitFor(() => expect(createPlayer).toHaveBeenCalledTimes(2));
+  });
+
+  it("コードの無いエラーではコードを出さない", async () => {
+    const { loadMpegts, loadAribb24 } = errorLoader();
+    render(
+      <WatchPlayer
+        {...baseProps({ loadMpegts: loadMpegts as any, loadAribb24: loadAribb24 as any })}
+      />,
+    );
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByRole("button", { name: t("watch.error.retry") })).toBeTruthy();
+    expect(within(alert).getByText(t("watch.error.title"))).toBeTruthy();
+    expect(within(alert).queryByText(/エラーコード/)).toBeNull();
+  });
+
+  it("MSE 非対応のエラーは題と説明だけで、再試行を出さない", async () => {
+    const { loadAribb24 } = errorLoader();
+    const loadMpegts = async () =>
+      ({
+        default: { isSupported: () => false, Events: { ERROR: "error" }, createPlayer: vi.fn() },
+      }) as any;
+    render(<WatchPlayer {...baseProps({ loadMpegts, loadAribb24: loadAribb24 as any })} />);
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText(t("watch.error.title"))).toBeTruthy();
+    expect(within(alert).getByText(t("watch.error.mseNotSupported"))).toBeTruthy();
+    expect(within(alert).queryByRole("button", { name: t("watch.error.retry") })).toBeNull();
+    expect(within(alert).queryByText(/エラーコード/)).toBeNull();
   });
 
   it("pause されても (メディアキー等) 即座に再生へ戻し停止させない", () => {

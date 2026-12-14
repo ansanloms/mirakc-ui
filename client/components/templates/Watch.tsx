@@ -83,7 +83,6 @@ export default function Watch(props: Props) {
             captionVisible={props.captionVisible}
             onCaptionToggle={props.onCaptionToggle}
             serviceSelectedAt={props.serviceSelectedAt}
-            program={program}
             service={service}
             comments={props.comments}
             sources={props.liveSources}

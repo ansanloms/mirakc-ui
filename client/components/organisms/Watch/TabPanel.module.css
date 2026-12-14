@@ -6,7 +6,7 @@
   flex-direction: column;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 1.6rem;
+  border-radius: var(--radius-4);
   overflow: hidden;
   box-shadow: var(--shadow-overlay);
   min-height: 0;
@@ -27,13 +27,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
-  padding: 1.4rem 0.4rem;
+  padding: 1.2rem 0.4rem;
   border: none;
   background: transparent;
   color: var(--color-text-dim);
   cursor: pointer;
   font-family: inherit;
-  font-size: 1.2rem;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   transition: color 0.12s;
 
@@ -62,7 +62,7 @@
   bottom: -1px;
   height: 0.4rem;
   background: var(--color-accent);
-  border-radius: 0.4rem;
+  border-radius: var(--radius-1);
   transition: left 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
@@ -79,6 +79,5 @@
 @media (--mobile) {
   .tab {
     padding: 1.2rem 0.4rem;
-    font-size: 1.2rem;
   }
 }
