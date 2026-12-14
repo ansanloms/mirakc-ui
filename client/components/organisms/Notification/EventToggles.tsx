@@ -4,6 +4,7 @@ import {
 } from "../../../../server/lib/notification-settings.ts";
 import type { NotificationSettings } from "../../../lib/api/notification-settings.ts";
 import Icon from "../../atoms/Icon.tsx";
+import type { IconName } from "../../../assets/images/icons/index.ts";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./EventToggles.module.css";
@@ -17,12 +18,12 @@ type Props = {
 };
 
 // アイコン・配色はメタデータなので code 側に置く (表示文言は locales)。
-const EVENT_ROWS: Record<NotificationEventKey, { icon: string; tone: string }> = {
-  onSchedule: { icon: "event_available", tone: "schedule" },
-  onStart: { icon: "fiber_manual_record", tone: "start" },
+const EVENT_ROWS: Record<NotificationEventKey, { icon: IconName; tone: string }> = {
+  onSchedule: { icon: "calendar-check", tone: "schedule" },
+  onStart: { icon: "circle-dot", tone: "start" },
   onEnd: { icon: "check", tone: "end" },
-  onFail: { icon: "error", tone: "fail" },
-  onRemove: { icon: "event_busy", tone: "remove" },
+  onFail: { icon: "circle-alert", tone: "fail" },
+  onRemove: { icon: "calendar-x", tone: "remove" },
 };
 
 /**
@@ -36,7 +37,7 @@ export default function EventToggles(props: Props) {
     <section className={styles.card}>
       <div className={styles.head}>
         <span className={styles.headIcon}>
-          <Icon size={20}>notifications</Icon>
+          <Icon name="bell" size={20} />
         </span>
         <div>
           <h2 className={styles.title}>{t("notification.events.title")}</h2>
@@ -48,7 +49,7 @@ export default function EventToggles(props: Props) {
         {NOTIFICATION_EVENT_KEYS.map((key) => (
           <div key={key} className={styles.row}>
             <span className={`${styles.rowIcon} ${styles[EVENT_ROWS[key].tone]}`}>
-              <Icon size={14}>{EVENT_ROWS[key].icon}</Icon>
+              <Icon name={EVENT_ROWS[key].icon} size={14} />
             </span>
             <span className={styles.rowText}>
               <span className={styles.rowName}>{t(`notification.events.items.${key}.label`)}</span>

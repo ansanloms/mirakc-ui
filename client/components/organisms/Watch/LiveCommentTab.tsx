@@ -56,7 +56,7 @@ export default function LiveCommentTab({ comments, connected, sources = [], onPo
             maxLength={80}
           />
           <button type="submit" disabled={!draft.trim()} aria-label={t("watch.live.send")}>
-            <Icon size={19}>send</Icon>
+            <Icon name="send" size={19} />
           </button>
         </form>
       )}

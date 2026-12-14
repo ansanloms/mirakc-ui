@@ -26,7 +26,7 @@ export default function SaveBar(props: Props) {
         disabled={!props.dirty || props.saving || props.disabled}
         onClick={props.onSave}
       >
-        <Icon size={16}>check</Icon>
+        <Icon name="check" size={16} />
         {t("notification.save")}
       </button>
       {props.dirty && (

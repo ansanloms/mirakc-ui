@@ -234,7 +234,7 @@ export default function MappingFormModal(props: Props) {
                               title={t("liveComment.modal.removeAssignment")}
                               onClick={() => removeAt(index)}
                             >
-                              <Icon size={15}>remove</Icon>
+                              <Icon name="minus" size={15} />
                             </button>
                           </div>
                         );
@@ -243,7 +243,7 @@ export default function MappingFormModal(props: Props) {
                   )}
 
                   <button type="button" className={styles.addRow} onClick={add}>
-                    <Icon size={15}>add</Icon>
+                    <Icon name="plus" size={15} />
                     {t("liveComment.modal.addAssignment")}
                   </button>
 
@@ -275,7 +275,7 @@ export default function MappingFormModal(props: Props) {
                 className={styles.save}
                 disabled={!validate(values).valid || props.busy}
               >
-                <Icon size={16}>{initial ? "save" : "add"}</Icon>
+                <Icon name={initial ? "save" : "plus"} size={16} />
                 {initial ? t("liveComment.modal.saveEdit") : t("liveComment.modal.save")}
               </button>
             )}

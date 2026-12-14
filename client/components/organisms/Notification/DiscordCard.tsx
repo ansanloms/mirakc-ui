@@ -25,7 +25,7 @@ export default function DiscordCard(props: Props) {
     <section className={styles.card}>
       <div className={styles.head}>
         <span className={styles.headIcon}>
-          <Icon size={20}>forum</Icon>
+          <Icon name="message-square" size={20} />
         </span>
         <div>
           <h2 className={styles.title}>{t("notification.discord.title")}</h2>
@@ -64,9 +64,7 @@ export default function DiscordCard(props: Props) {
           disabled={!props.testEnabled || props.testing}
           onClick={props.onTest}
         >
-          <Icon size={15} spin={props.testing}>
-            {props.testing ? "progress_activity" : "send"}
-          </Icon>
+          <Icon name={props.testing ? "loader-circle" : "send"} size={15} spin={props.testing} />
           {t("notification.discord.test")}
         </button>
       </div>

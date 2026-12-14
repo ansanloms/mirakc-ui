@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import Icon from "../atoms/Icon.tsx";
+import type { IconName } from "../../assets/images/icons/index.ts";
 import styles from "./PageHeader.module.css";
 
 /** ヘッダ右側のナビゲーションリンク (アイコンのみ)。 */
 export type PageHeaderLink = {
-  /** Material Symbols のアイコン名。 */
-  icon: string;
+  /** Lucide のアイコン名。 */
+  icon: IconName;
   /** アクセシブルなラベル (aria-label)。 */
   label: string;
   /** クリック時の遷移処理。 */
@@ -13,8 +14,8 @@ export type PageHeaderLink = {
 };
 
 type Props = {
-  /** 左端の mark に表示する Material Symbols アイコン名。 */
-  icon: string;
+  /** 左端の mark に表示する Lucide アイコン名。 */
+  icon: IconName;
 
   /** ページタイトル。 */
   title: string;
@@ -39,7 +40,7 @@ export default function PageHeader(props: Props) {
   return (
     <header className={styles.toolbar}>
       <span className={styles.mark}>
-        <Icon size={20}>{props.icon}</Icon>
+        <Icon name={props.icon} size={20} />
       </span>
       <div className={styles.titles}>
         <h1 className={styles.title}>{props.title}</h1>
@@ -54,7 +55,7 @@ export default function PageHeader(props: Props) {
             onClick={link.onClick}
             aria-label={link.label}
           >
-            <Icon size={18}>{link.icon}</Icon>
+            <Icon name={link.icon} size={18} />
           </button>
         ))}
         {props.children}

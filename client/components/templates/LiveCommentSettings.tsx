@@ -85,17 +85,17 @@ export default function LiveCommentSettings(props: Props) {
   return (
     <div className="app-root">
       <PageHeader
-        icon="forum"
+        icon="message-square"
         title={t("liveComment.title")}
         subtitle={t("liveComment.subtitle")}
         links={[
           {
-            icon: "grid_view",
+            icon: "table-2",
             label: t("liveComment.toolbar.epg"),
             onClick: props.onBack,
           },
           {
-            icon: "live_tv",
+            icon: "tv",
             label: t("watch.open"),
             onClick: props.onOpenWatch,
           },
@@ -114,13 +114,13 @@ export default function LiveCommentSettings(props: Props) {
           {props.mappings.length === 0 ? (
             <div className={styles.empty}>
               <span className={styles.emptyIcon}>
-                <Icon size={44}>forum</Icon>
+                <Icon name="message-square" size={44} />
               </span>
               <h2 className={styles.emptyTitle}>{t("liveComment.empty.title")}</h2>
               <p className={styles.emptyText}>{t("liveComment.empty.description")}</p>
               <div className={styles.emptyActions}>
                 <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                  <Icon size={16}>add</Icon>
+                  <Icon name="plus" size={16} />
                   {t("liveComment.add")}
                 </button>
                 <DefaultsButton
@@ -143,7 +143,7 @@ export default function LiveCommentSettings(props: Props) {
                   </p>
                 </div>
                 <button type="button" className={styles.addButton} onClick={props.onAdd}>
-                  <Icon size={16}>add</Icon>
+                  <Icon name="plus" size={16} />
                   {t("liveComment.add")}
                 </button>
               </div>

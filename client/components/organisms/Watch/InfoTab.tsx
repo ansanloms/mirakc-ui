@@ -48,7 +48,7 @@ export default function InfoTab({ program, service }: Props) {
           <span className={styles.ch}>{service.name}</span>
         </div>
         <div className={styles.row}>
-          <Icon size={17}>schedule</Icon>
+          <Icon name="clock" size={17} />
           <span>
             {dateLabel}
             {formatHm(program.startAt)} – {formatHm(program.startAt + program.duration)}

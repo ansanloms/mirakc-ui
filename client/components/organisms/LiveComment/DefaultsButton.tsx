@@ -74,7 +74,7 @@ export default function DefaultsButton(props: Props) {
         disabled={props.busy}
         onClick={() => setConfirming(true)}
       >
-        <Icon size={16}>download</Icon>
+        <Icon name="download" size={16} />
         {t("liveComment.defaults.button")}
       </button>
     </div>

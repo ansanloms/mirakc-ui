@@ -75,7 +75,7 @@ export default function CommentFeed({ comments, onVideo = false, showSource = fa
           onClick={jump}
           aria-label={t("watch.live.jumpToLatest")}
         >
-          <Icon size={19}>arrow_downward</Icon>
+          <Icon name="arrow-down" size={19} />
         </button>
       )}
     </div>

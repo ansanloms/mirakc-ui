@@ -1,16 +1,22 @@
-type Props = { children: string; size?: number | string; spin?: boolean };
+import { type IconName, icons } from "../../assets/images/icons/index.ts";
 
-export default function Icon({ children, size, spin }: Props) {
+type Props = {
+  /** Lucide のアイコン名 (kebab-case)。 */
+  name: IconName;
+  /** サイズ (px)。 */
+  size?: number;
+  spin?: boolean;
+};
+
+export default function Icon({ name, size = 20, spin }: Props) {
+  const Svg = icons[name];
   return (
-    <span
-      className={`material-symbols-outlined ${spin ? "animate-spin" : ""}`}
-      style={{
-        width: size ?? "auto",
-        fontSize: size ?? "auto",
-        fontVariationSettings: '"FILL" 0, "wght" 400, "GRAD" 0, "opsz" 48',
-      }}
-    >
-      {children}
-    </span>
+    <Svg
+      width={size}
+      height={size}
+      aria-hidden="true"
+      data-icon={name}
+      className={spin ? "animate-spin" : undefined}
+    />
   );
 }

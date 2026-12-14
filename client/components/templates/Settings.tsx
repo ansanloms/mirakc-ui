@@ -34,12 +34,12 @@ export default function Settings(props: Props) {
         subtitle={t("settings.subtitle")}
         links={[
           {
-            icon: "grid_view",
+            icon: "table-2",
             label: t("settings.epg"),
             onClick: props.onBack,
           },
           {
-            icon: "live_tv",
+            icon: "tv",
             label: t("watch.open"),
             onClick: props.onOpenWatch,
           },
@@ -59,11 +59,11 @@ export default function Settings(props: Props) {
             <button type="button" className={styles.card} onClick={props.onOpenKeywords}>
               <span className={styles.cardTop}>
                 <span className={styles.cardIcon}>
-                  <Icon size={20}>label</Icon>
+                  <Icon name="tag" size={20} />
                 </span>
                 <span className={styles.cardTitle}>{t("keyword.title")}</span>
                 <span className={styles.cardArrow}>
-                  <Icon size={18}>arrow_forward</Icon>
+                  <Icon name="arrow-right" size={18} />
                 </span>
               </span>
               <span className={styles.cardDesc}>{t("settings.cards.keyword.description")}</span>
@@ -72,11 +72,11 @@ export default function Settings(props: Props) {
             <button type="button" className={styles.card} onClick={props.onOpenNotification}>
               <span className={styles.cardTop}>
                 <span className={styles.cardIcon}>
-                  <Icon size={20}>notifications</Icon>
+                  <Icon name="bell" size={20} />
                 </span>
                 <span className={styles.cardTitle}>{t("notification.title")}</span>
                 <span className={styles.cardArrow}>
-                  <Icon size={18}>arrow_forward</Icon>
+                  <Icon name="arrow-right" size={18} />
                 </span>
               </span>
               <span className={styles.cardDesc}>
@@ -87,11 +87,11 @@ export default function Settings(props: Props) {
             <button type="button" className={styles.card} onClick={props.onOpenLiveComments}>
               <span className={styles.cardTop}>
                 <span className={styles.cardIcon}>
-                  <Icon size={20}>forum</Icon>
+                  <Icon name="message-square" size={20} />
                 </span>
                 <span className={styles.cardTitle}>{t("liveComment.title")}</span>
                 <span className={styles.cardArrow}>
-                  <Icon size={18}>arrow_forward</Icon>
+                  <Icon name="arrow-right" size={18} />
                 </span>
               </span>
               <span className={styles.cardDesc}>{t("settings.cards.liveComment.description")}</span>

@@ -109,14 +109,14 @@ export default function MappingCard(props: Props) {
         ) : (
           <>
             <IconButton
-              icon="edit"
+              icon="pencil"
               size={15}
               label={t("liveComment.card.edit")}
               disabled={props.disabled}
               onClick={props.onEdit}
             />
             <IconButton
-              icon="delete"
+              icon="trash-2"
               size={15}
               label={t("liveComment.card.remove")}
               className={styles.danger}
