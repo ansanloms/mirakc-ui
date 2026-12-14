@@ -2,9 +2,7 @@
 
 ## React / TanStack の hook 規約
 
-- **render body 内で `setState` を呼ばない**。`useEffect` に寄せる。理由: React のアンチパターン。
-- **リスト要素には `key` prop を必ず指定する**。`key={stableId}` を付ける。理由: 指定しないと、`Array.map()` で `<li>` 等を返すときに差分計算が狂う。
-- サーバー状態は `$api.useQuery`・`$api.useMutation`（TanStack Query, `client/lib/api/client.ts`）で扱い、`{ data, isPending, isError, error }` で分岐する。自前の loading・initialized フラグは持たない。mutation 後の再取得は `queryClient.invalidateQueries({ queryKey: ["get", "/x"] })`。
+- サーバー状態は `$api.useQuery`・`$api.useMutation`（TanStack Query, `client/lib/api/client.ts`）で扱う。分岐には `{ data, isPending, isError, error }` を使う。自前の loading・initialized フラグは持たない。mutation 後の再取得は `queryClient.invalidateQueries({ queryKey: ["get", "/x"] })`。
 - URL 状態は TanStack Router の `validateSearch` + `useNavigate` に寄せる。`history.pushState` の手書きはしない。
 - 非同期初期化の stale closure 対策には `useRef` を使う。`Player.tsx` の mpegts・aribb24 初期化では `destroyed` フラグと ref で cleanup タイミングを管理する。React StrictMode の double-effect（effect が 2 回走る）に注意し、cleanup を冪等にする。
 
@@ -21,11 +19,11 @@
 5. Response body を自前の `ReadableStream` でラップし `UnderlyingSource.cancel` を拾う
 6. Response body へ流す ffmpeg の stdout の読み取りエラー (`pull` の `catch`。client の切断で起きたものは 5 が処理済み)
 
-HEAD 要求では配信用の ffmpeg・tsreadex を起動しない。Hono は HEAD を GET の handler に回し、応答の body を読まず cancel もしないので、上の経路が一つも走らずに子プロセスが残るため。HEAD は mirakc に問い合わせないので、サービスが無い場合や mirakc の障害は HEAD では分からない。エンコーダの検出 (probe。timeout 付きで終わる) は HEAD でも GET と同じく走り、初回や検出に失敗した後は ffmpeg を起動する。`MIRAKC_URL` が不正な場合は GET と同じく 502 を、使えるエンコーダが無い場合は GET と同じく 503 を返す。
+HEAD 要求では配信用の ffmpeg・tsreadex を起動しない。Hono は HEAD を GET の handler に回し、応答の body を読まず cancel もしないので、上の経路が 1 つも走らずに子プロセスが残るため。HEAD は mirakc に問い合わせないので、サービスが無い場合や mirakc の障害は HEAD では分からない。エンコーダの検出 (probe。timeout 付きで終わる) は HEAD でも GET と同じく走り、初回や検出に失敗した後は ffmpeg を起動する。`MIRAKC_URL` が不正な場合は GET と同じく 502 を、使えるエンコーダが無い場合は GET と同じく 503 を返す。
 
 `cleanup` は SIGTERM を送り、3 秒後に生存していたら SIGKILL。
 
-`stderr` は `pipe` にして必ずログに吐くこと。`ignore` だと障害解析ができない。
+`stderr` は `pipe` にして必ずログに出力すること。`ignore` だと障害解析ができない。
 
 `spawn()` の起動失敗 (コマンドが無い等) は例外ではなく `error` イベントで届く。受け手が無いとプロセス全体が落ちるので、必ず受ける。stdin への書き込みで起きる EPIPE も同じ。
 
@@ -33,13 +31,13 @@ HEAD 要求では配信用の ffmpeg・tsreadex を起動しない。Hono は HE
 
 `ffmpeg -encoders` の文字列一致はデバイス有無を判定できないので誤検出する (Debian の ffmpeg pkg は `h264_v4l2m2m` をビルド済み。ただし `/dev/video*` が無ければ使えない)。
 
-対処: `ffmpeg -f lavfi -i color=... -c:v <encoder> -frames:v 10 -f null -` のような実エンコードテストを 5 秒程度の timeout 付きで走らせ、exit code で判定する。検出に失敗した結果 (`null`) はキャッシュしない。プロセス内で ffmpeg 再インストール等の復旧余地を残すためである。
+対処: 実エンコードテストを 5 秒程度の timeout 付きで走らせ、exit code で判定する。コマンドは `ffmpeg -f lavfi -i color=... -c:v <encoder> -frames:v 10 -f null -` のような形にする。検出に失敗した結果 (`null`) はキャッシュしない。プロセス内で ffmpeg 再インストール等の復旧余地を残すためである。
 
 ## mirakc まわりの運用知見
 
 - `/api/services/:id/stream?decode=1` は MPEG-2 Video のまま。ブラウザ (MSE・WebCodecs) では再生できないので、H.264 などへのトランスコード層を挟む必要がある。
 - mirakc の `post-filters` はリクエストごとにクエリで指定するので他クライアント (EPGStation 等) に影響しない。
-- tsreadex は ARIB 字幕 PES を ID3 timed-metadata に変換するツール。`aribb24.js` は mpegts.js の `TIMED_ID3_METADATA_ARRIVED` だけでなく `PES_PRIVATE_DATA_ARRIVED` 経由でも字幕を受けられるため、tsreadex 無しでも描画できる可能性がある (要実機検証)。
+- tsreadex は ARIB 字幕 PES を ID3 timed-metadata に変換するツール。`aribb24.js` は mpegts.js の `TIMED_ID3_METADATA_ARRIVED` だけでなく `PES_PRIVATE_DATA_ARRIVED` 経由でも字幕を受けられる。そのため、tsreadex 無しでも描画できる可能性がある (要実機検証)。
 
 ## Raspberry Pi 5 特有
 
@@ -53,15 +51,11 @@ HEAD 要求では配信用の ffmpeg・tsreadex を起動しない。Hono は HE
 
 ## 動作確認
 
-型チェック・lint・ユニットテストは、UI とストリームの挙動までは見ない。UI/ストリーム挙動を変えたら、ブラウザで目視すること。
+型チェック・lint・ユニットテストは UI とストリームの挙動までは見ない。UI・ストリームの挙動を変えたら、ブラウザで目視する。
 
-1. ホスト名経由のアクセス: Raspberry Pi 等のリモート環境で開発する場合は `VITE_ALLOWED_HOSTS` env を設定した上で `http://<host>:5173/` にブラウザでアクセス。
-2. ブラウザ DevTools で検証: 次のタブを観察する。
-   - Console タブ: エラー・警告
-   - Network タブ: API リクエストのステータス、ストリームの `Content-Type`
-   - Elements タブ: `<video>`・`<canvas>`
-3. サーバログの確認: `npm run dev` ではターミナル出力、`compose.yaml` で起動した場合は `docker compose logs app`。tsreadex・ffmpeg・encoder-probe の stderr は `[tsreadex]`・`[ffmpeg]`・`[encoder-probe <name>]` のプレフィックス付きで出る。
-4. サービスプロセスの確認: `pgrep -af 'ffmpeg|tsreadex'` でゾンビ子プロセスの有無を確認する。client 切断後も残っている場合はクリーンアップが効いていない。
+- リモート環境 (Raspberry Pi 等) で開発する場合は、`VITE_ALLOWED_HOSTS` を設定して `http://<host>:5173/` を開く。
+- tsreadex・ffmpeg・encoder-probe の stderr は、サーバログに `[tsreadex]`・`[ffmpeg]`・`[encoder-probe <name>]` のプレフィックス付きで出る。
+- client の切断後に `pgrep -af 'ffmpeg|tsreadex'` で子プロセスが残っていたら、cleanup が子プロセスを終了できていない。
 
 ## 既知の制限
 
