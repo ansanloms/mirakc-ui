@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import Settings from "./Settings.tsx";
 import { t } from "../../locales/i18n.ts";
 
@@ -8,8 +8,8 @@ function setup(override: Partial<Parameters<typeof Settings>[0]> = {}) {
     onOpenKeywords: vi.fn(),
     onOpenNotification: vi.fn(),
     onOpenLiveComments: vi.fn(),
-    onOpenWatch: vi.fn(),
-    onBack: vi.fn(),
+    colorScheme: "auto" as const,
+    onColorSchemeChange: vi.fn(),
     ...override,
   };
   return { ...render(<Settings {...props} />), props };
@@ -44,15 +44,24 @@ describe("Settings template", () => {
     expect(props.onOpenLiveComments).toHaveBeenCalledTimes(1);
   });
 
-  it("番組表へ戻るリンクで onBack が発火する", () => {
-    const { props } = setup();
-    fireEvent.click(screen.getByLabelText(t("settings.epg")));
-    expect(props.onBack).toHaveBeenCalledTimes(1);
+  it("配色の切替で選択中の値を示す", () => {
+    setup({ colorScheme: "dark" });
+    const group = screen.getByRole("group", { name: t("settings.display.theme") });
+    expect(
+      within(group)
+        .getByRole("button", { name: t("settings.display.themeOptions.dark") })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      within(group)
+        .getByRole("button", { name: t("settings.display.themeOptions.auto") })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
   });
 
-  it("視聴画面へのリンクで onOpenWatch が発火する", () => {
+  it("配色を選ぶと onColorSchemeChange が発火する", () => {
     const { props } = setup();
-    fireEvent.click(screen.getByLabelText(t("watch.open")));
-    expect(props.onOpenWatch).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: t("settings.display.themeOptions.light") }));
+    expect(props.onColorSchemeChange).toHaveBeenCalledWith("light");
   });
 });

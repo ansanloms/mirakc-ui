@@ -1,0 +1,35 @@
+@import url("../../assets/styles/media.css");
+
+.nav {
+  display: none;
+  flex: none;
+  height: var(--bottom-nav-height);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+
+  @media (--mobile) {
+    display: flex;
+  }
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--duration-fast);
+
+  &[aria-current="page"] {
+    color: var(--color-accent-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

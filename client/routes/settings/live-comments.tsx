@@ -121,9 +121,6 @@ function LiveCommentSettingsPage() {
       onRemove={async (mapping) => {
         await remove.mutateAsync(mapping);
       }}
-      onBackToSettings={() => navigate({ to: "/settings" })}
-      onOpenWatch={() => navigate({ to: "/watch" })}
-      onBack={() => navigate({ to: "/" })}
     >
       <Outlet />
     </LiveCommentSettingsTemplate>

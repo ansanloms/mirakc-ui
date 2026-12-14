@@ -3,7 +3,6 @@ import type { Preview } from "@storybook/react-vite";
 // SPA と同じグローバル CSS (CSS 変数 + light-dark トークン)。
 import "../client/assets/styles/palette.css";
 import "../client/assets/styles/general.css";
-import "../client/assets/styles/layout.css";
 
 const preview: Preview = {
   parameters: {

@@ -1,6 +1,7 @@
 import Icon from "../atoms/Icon.tsx";
-import PageHeader from "../organisms/PageHeader.tsx";
-import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
+import Segmented from "../atoms/Segmented.tsx";
+import SectionTitle from "../atoms/SectionTitle.tsx";
+import type { ColorScheme } from "../../lib/color-scheme.ts";
 import { t } from "../../locales/i18n.ts";
 import styles from "./Settings.module.css";
 
@@ -14,46 +15,43 @@ type Props = {
   /** 実況連携の設定 (/settings/live-comments) へ遷移する。 */
   onOpenLiveComments: () => void;
 
-  /** 番組表へ戻る。 */
-  onBack: () => void;
+  /** 選択中の配色。 */
+  colorScheme: ColorScheme;
 
-  /** 視聴画面 (/watch) へ遷移する。 */
-  onOpenWatch: () => void;
+  /** 配色を選び直す。 */
+  onColorSchemeChange: (scheme: ColorScheme) => void;
 };
 
 /**
- * 設定ポータル。各設定画面へのナビゲーションカードを並べる。
+ * 設定ポータル。表示 (配色) の選択と、各設定画面へのナビゲーションカードを並べる。
  * 今後 /settings/notification (通知設定) のカードを追加していく想定。
  */
 export default function Settings(props: Props) {
   return (
-    <div className="app-root">
-      <PageHeader
-        icon="settings"
-        title={t("settings.title")}
-        subtitle={t("settings.subtitle")}
-        links={[
-          {
-            icon: "table-2",
-            label: t("settings.epg"),
-            onClick: props.onBack,
-          },
-          {
-            icon: "tv",
-            label: t("watch.open"),
-            onClick: props.onOpenWatch,
-          },
-        ]}
-      >
-        <ColorSchemeToggle />
-      </PageHeader>
-
+    <>
       <main className={styles.page}>
         <div className={styles.pageInner}>
           <div className={styles.pageHead}>
             <h2 className={styles.pageTitle}>{t("settings.title")}</h2>
             <p className={styles.pageLead}>{t("settings.lead")}</p>
           </div>
+
+          <section className={styles.display}>
+            <SectionTitle>{t("settings.display.title")}</SectionTitle>
+            <div className={styles.displayRow}>
+              <span className={styles.displayLabel}>{t("settings.display.theme")}</span>
+              <Segmented
+                label={t("settings.display.theme")}
+                options={[
+                  { value: "auto", label: t("settings.display.themeOptions.auto") },
+                  { value: "light", label: t("settings.display.themeOptions.light") },
+                  { value: "dark", label: t("settings.display.themeOptions.dark") },
+                ]}
+                value={props.colorScheme}
+                onChange={props.onColorSchemeChange}
+              />
+            </div>
+          </section>
 
           <div className={styles.grid}>
             <button type="button" className={styles.card} onClick={props.onOpenKeywords}>
@@ -99,6 +97,6 @@ export default function Settings(props: Props) {
           </div>
         </div>
       </main>
-    </div>
+    </>
   );
 }

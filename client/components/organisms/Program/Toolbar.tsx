@@ -1,9 +1,6 @@
 import ProgramDatePicker from "../../molecules/Program/DatePicker.tsx";
 import ChannelTypeTabList from "../../molecules/Program/ChannelTypeTabList.tsx";
 import SearchTrigger from "../../molecules/Program/SearchTrigger.tsx";
-import IconButton from "../../atoms/IconButton.tsx";
-import ColorSchemeToggle from "../../../islands/ColorSchemeToggle.tsx";
-import { t } from "../../../locales/i18n.ts";
 import type { ChannelType } from "../../../lib/service.ts";
 import styles from "./Toolbar.module.css";
 
@@ -23,20 +20,14 @@ type Props = {
   /** 検索モーダルを開く。 */
   onOpenSearch: () => void;
 
-  /** 視聴画面 (/watch) を開く。 */
-  onOpenWatch: () => void;
-
-  /** 設定ポータル (/settings) を開く。キーワード自動録画もここから辿る。 */
-  onOpenSettings: () => void;
-
   /** 「今日」の基準時刻。日付ナビゲーションの起点に使う。テスト時に固定できるよう注入可能。 */
   now?: Temporal.ZonedDateTime;
 };
 
-/** 番組表ページ上部のツールバー。日付ナビ・channel type タブ・検索・テーマ切替を束ねる。 */
+/** 番組表ページ上部のツールバー。日付ナビ・channel type タブ・検索を束ねる。 */
 export default function ProgramToolbar(props: Props) {
   return (
-    <header className={styles.toolbar}>
+    <div className={styles.toolbar}>
       <ProgramDatePicker
         targetDate={props.targetDate}
         onChangeDate={props.onChangeDate}
@@ -47,17 +38,6 @@ export default function ProgramToolbar(props: Props) {
         onChangeChannelType={props.onChangeChannelType}
       />
       <SearchTrigger onOpen={props.onOpenSearch} />
-
-      <div className={styles.right}>
-        <IconButton icon="tv" variant="line" label={t("watch.open")} onClick={props.onOpenWatch} />
-        <IconButton
-          icon="settings"
-          variant="line"
-          label={t("settings.open")}
-          onClick={props.onOpenSettings}
-        />
-        <ColorSchemeToggle />
-      </div>
-    </header>
+    </div>
   );
 }

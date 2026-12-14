@@ -51,7 +51,6 @@ export default {
     {
       // 古い部品の一覧。部品を作り直す PR で、一覧から外す。
       files: [
-        "client/assets/styles/layout.css",
         "client/components/atoms/ChannelBadge.module.css",
         "client/components/atoms/Kbd.module.css",
         "client/components/atoms/Modal.module.css",
@@ -65,7 +64,6 @@ export default {
         "client/components/organisms/LiveComment/DefaultsButton.module.css",
         "client/components/organisms/LiveComment/MappingFormModal.module.css",
         "client/components/organisms/Notification/SaveBar.module.css",
-        "client/components/organisms/PageHeader.module.css",
         "client/components/organisms/Program/SearchModal.module.css",
         "client/components/organisms/Program/Table.module.css",
         "client/components/organisms/Watch/CommentFeed.module.css",

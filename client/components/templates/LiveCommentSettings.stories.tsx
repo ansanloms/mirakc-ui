@@ -3,11 +3,13 @@ import { t } from "../../locales/i18n.ts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import LiveCommentSettings from "./LiveCommentSettings.tsx";
 import { sampleChannelGroups } from "../../lib/fixtures.ts";
+import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 
 const meta = {
   title: "templates/LiveCommentSettings",
   component: LiveCommentSettings,
   parameters: { layout: "fullscreen" },
+  decorators: [withContentFrame, withRouter],
   args: {
     status: "ready",
     onRetry: () => {},
@@ -37,9 +39,6 @@ const meta = {
     onEdit: () => {},
     onToggle: () => Promise.resolve(),
     onRemove: () => Promise.resolve(),
-    onBackToSettings: () => {},
-    onBack: () => {},
-    onOpenWatch: () => {},
   },
 } satisfies Meta<typeof LiveCommentSettings>;
 

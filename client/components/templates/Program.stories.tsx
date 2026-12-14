@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramTemplate from "./Program.tsx";
 import ProgramSearchModal from "../organisms/Program/SearchModal.tsx";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
-import { withRouter } from "../../lib/storybook.tsx";
+import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 import { nowZoned, zonedFromEpochMs } from "../../lib/datetime.ts";
 import {
   DEMO_BASE_MS,
@@ -20,7 +20,7 @@ const meta = {
   title: "templates/Program",
   component: ProgramTemplate,
   parameters: { layout: "fullscreen" },
-  decorators: [withRouter],
+  decorators: [withContentFrame, withRouter],
   args: {
     services: sampleServices,
     programs: samplePrograms,
@@ -32,8 +32,6 @@ const meta = {
     onChangeChannelType: () => {},
     onSelectProgram: () => {},
     onOpenSearch: () => {},
-    onOpenWatch: () => {},
-    onOpenSettings: () => {},
   },
 } satisfies Meta<typeof ProgramTemplate>;
 

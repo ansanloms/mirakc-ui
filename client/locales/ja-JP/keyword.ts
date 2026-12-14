@@ -1,11 +1,6 @@
 export default {
   title: "キーワード自動録画",
-  subtitle: "条件に一致する番組を自動で録画予約します。",
   loadFailed: "キーワード録画を取得できません",
-  toolbar: {
-    settings: "設定へ",
-    epg: "番組表へ",
-  },
   head: {
     title: "登録済みキーワード",
     summary:

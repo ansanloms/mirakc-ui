@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import WatchTemplate from "./Watch.tsx";
-import { withRouter } from "../../lib/storybook.tsx";
+import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 import type { components } from "../../lib/api/schema.d.ts";
 import {
   DEMO_BASE_MS,
@@ -49,10 +49,8 @@ const meta = {
   title: "templates/Watch",
   component: WatchTemplate,
   parameters: { layout: "fullscreen" },
-  decorators: [withRouter],
+  decorators: [withContentFrame, withRouter],
   args: {
-    onBack: () => {},
-    onOpenSettings: () => {},
     streamUrl: undefined,
     audioTrackIndex: 0,
     onAudioTrackChange: () => {},
