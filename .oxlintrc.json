@@ -10,7 +10,6 @@
     "**/dist/**",
     "client/routeTree.gen.ts",
     "client/lib/api/schema.d.ts",
-    "server/lib/api/internal-schemas.ts",
     "node_modules/**",
     "storybook-static/**",
     "coverage/**"

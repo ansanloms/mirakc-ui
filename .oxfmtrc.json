@@ -1,9 +1,4 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": [
-    "client/routeTree.gen.ts",
-    "client/lib/api/schema.d.ts",
-    "server/lib/api/internal-schemas.ts",
-    "package-lock.json"
-  ]
+  "ignorePatterns": ["client/routeTree.gen.ts", "client/lib/api/schema.d.ts", "package-lock.json"]
 }

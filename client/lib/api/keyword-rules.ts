@@ -3,16 +3,19 @@
  *
  * このエンドポイントは mirakc ではなく mirakc-ui 自身の Hono が提供するため、
  * mirakc の OpenAPI から生成する $api (openapi-react-query) には含まれない。
- * 素の fetch を薄くラップする。型は docs/api の OpenAPI から
- * `npm run generate:internal` で生成した JSON Schema 定数
- * (server/lib/api/internal-schemas.ts) を単一ソースとし、server と同じく
- * json-schema-to-ts の FromSchema で導出する。
+ * 素の fetch を薄くラップする。型は server/lib/keyword-rules.ts (valibot
+ * スキーマ由来) を単一ソースとする。ただし KeywordRuleInput だけは
+ * server/lib/schemas/keyword-rules.ts の入力スキーマの v.InferInput で、
+ * server の同名の型とは既定値つきのキーの必須/任意が違う (こちらは省略できる)。
  */
-import type { FromSchema } from "json-schema-to-ts";
-import type { internalSchemas } from "../../../server/lib/api/internal-schemas.ts";
+import type * as v from "valibot";
+import type { KeywordRule } from "../../../server/lib/keyword-rules.ts";
+import type { keywordRuleInputSchema } from "../../../server/lib/schemas/keyword-rules.ts";
 
-export type KeywordRule = FromSchema<(typeof internalSchemas)["KeywordRule"]>;
-export type KeywordRuleInput = FromSchema<(typeof internalSchemas)["KeywordRuleInput"]>;
+/** 既定値つきのキー (channels / genres / enabled) は省略できる。 */
+export type KeywordRuleInput = v.InferInput<typeof keywordRuleInputSchema>;
+
+export type { KeywordRule };
 
 const BASE_PATH = "/api/keyword-rules";
 

@@ -2,15 +2,12 @@
  * ntfy 通知設定 API (/api/notification-settings) のクライアント。
  *
  * mirakc-ui 自身の Hono が提供するため $api (mirakc の OpenAPI 由来) には
- * 含まれない。素の fetch を薄くラップする。型は docs/api の OpenAPI から
- * `npm run generate:internal` で生成した JSON Schema 定数
- * (server/lib/api/internal-schemas.ts) を単一ソースとし、server と同じく
- * json-schema-to-ts の FromSchema で導出する。
+ * 含まれない。素の fetch を薄くラップする。型は
+ * server/lib/notification-settings.ts (valibot スキーマ由来) を単一ソースとする。
  */
-import type { FromSchema } from "json-schema-to-ts";
-import type { internalSchemas } from "../../../server/lib/api/internal-schemas.ts";
+import type { NotificationSettings } from "../../../server/lib/notification-settings.ts";
 
-export type NotificationSettings = FromSchema<(typeof internalSchemas)["NotificationSettings"]>;
+export type { NotificationSettings };
 
 const BASE_PATH = "/api/notification-settings";
 

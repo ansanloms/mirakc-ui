@@ -85,12 +85,3 @@ jobs:
 
       - name: Test
         run: npm test
-
-      # server/lib/api/internal-schemas.ts が docs/api の OpenAPI から再生成した内容と一致すること
-      - name: Generate server schemas
-        run: |
-          npm run bundle:json
-          npm run emit-server-schemas -- ../../server/lib/api/internal-schemas.ts
-
-      - name: Check for uncommitted changes
-        run: git diff --exit-code

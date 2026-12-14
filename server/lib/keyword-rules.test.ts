@@ -202,11 +202,77 @@ test("isKeywordRule: 壊れた値は除外する", () => {
     // 範囲外ジャンル (minimum / maximum はアサーションとして効く)。
     { ...rule(), genres: [16] },
     { ...rule(), genres: [-1] },
-    // format 違反 (@cfworker は format も検証する)。
+    // format 違反 (スキーマは uuid / date-time の format も検証する)。
     { ...rule(), id: "r1" }, // uuid でない
     { ...rule(), from: "2026-01-01" }, // RFC 3339 date-time でない (旧 YYYY-MM-DD)
   ];
   for (const value of broken) {
     assert.deepStrictEqual(isKeywordRule(value), false, JSON.stringify(value));
   }
+});
+
+// date-time の受理範囲: 区切りは T か空白、オフセット (Z か ±hh:mm / ±hhmm / ±hh) が必須。
+// 小文字の t / z とうるう秒は拒否する。
+const ACCEPTED_DATE_TIMES = [
+  "2026-01-01T00:00:00Z",
+  "2026-01-01 00:00:00Z", // 区切りは空白でもよい
+  "2026-01-01T00:00:00.123+09:00",
+  "2026-01-01T00:00:00+0900", // コロン無しのオフセット
+  "2026-01-01T00:00:00+09", // 時のみのオフセット
+];
+const REJECTED_DATE_TIMES = [
+  "2026-01-01t00:00:00z", // 小文字の t / z
+  "2026-01-01T23:59:60Z", // うるう秒
+  "2026-01-01T00:00:00", // オフセット必須
+  "2026-01-01",
+];
+
+test("isKeywordRule: date-time の受理範囲", () => {
+  for (const from of ACCEPTED_DATE_TIMES) {
+    assert.deepStrictEqual(isKeywordRule({ ...rule(), from }), true, from);
+  }
+  for (const from of REJECTED_DATE_TIMES) {
+    assert.deepStrictEqual(isKeywordRule({ ...rule(), from }), false, from);
+  }
+});
+
+test("isKeywordRule: スキーマを通っても Temporal で解釈できない from / to は除外する", () => {
+  // 実在しない日付と、オフセット前の空白。期間判定が飛んで全期間に一致するのを防ぐ。
+  for (const value of ["2026-02-30T00:00:00Z", "2026-01-01 00:00:00 +09:00"]) {
+    assert.deepStrictEqual(isKeywordRule({ ...rule(), from: value }), false, `from: ${value}`);
+    assert.deepStrictEqual(isKeywordRule({ ...rule(), to: value }), false, `to: ${value}`);
+  }
+});
+
+test("parseKeywordRuleInput: date-time の構造検証は同じ受理範囲", () => {
+  // 受理側は後段の Temporal 検証を通る値だけで確かめる (構造検証を通ったことが目的)。
+  for (const from of ["2026-01-01T00:00:00Z", "2026-01-01T00:00:00.123+09:00"]) {
+    assert.deepStrictEqual(parseKeywordRuleInput({ keyword: "x", from }).ok, true, from);
+  }
+  for (const from of REJECTED_DATE_TIMES) {
+    assert.deepStrictEqual(parseKeywordRuleInput({ keyword: "x", from }).ok, false, from);
+  }
+});
+
+test("isKeywordRule: uuid は version と variant を見る", () => {
+  // v4 は大文字でも受理する。
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "F47AC10B-58CC-4372-A567-0E02B2C3D479" }),
+    true,
+  );
+  // variant が [89ab] でない。
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "f47ac10b-58cc-4372-c567-0e02b2c3d479" }),
+    false,
+  );
+  // version が 1〜8 でない。
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "f47ac10b-58cc-0372-a567-0e02b2c3d479" }),
+    false,
+  );
+  // ハイフン無し。
+  assert.deepStrictEqual(
+    isKeywordRule({ ...rule(), id: "f47ac10b58cc4372a5670e02b2c3d479" }),
+    false,
+  );
 });

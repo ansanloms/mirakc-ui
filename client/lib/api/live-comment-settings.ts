@@ -3,19 +3,22 @@
  *
  * このエンドポイントは mirakc ではなく mirakc-ui 自身の Hono が提供するため、
  * mirakc の OpenAPI から生成する $api (openapi-react-query) には含まれない。
- * 素の fetch を薄くラップする。型は docs/api の OpenAPI から
- * `npm run generate:internal` で生成した JSON Schema 定数
- * (server/lib/api/internal-schemas.ts) を単一ソースとし、server と同じく
- * json-schema-to-ts の FromSchema で導出する (keyword-rules クライアントと同形)。
+ * 素の fetch を薄くラップする。型は server/lib/live-comment-settings.ts
+ * (valibot スキーマ由来) を単一ソースとする。ただし LiveCommentMappingInput だけは
+ * server/lib/schemas/live-comment-settings.ts の入力スキーマの v.InferInput で、
+ * server の同名の型とは既定値つきのキーの必須/任意が違う (こちらは省略できる)。
  */
-import type { FromSchema } from "json-schema-to-ts";
-import type { internalSchemas } from "../../../server/lib/api/internal-schemas.ts";
+import type * as v from "valibot";
+import type {
+  LiveCommentAssignment,
+  LiveCommentMapping,
+} from "../../../server/lib/live-comment-settings.ts";
+import type { liveCommentMappingInputSchema } from "../../../server/lib/schemas/live-comment-settings.ts";
 
-export type LiveCommentAssignment = FromSchema<(typeof internalSchemas)["LiveCommentAssignment"]>;
-export type LiveCommentMapping = FromSchema<(typeof internalSchemas)["LiveCommentMapping"]>;
-export type LiveCommentMappingInput = FromSchema<
-  (typeof internalSchemas)["LiveCommentMappingInput"]
->;
+/** 既定値つきのキー (assignments / enabled) は省略できる。 */
+export type LiveCommentMappingInput = v.InferInput<typeof liveCommentMappingInputSchema>;
+
+export type { LiveCommentAssignment, LiveCommentMapping };
 
 const BASE_PATH = "/api/live-comment-settings";
 

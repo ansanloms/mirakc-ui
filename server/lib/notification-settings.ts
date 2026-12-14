@@ -6,9 +6,12 @@
  * される (server/lib/keyword-rules.ts と同じ共有パターン)。永続化は
  * server/store/notification-settings.ts (SQLite) が担う。
  */
-import type { FromSchema } from "json-schema-to-ts";
-import { internalSchemas } from "./api/internal-schemas.ts";
-import { matchesSchema, schemaErrorOf } from "./api/validate.ts";
+import * as v from "valibot";
+import { issueMessage } from "./schemas/common.ts";
+import {
+  notificationSettingsSchema,
+  requestPutNotificationSettingsSchema,
+} from "./schemas/notification-settings.ts";
 
 /**
  * 通知イベントのトグルキー (表示順)。
@@ -25,13 +28,13 @@ export const NOTIFICATION_EVENT_KEYS = [
 export type NotificationEventKey = (typeof NOTIFICATION_EVENT_KEYS)[number];
 
 /**
- * 通知設定。docs/api の OpenAPI から生成した component schema
- * (internal-schemas.ts) を型の単一ソースとする。通知先 (ntfy の url / token、
+ * 通知設定。schemas/notification-settings.ts の valibot スキーマを型の
+ * 単一ソースとする。通知先 (ntfy の url / token、
  * Discord の discordWebhookUrl) と onSchedule / onStart / onEnd / onFail /
  * onRemove のトグルを持つ。トグルは通知先で共有し、ON のイベントを設定済みの
  * 全通知先へ送る。
  */
-export type NotificationSettings = FromSchema<(typeof internalSchemas)["NotificationSettings"]>;
+export type NotificationSettings = v.InferOutput<typeof notificationSettingsSchema>;
 
 /** 未保存時の既定値。通知はすべて無効。 */
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
@@ -156,45 +159,18 @@ export function hasEnabledDestination(
 
 export type ParseResult = { ok: true; input: NotificationSettings } | { ok: false; error: string };
 
-/** value が NotificationSettings スキーマに適合するかを判定する型ガード。 */
-function isNotificationSettings(value: unknown): value is NotificationSettings {
-  return matchesSchema("NotificationSettings", value);
-}
-
 /**
- * API 入力をバリデーションして正規化する。url / token / discordWebhookUrl は
- * trim、トグルは未指定なら false。イベントが 1 つでも有効なら通知先 (ntfy URL
- * か Discord Webhook) が少なくとも 1 つ必須。各 URL は非空なら (イベントがすべて
- * 無効でも) 形式を検証し、壊れた URL の保存を防ぐ。
+ * 構造検証済みの入力を正規化する。url / token / discordWebhookUrl は trim。
+ * イベントが 1 つでも有効なら通知先 (ntfy URL か Discord Webhook) が少なくとも
+ * 1 つ必須。各 URL は非空なら (イベントがすべて無効でも) 形式を検証し、壊れた
+ * URL の保存を防ぐ。
  */
-export function parseNotificationSettingsInput(value: unknown): ParseResult {
-  // OpenAPI スキーマは全トグルと discordWebhookUrl を required にしているため、
-  // 未指定のトグルを false、discordWebhookUrl を "" で補ってから構造検証する
-  // (未指定は無効という既定の挙動を保つ)。
-  let candidate: unknown = value;
-  if (typeof value === "object" && value !== null) {
-    const copy: Record<string, unknown> = { ...value };
-    for (const key of NOTIFICATION_EVENT_KEYS) {
-      if (copy[key] === undefined) {
-        copy[key] = false;
-      }
-    }
-    if (copy.discordWebhookUrl === undefined) {
-      copy.discordWebhookUrl = "";
-    }
-    candidate = copy;
-  }
-
-  if (!isNotificationSettings(candidate)) {
-    return {
-      ok: false,
-      error: schemaErrorOf("NotificationSettings", candidate),
-    };
-  }
-
-  const url = candidate.url.trim();
-  const discordWebhookUrl = candidate.discordWebhookUrl.trim();
-  const anyEvent = NOTIFICATION_EVENT_KEYS.some((key) => candidate[key]);
+export function refineNotificationSettingsInput(
+  value: v.InferOutput<typeof requestPutNotificationSettingsSchema>,
+): ParseResult {
+  const url = value.url.trim();
+  const discordWebhookUrl = value.discordWebhookUrl.trim();
+  const anyEvent = NOTIFICATION_EVENT_KEYS.some((key) => value[key]);
   if (anyEvent && url === "" && discordWebhookUrl === "") {
     return {
       ok: false,
@@ -215,13 +191,25 @@ export function parseNotificationSettingsInput(value: unknown): ParseResult {
     ok: true,
     input: {
       url,
-      token: candidate.token.trim(),
+      token: value.token.trim(),
       discordWebhookUrl,
-      onSchedule: candidate.onSchedule,
-      onStart: candidate.onStart,
-      onEnd: candidate.onEnd,
-      onFail: candidate.onFail,
-      onRemove: candidate.onRemove,
+      onSchedule: value.onSchedule,
+      onStart: value.onStart,
+      onEnd: value.onEnd,
+      onFail: value.onFail,
+      onRemove: value.onRemove,
     },
   };
+}
+
+/**
+ * API 入力を valibot スキーマ (schemas/notification-settings.ts) で構造検証し、
+ * refineNotificationSettingsInput で正規化する。トグルは未指定なら false。
+ */
+export function parseNotificationSettingsInput(value: unknown): ParseResult {
+  const parsed = v.safeParse(requestPutNotificationSettingsSchema, value);
+  if (!parsed.success) {
+    return { ok: false, error: issueMessage(parsed.issues) };
+  }
+  return refineNotificationSettingsInput(parsed.output);
 }
