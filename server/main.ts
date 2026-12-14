@@ -106,7 +106,7 @@ const testNotification = (): NotificationPayload => ({
 });
 // 実況コメントの SSE 中継 (視聴画面の実況タブ)。取得元はプラッガブルで、
 // ニコ生 (本家ニコニコ実況、NDGR) と NX-Jikkyo を束ねる。各取得元のチャンネル
-// ID 解決は購読のたびに実況連携設定 (/settings/live-comments) を KV から読むため、
+// ID 解決は購読のたびに実況コメントの設定 (/settings) を KV から読むため、
 // 保存後の反映に再起動は不要。対象チャンネル (MirakurunChannel.channel) に一致する
 // 有効なエントリから取得元の channelId を引く。未登録なら null = 実況非対応
 // (組み込みフォールバックは廃止。デフォルトは設定画面の一括登録で KV へ入れる)。

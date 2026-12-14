@@ -1,7 +1,5 @@
 export default {
-  title: "通知設定",
-  lead: "録画の開始・終了などを Discord のチャンネルへ送信します。通知を受け取りたいイベントを有効にしてください。",
-  loadFailed: "通知設定を取得できません",
+  title: "通知",
   discord: {
     title: "Discord",
     url: "Discord の Webhook URL",

@@ -6,6 +6,7 @@ import SettingsTemplate from "./Settings.tsx";
 import WatchTemplate from "./Watch.tsx";
 import KeywordRulesTemplate from "./KeywordRules.tsx";
 import Toast from "../molecules/Toast.tsx";
+import settingsMeta from "./Settings.stories.tsx";
 import watchMeta from "./Watch.stories.tsx";
 import keywordRulesMeta from "./KeywordRules.stories.tsx";
 import type { ColorScheme } from "../../lib/color-scheme.ts";
@@ -43,10 +44,8 @@ export const Settings: Story = {
     return (
       <AppShell {...args}>
         <SettingsTemplate
-          onOpenNotification={() => {}}
-          onOpenLiveComments={() => {}}
-          colorScheme={scheme}
-          onColorSchemeChange={setScheme}
+          {...(settingsMeta.args as ComponentProps<typeof SettingsTemplate>)}
+          display={{ colorScheme: scheme, onColorSchemeChange: setScheme }}
         />
       </AppShell>
     );

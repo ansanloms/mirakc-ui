@@ -34,9 +34,9 @@ function EditLiveCommentMappingModal() {
 
   const mapping = (mappings.data ?? []).find((m) => m.id === id);
 
-  const close = () => navigate({ to: "/settings/live-comments" });
+  const close = () => navigate({ to: "/settings" });
 
-  // 読み込み完了後も対象が無い (削除済み等) なら一覧へ戻す。
+  // 読み込み完了後も対象が無い (削除済み等) なら設定のページへ戻す。
   useEffect(() => {
     if (!mappings.isPending && mapping === undefined) {
       close();
