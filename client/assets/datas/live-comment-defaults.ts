@@ -14,8 +14,8 @@
  *   (旧 server/lib/comments/jikkyo.ts の NICOLIVE_CHANNEL_ID_OF より)
  *
  * 地域は取得元ごとに分ける。両方を登録すると、取得元をまたぐ重複排除が無いため
- * 同じコメントが 2 件並ぶ。地域を増やすときは、局の表(KANTO_STATIONS 相当)を足し、
- * そこから取得元ごとの地域を作って LIVE_COMMENT_DEFAULT_REGIONS に並べる。
+ * 同じコメントが 2 件並ぶ。地域を増やすときは LIVE_COMMENT_DEFAULT_REGIONS に
+ * 取得元ごとの要素を足す。
  */
 import type { LiveCommentSourceId } from "../../../server/lib/live-comment-settings.ts";
 
@@ -37,34 +37,35 @@ export type LiveCommentDefaultRegion = {
   mappings: LiveCommentDefaultMapping[];
 };
 
-/** 関東の局の表。[channel, ニコ生の ID, NX-Jikkyo の ID]。 */
-const KANTO_STATIONS: [channel: string, nicolive: string, nxJikkyo: string][] = [
-  ["27", "ch2646436", "jk1"], // NHK総合
-  ["26", "ch2646437", "jk2"], // NHK Eテレ
-  ["25", "ch2646438", "jk4"], // 日本テレビ
-  ["24", "ch2646439", "jk5"], // テレビ朝日
-  ["22", "ch2646440", "jk6"], // TBS
-  ["23", "ch2646441", "jk7"], // テレビ東京
-  ["21", "ch2646442", "jk8"], // フジテレビ
-  ["16", "ch2646485", "jk9"], // TOKYO MX
-  ["BS15_0", "ch2647992", "jk101"], // NHK BS
-];
-
 export const LIVE_COMMENT_DEFAULT_REGIONS: LiveCommentDefaultRegion[] = [
   {
     id: "kanto-nicolive",
     label: "関東 (ニコ生)",
-    mappings: KANTO_STATIONS.map(([channel, nicolive]) => ({
-      channel,
-      assignments: [{ source: "nicolive", channelId: nicolive }],
-    })),
+    mappings: [
+      { channel: "27", assignments: [{ source: "nicolive", channelId: "ch2646436" }] }, // NHK総合
+      { channel: "26", assignments: [{ source: "nicolive", channelId: "ch2646437" }] }, // NHK Eテレ
+      { channel: "25", assignments: [{ source: "nicolive", channelId: "ch2646438" }] }, // 日本テレビ
+      { channel: "24", assignments: [{ source: "nicolive", channelId: "ch2646439" }] }, // テレビ朝日
+      { channel: "22", assignments: [{ source: "nicolive", channelId: "ch2646440" }] }, // TBS
+      { channel: "23", assignments: [{ source: "nicolive", channelId: "ch2646441" }] }, // テレビ東京
+      { channel: "21", assignments: [{ source: "nicolive", channelId: "ch2646442" }] }, // フジテレビ
+      { channel: "16", assignments: [{ source: "nicolive", channelId: "ch2646485" }] }, // TOKYO MX
+      { channel: "BS15_0", assignments: [{ source: "nicolive", channelId: "ch2647992" }] }, // NHK BS
+    ],
   },
   {
     id: "kanto-nx-jikkyo",
     label: "関東 (NX-Jikkyo)",
-    mappings: KANTO_STATIONS.map(([channel, , nxJikkyo]) => ({
-      channel,
-      assignments: [{ source: "nx-jikkyo", channelId: nxJikkyo }],
-    })),
+    mappings: [
+      { channel: "27", assignments: [{ source: "nx-jikkyo", channelId: "jk1" }] }, // NHK総合
+      { channel: "26", assignments: [{ source: "nx-jikkyo", channelId: "jk2" }] }, // NHK Eテレ
+      { channel: "25", assignments: [{ source: "nx-jikkyo", channelId: "jk4" }] }, // 日本テレビ
+      { channel: "24", assignments: [{ source: "nx-jikkyo", channelId: "jk5" }] }, // テレビ朝日
+      { channel: "22", assignments: [{ source: "nx-jikkyo", channelId: "jk6" }] }, // TBS
+      { channel: "23", assignments: [{ source: "nx-jikkyo", channelId: "jk7" }] }, // テレビ東京
+      { channel: "21", assignments: [{ source: "nx-jikkyo", channelId: "jk8" }] }, // フジテレビ
+      { channel: "16", assignments: [{ source: "nx-jikkyo", channelId: "jk9" }] }, // TOKYO MX
+      { channel: "BS15_0", assignments: [{ source: "nx-jikkyo", channelId: "jk101" }] }, // NHK BS
+    ],
   },
 ];
