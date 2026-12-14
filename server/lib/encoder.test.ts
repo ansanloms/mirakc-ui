@@ -48,10 +48,11 @@ test("buildHwDeviceArgs: h264_vaapi だけがデバイスを指定する", () =>
 });
 
 test("buildVideoFilter: エンコーダごとのフィルタ列", () => {
-  const base = "yadif=mode=0:parity=-1:deint=1,scale=-2:720";
-  assert.deepStrictEqual(buildVideoFilter("libx264", "-2:720"), base);
-  assert.deepStrictEqual(buildVideoFilter("h264_v4l2m2m", "-2:720"), `${base},format=yuv420p`);
-  assert.deepStrictEqual(buildVideoFilter("h264_vaapi", "-2:720"), `${base},format=nv12,hwupload`);
+  const scale = "-2:'min(ih,720)'";
+  const base = `yadif=mode=0:parity=-1:deint=1,scale=${scale}`;
+  assert.deepStrictEqual(buildVideoFilter("libx264", scale), base);
+  assert.deepStrictEqual(buildVideoFilter("h264_v4l2m2m", scale), `${base},format=yuv420p`);
+  assert.deepStrictEqual(buildVideoFilter("h264_vaapi", scale), `${base},format=nv12,hwupload`);
 });
 
 test("resolveEncoderCandidates: 未設定・空文字・未知の値は自動検出の順序", () => {
@@ -98,6 +99,12 @@ test("qualitySettings: 各画質に scale と bitrate が定義されている",
     assert.deepStrictEqual(typeof qualitySettings[q].scale, "string");
     assert.deepStrictEqual(typeof qualitySettings[q].bitrate, "string");
   }
+});
+
+test("qualitySettings: scale はプリセットを高さの上限にし、それ未満のソースを拡大しない", () => {
+  assert.deepStrictEqual(qualitySettings["480p"].scale, "-2:'min(ih,480)'");
+  assert.deepStrictEqual(qualitySettings["720p"].scale, "-2:'min(ih,720)'");
+  assert.deepStrictEqual(qualitySettings["1080p"].scale, "-2:'min(ih,1080)'");
 });
 
 test("bitrateToBps: 全画質と音声のビットレートが正の整数になり、解釈できない値は投げる", () => {

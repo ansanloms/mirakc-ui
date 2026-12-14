@@ -18,10 +18,11 @@ export type EncoderName = "h264_vaapi" | "h264_v4l2m2m" | "libx264";
  */
 const VAAPI_DEVICE = "/dev/dri/renderD128";
 
+// プリセットは出力の高さの上限で、ソースがそれ以下なら拡大しない。
 export const qualitySettings: Record<Quality, { scale: string; bitrate: string }> = {
-  "480p": { scale: "-2:480", bitrate: "1000k" },
-  "720p": { scale: "-2:720", bitrate: "2000k" },
-  "1080p": { scale: "-2:1080", bitrate: "3500k" },
+  "480p": { scale: "-2:'min(ih,480)'", bitrate: "1000k" },
+  "720p": { scale: "-2:'min(ih,720)'", bitrate: "2000k" },
+  "1080p": { scale: "-2:'min(ih,1080)'", bitrate: "3500k" },
 };
 
 /** ffmpeg の `-b:a` に渡す音声のビットレート。 */
