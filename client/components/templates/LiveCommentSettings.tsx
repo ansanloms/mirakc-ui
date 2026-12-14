@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
-import type { ChannelGroup } from "../../lib/service.ts";
+import { type ChannelGroup, sortChannelGroups } from "../../lib/service.ts";
 import Icon from "../atoms/Icon.tsx";
 import PageHeader from "../organisms/PageHeader.tsx";
 import MappingCard from "../organisms/LiveComment/MappingCard.tsx";
@@ -66,11 +66,21 @@ export default function LiveCommentSettings(props: Props) {
 
   const enabledCount = props.mappings.filter((m) => m.enabled).length;
 
-  // 表示は channel の昇順。数値混じり ("9" < "16") と BS ("BS15_0") を素直に
-  // 並べるため numeric 比較を使う。
-  const sorted = [...props.mappings].sort((a, b) =>
-    a.channel.localeCompare(b.channel, undefined, { numeric: true }),
+  // 表示は選局番号順。サービスが引けない行は末尾に置き、channel の昇順で並べる。
+  // 数値混じり ("9" < "16") と BS ("BS15_0") を素直に並べるため numeric 比較を使う。
+  const rankOf = new Map(
+    sortChannelGroups(props.channels.filter((channel) => channel.services.length > 0)).map(
+      (channel, index) => [channel.id, index] as const,
+    ),
   );
+  const sorted = [...props.mappings].sort((a, b) => {
+    const rankA = rankOf.get(a.channel) ?? Number.POSITIVE_INFINITY;
+    const rankB = rankOf.get(b.channel) ?? Number.POSITIVE_INFINITY;
+    if (rankA !== rankB) {
+      return rankA < rankB ? -1 : 1;
+    }
+    return a.channel.localeCompare(b.channel, undefined, { numeric: true });
+  });
 
   return (
     <div className="app-root">
