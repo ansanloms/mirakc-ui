@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import WatchPlayer from "./Player.tsx";
+import styles from "./Player.module.css";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
 
@@ -115,5 +116,163 @@ describe("WatchPlayer", () => {
     const playSpy = vi.spyOn(video!, "play").mockResolvedValue(undefined);
     fireEvent.pause(video!);
     expect(playSpy).toHaveBeenCalled();
+  });
+
+  describe("controls の自動非表示", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const setup = () => {
+      vi.useFakeTimers();
+      const { container } = render(<WatchPlayer {...baseProps()} />);
+      const player = container.querySelector(`.${styles.player}`) as HTMLElement;
+      const visible = () => player.classList.contains(styles.controlsVisible);
+      return { player, visible };
+    };
+
+    it("ポインタを動かすと表示され、2600ms 後に隠れる", () => {
+      const { player, visible } = setup();
+      expect(visible()).toBe(false);
+
+      fireEvent.pointerMove(player);
+      expect(visible()).toBe(true);
+
+      act(() => {
+        vi.advanceTimersByTime(2599);
+      });
+      expect(visible()).toBe(true);
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(visible()).toBe(false);
+    });
+
+    it("メニューを開いている間は隠れず、閉じると 2600ms 後に隠れる", () => {
+      const { player, visible } = setup();
+      fireEvent.pointerMove(player);
+      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(visible()).toBe(true);
+
+      // メニューを開いたままポインタを動かしても隠れない。
+      fireEvent.pointerMove(player);
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(visible()).toBe(true);
+
+      // トリガーを再度押してメニューを閉じる。
+      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+      act(() => {
+        vi.advanceTimersByTime(2599);
+      });
+      expect(visible()).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(visible()).toBe(false);
+    });
+
+    it("マウスがプレイヤーの外へ出るとすぐ隠れる", () => {
+      const { player, visible } = setup();
+      fireEvent.pointerMove(player);
+      expect(visible()).toBe(true);
+
+      fireEvent.pointerLeave(player, { pointerType: "mouse" });
+      expect(visible()).toBe(false);
+    });
+
+    it("メニューを開いたままマウスが外へ出ると、メニューが閉じてすぐ隠れる", () => {
+      const { player, visible } = setup();
+      fireEvent.pointerMove(player);
+      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+
+      fireEvent.pointerLeave(player, { pointerType: "mouse" });
+      expect(visible()).toBe(false);
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeNull();
+
+      // 閉じた後にタイマーが再表示や残留を起こさない。
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(visible()).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("メニューの外を押すとメニューが閉じ、2600ms 後に隠れる", () => {
+      const { player, visible } = setup();
+      fireEvent.pointerMove(player);
+      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+
+      fireEvent.pointerDown(player);
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(2599);
+      });
+      expect(visible()).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(visible()).toBe(false);
+    });
+
+    it("メニュー内の項目やトリガーを押しても、外側押下の経路では閉じない", () => {
+      const { player } = setup();
+      fireEvent.pointerMove(player);
+      const trigger = screen.getByRole("button", { name: t("watch.audio.label") });
+      fireEvent.click(trigger);
+
+      fireEvent.pointerDown(trigger);
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+      fireEvent.pointerDown(screen.getByText(`${t("watch.audio.sub")} (eng)`));
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+    });
+
+    it("マウスがコントロールの上にある間は隠れず、出ると 2600ms 後に隠れる", () => {
+      const { player, visible } = setup();
+      const controls = player.querySelector(`.${styles.controls}`) as HTMLElement;
+      fireEvent.pointerMove(player);
+      fireEvent.pointerEnter(controls, { pointerType: "mouse" });
+
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(visible()).toBe(true);
+
+      // コントロール上で動かしてもタイマーは張られない。
+      fireEvent.pointerMove(controls, { pointerType: "mouse" });
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(visible()).toBe(true);
+
+      // relatedTarget を指定しないと React は枠の外へ出たとみなし、player の leave も発火する。
+      fireEvent.pointerLeave(controls, { pointerType: "mouse", relatedTarget: player });
+      act(() => {
+        vi.advanceTimersByTime(2599);
+      });
+      expect(visible()).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(visible()).toBe(false);
+    });
+
+    it("ボタンを押したまま外へ出ても、メニューが閉じてすぐ隠れる", () => {
+      const { player, visible } = setup();
+      fireEvent.pointerMove(player);
+      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+
+      fireEvent.pointerLeave(player, { pointerType: "mouse", buttons: 1 });
+      expect(visible()).toBe(false);
+      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeNull();
+    });
   });
 });

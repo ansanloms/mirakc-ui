@@ -144,6 +144,8 @@ export default function WatchPlayer(props: Props) {
   // controls の表示状態。マウス移動 / タップで表示し、操作が止まると自動で隠す。
   const [controlsVisible, setControlsVisible] = useState(false);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // マウスが controls の上にある間は非表示タイマーを張らない。
+  const controlsHoverRef = useRef(false);
   // 音声 / 画質のポップメニュー。
   const [menu, setMenu] = useState<"audio" | "quality" | null>(null);
 
@@ -419,16 +421,61 @@ export default function WatchPlayer(props: Props) {
     setMuted(value === 0);
   };
 
-  // ポインタ操作で controls を表示し、2.6 秒操作が無ければ自動で隠す。
-  const revealControls = () => {
-    setControlsVisible(true);
+  // 非表示タイマーを張り直す。メニューを開いている間と、マウスが controls の
+  // 上にある間は張らない。
+  const armHideTimer = (menuOpen: boolean) => {
     if (hideTimerRef.current !== undefined) {
       clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = undefined;
+    }
+    if (menuOpen || controlsHoverRef.current) {
+      return;
     }
     hideTimerRef.current = setTimeout(() => {
+      hideTimerRef.current = undefined;
       setControlsVisible(false);
       setMenu(null);
     }, 2600);
+  };
+
+  // ポインタ操作で controls を表示し、2.6 秒操作が無ければ自動で隠す。
+  const revealControls = () => {
+    setControlsVisible(true);
+    armHideTimer(menu !== null);
+  };
+
+  // マウスがプレイヤーの外へ出たら、メニューを閉じてすぐ隠す。
+  const handlePlayerPointerLeave = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") {
+      return;
+    }
+    controlsHoverRef.current = false;
+    if (hideTimerRef.current !== undefined) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = undefined;
+    }
+    setControlsVisible(false);
+    setMenu(null);
+  };
+
+  // マウスが controls の上にある間はタイマーを止め、出たら (プレイヤー内なら) 張り直す。
+  const handleControlsPointerEnter = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") {
+      return;
+    }
+    controlsHoverRef.current = true;
+    if (hideTimerRef.current !== undefined) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = undefined;
+    }
+  };
+
+  const handleControlsPointerLeave = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") {
+      return;
+    }
+    controlsHoverRef.current = false;
+    armHideTimer(menu !== null);
   };
 
   // video 領域のタップ (touch) は controls の表示を反転する。
@@ -438,6 +485,39 @@ export default function WatchPlayer(props: Props) {
     }
     setControlsVisible((prev) => !prev);
   };
+
+  // メニューを開いたら非表示タイマーを止め、閉じたら張り直す。
+  // 張り直すのは「開いていたメニューを閉じた」ときだけで、タッチで開いた
+  // controls (タイマー無し) には新たにタイマーを張らない。
+  const prevMenuRef = useRef(menu);
+  useEffect(() => {
+    const wasOpen = prevMenuRef.current !== null;
+    prevMenuRef.current = menu;
+    if (menu !== null) {
+      if (hideTimerRef.current !== undefined) {
+        clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = undefined;
+      }
+    } else if (wasOpen && controlsVisible) {
+      // プレイヤーの外へ出て既に隠した場合は張らない。
+      armHideTimer(false);
+    }
+  }, [menu]);
+
+  // メニューを開いている間、メニュー (トリガーとポップメニュー) の外を押したら閉じる。
+  useEffect(() => {
+    if (menu === null) {
+      return;
+    }
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest(`.${styles.menuWrap}`)) {
+        return;
+      }
+      setMenu(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [menu]);
 
   // アンマウント時に自動非表示タイマーを掃除する。
   useEffect(() => {
@@ -501,6 +581,7 @@ export default function WatchPlayer(props: Props) {
         ref={playerContainerRef}
         className={`${styles.player} ${controlsVisible ? styles.controlsVisible : ""}`}
         onPointerMove={revealControls}
+        onPointerLeave={handlePlayerPointerLeave}
         tabIndex={0}
       >
         <div className={styles.stage} style={{ background: stageBg }} />
@@ -580,7 +661,11 @@ export default function WatchPlayer(props: Props) {
           </div>
         )}
 
-        <div className={styles.controls}>
+        <div
+          className={styles.controls}
+          onPointerEnter={handleControlsPointerEnter}
+          onPointerLeave={handleControlsPointerLeave}
+        >
           <div className={styles.ctrlRow}>
             <div className={styles.volumeGroup}>
               <button
