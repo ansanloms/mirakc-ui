@@ -1,3 +1,5 @@
+@import "../../assets/styles/media.css";
+
 /* ---- ページ本体 ---- */
 .page {
   flex: 1 1 auto;
@@ -113,7 +115,7 @@
 }
 
 /* ---- mobile ---- */
-@container style(--is-mobile: true) {
+@media (--mobile) {
   .pageInner {
     padding: 2rem 1.2rem 8rem;
   }

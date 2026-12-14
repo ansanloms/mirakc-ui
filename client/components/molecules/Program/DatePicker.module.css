@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 .dateSwitch {
   display: flex;
   align-items: center;
@@ -87,8 +89,8 @@
   border-radius: 999px;
 }
 
-/* ---- mobile (container query) ---- */
-@container style(--is-mobile: true) {
+/* ---- mobile ---- */
+@media (--mobile) {
   /* toolbar の flex-wrap 内で日付ナビを先頭に並べる。 */
   .dateSwitch {
     order: 1;

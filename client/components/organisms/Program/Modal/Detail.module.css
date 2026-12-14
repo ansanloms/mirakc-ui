@@ -1,3 +1,5 @@
+@import "../../../../assets/styles/media.css";
+
 /* デザイン .modal の中身。カード chrome (surface/border/影/閉じるボタン/
    モバイル下シート) は Modal 側が持つため、ここは内部のみ。 */
 .modal {
@@ -183,8 +185,8 @@
   flex: 1 1 auto;
 }
 
-/* ---- mobile (container query) ---- */
-@container style(--is-mobile: true) {
+/* ---- mobile ---- */
+@media (--mobile) {
   .modal {
     width: 100%;
   }

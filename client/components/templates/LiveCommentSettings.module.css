@@ -1,3 +1,5 @@
+@import "../../assets/styles/media.css";
+
 /* KeywordRules.module.css と同じページ骨格 (ツールバーは PageHeader を共用)。 */
 
 /* ---- ページ本体 ---- */
@@ -131,7 +133,7 @@
 }
 
 /* ---- mobile ---- */
-@container style(--is-mobile: true) {
+@media (--mobile) {
   .pageInner {
     padding: 2rem 1.2rem 8rem;
   }

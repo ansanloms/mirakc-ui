@@ -1,0 +1,12 @@
+/* 画面幅の境界。使う *.module.css の先頭で @import する。
+   書き忘れるとビルドが失敗する (Custom media query --mobile is not defined)。 */
+
+/* 640px 未満。モバイルの配置に切り替わる幅。
+   px は既定フォントサイズ 16px のときの換算 (@media の em の基準はブラウザの既定フォントサイズ)。 */
+@custom-media --mobile (width < 40em);
+
+/* 960px 未満。--mobile を含む。 */
+@custom-media --tablet (width < 60em);
+
+/* 960px 以上。 */
+@custom-media --pc (width >= 60em);

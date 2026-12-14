@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 /* atoms/Modal の .content の中で本文のみスクロール、フッターを固定する。
    RuleFormModal と同じ構造 (min-height: 0 が無いと flex item が縮まない)。 */
 .form {
@@ -324,7 +326,7 @@
 }
 
 /* ===== mobile ===== */
-@media (max-width: 720px) {
+@media (--mobile) {
   .sourceSelect {
     flex: 0 0 36%;
   }

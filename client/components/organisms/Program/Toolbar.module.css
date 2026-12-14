@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 /* デザイン .toolbar 相当。ブランド・「現在」ボタンは削除済み。
    日付ナビ / channel type タブ / 検索トリガは molecules/Program 配下へ切り出した。 */
 .toolbar {
@@ -23,8 +25,8 @@
   gap: 1.2rem;
 }
 
-/* ---- mobile (container query) ---- */
-@container style(--is-mobile: true) {
+/* ---- mobile ---- */
+@media (--mobile) {
   .toolbar {
     height: auto;
     flex-wrap: wrap;

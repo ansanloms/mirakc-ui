@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 /* デザイン .search-modal の中身。カード chrome (surface/border/影/シート) は
    Modal 側が持つため、ここは内部レイアウトのみを担う。 */
 .searchModal {
@@ -198,8 +200,8 @@
   overflow: hidden;
 }
 
-/* ---- mobile (container query) ---- */
-@container style(--is-mobile: true) {
+/* ---- mobile ---- */
+@media (--mobile) {
   .searchModal {
     width: 100%;
     max-height: none;

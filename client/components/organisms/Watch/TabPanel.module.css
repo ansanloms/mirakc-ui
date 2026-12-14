@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 /* design .panel */
 .panel {
   display: flex;
@@ -81,7 +83,7 @@
 }
 
 /* モバイル: タブ padding 圧縮 (design .app.mobile .ptab) */
-@container style(--is-mobile: true) {
+@media (--mobile) {
   .tab {
     padding: 1.2rem 0.4rem;
     font-size: 1.2rem;

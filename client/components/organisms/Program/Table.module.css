@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 .scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -13,12 +15,12 @@
   /*
    * サービス 1 列の幅。grid-template-columns 自体 (列数) は Table.tsx が services 数に
    * 応じて組み立て、1 列の幅にこの変数を参照する。PC 既定を広めに取り、モバイル
-   * (<=640px) では従来幅へ戻す。
+   * (640px 未満) では従来幅へ戻す。
    */
   --service-col: 24rem;
 }
 
-@container style(--is-mobile: true) {
+@media (--mobile) {
   .grid {
     --service-col: 17rem;
   }

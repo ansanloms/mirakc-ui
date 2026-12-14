@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { apiPortOf } from "./server/lib/api-port.ts";
+import { css, cssTarget } from "./vite.css.ts";
 
 export default defineConfig(({ mode }) => {
   // 設定自体が .env の値 (API_PORT など) に依存するため loadEnv で読む。Vite は
@@ -33,13 +34,11 @@ export default defineConfig(({ mode }) => {
     base: "/",
     // 依存最適化キャッシュはルートの node_modules 配下に置く。
     cacheDir: "../node_modules/.vite",
+    css,
     build: {
       outDir: "dist",
       emptyOutDir: true,
-      // light-dark() をネイティブ対応した最初の版。既定 (build.target 継承) のままだと
-      // Lightning CSS が light-dark() を prefers-color-scheme 依存の代替表現に書き換え、
-      // ColorSchemeToggle が <html> に当てる color-scheme が配色へ反映されなくなる。
-      cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5", "ios17.5"],
+      cssTarget,
     },
     server: {
       // リモートホスト経由のアクセスを許可する。
