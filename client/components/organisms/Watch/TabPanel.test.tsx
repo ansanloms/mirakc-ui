@@ -4,15 +4,15 @@ import TabPanel from "./TabPanel.tsx";
 import { t } from "../../../locales/i18n.ts";
 
 describe("TabPanel", () => {
-  it("3 つのタブと children を描画する", () => {
+  it("2 つのタブと children を描画する", () => {
     render(
-      <TabPanel tab="select" onChangeTab={() => {}} liveCount={0}>
+      <TabPanel tab="select" onChangeTab={() => {}} liveCount={3}>
         <p>本文コンテンツ</p>
       </TabPanel>,
     );
     expect(screen.getByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
-    expect(screen.getByRole("button", { name: t("watch.tab.info") })).toBeTruthy();
-    // live タブはラベル + バッジ件数を含む。
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    // live タブはラベル + 件数を含む。
     expect(
       screen.getByRole("button", {
         name: new RegExp(t("watch.tab.live")),
@@ -21,7 +21,16 @@ describe("TabPanel", () => {
     expect(screen.getByText("本文コンテンツ")).toBeTruthy();
   });
 
-  it("live タブに件数バッジが出る", () => {
+  it("live タブの件数は 0 件のとき出さない", () => {
+    render(
+      <TabPanel tab="select" onChangeTab={() => {}} liveCount={0}>
+        <p />
+      </TabPanel>,
+    );
+    expect(screen.getByRole("button", { name: t("watch.tab.live") })).toBeTruthy();
+  });
+
+  it("live タブに件数が出る", () => {
     render(
       <TabPanel tab="select" onChangeTab={() => {}} liveCount={5}>
         <p />
@@ -37,29 +46,29 @@ describe("TabPanel", () => {
         <p />
       </TabPanel>,
     );
-    fireEvent.click(screen.getByRole("button", { name: t("watch.tab.info") }));
+    fireEvent.click(screen.getByRole("button", { name: t("watch.tab.live") }));
     expect(onChangeTab).toHaveBeenCalledTimes(1);
-    expect(onChangeTab).toHaveBeenCalledWith("info");
+    expect(onChangeTab).toHaveBeenCalledWith("live");
   });
 
-  it("tab prop でアクティブタブの aria/クラスが切り替わる (info アクティブ)", () => {
+  it("tab prop でアクティブタブの aria/クラスが切り替わる (live アクティブ)", () => {
     const { rerender } = render(
       <TabPanel tab="select" onChangeTab={() => {}} liveCount={0}>
         <p />
       </TabPanel>,
     );
-    const infoBtn = screen.getByRole("button", { name: t("watch.tab.info") });
+    const liveBtn = screen.getByRole("button", { name: t("watch.tab.live") });
     const selectBtn = screen.getByRole("button", {
       name: t("watch.tab.select"),
     });
-    const activeBefore = infoBtn.className;
+    const activeBefore = liveBtn.className;
     rerender(
-      <TabPanel tab="info" onChangeTab={() => {}} liveCount={0}>
+      <TabPanel tab="live" onChangeTab={() => {}} liveCount={0}>
         <p />
       </TabPanel>,
     );
-    // info タブのクラスが select アクティブ時と変わる (active クラス付与)。
-    expect(infoBtn.className).not.toBe(activeBefore);
-    expect(infoBtn.className).not.toBe(selectBtn.className);
+    // live タブのクラスが select アクティブ時と変わる (active クラス付与)。
+    expect(liveBtn.className).not.toBe(activeBefore);
+    expect(liveBtn.className).not.toBe(selectBtn.className);
   });
 });

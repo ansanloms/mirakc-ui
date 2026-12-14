@@ -3,14 +3,14 @@ import { t } from "../../../locales/i18n.ts";
 import styles from "./TabPanel.module.css";
 
 /** タブ ID。 */
-export type TabId = "select" | "info" | "live";
+export type TabId = "select" | "live";
 
 type Props = {
   /** アクティブなタブ。 */
   tab: TabId;
   /** タブを切り替える。 */
   onChangeTab: (tab: TabId) => void;
-  /** 実況コメント件数 (live タブのバッジ)。 */
+  /** 実況コメント件数 (live タブの文字の後ろに出す。0 件は出さない)。 */
   liveCount: number;
   /** アクティブタブの内容。 */
   children: ReactNode;
@@ -18,11 +18,10 @@ type Props = {
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "select", label: t("watch.tab.select") },
-  { id: "info", label: t("watch.tab.info") },
   { id: "live", label: t("watch.tab.live") },
 ];
 
-/** 番組視聴ページのタブパネル。3 タブの切り替えと下線インク・タブ内容を持つ。 */
+/** 番組視聴ページのタブパネル。2 タブの切り替えと下線インク・タブ内容を持つ。 */
 export default function TabPanel(props: Props) {
   const activeIndex = TABS.findIndex((tab) => tab.id === props.tab);
 
@@ -37,7 +36,9 @@ export default function TabPanel(props: Props) {
             onClick={() => props.onChangeTab(tab.id)}
           >
             {tab.label}
-            {tab.id === "live" && <span className={styles.badge}>{props.liveCount}</span>}
+            {tab.id === "live" && props.liveCount > 0 && (
+              <span className={styles.count}>{props.liveCount}</span>
+            )}
           </button>
         ))}
         <span

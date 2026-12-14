@@ -1,11 +1,13 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { normalizeQuality, type Quality } from "../../../server/lib/quality.ts";
+import { parseProgramId } from "../../lib/service.ts";
 import { defaultWatchSearch } from "../../lib/watch-search.ts";
 import { t } from "../../locales/i18n.ts";
 import Watch from "../../islands/Watch.tsx";
 
-type WatchSearch = { audioTrack: number; quality: Quality; caption: boolean };
+/** ?program=<番組の id> 番組詳細を開く。 */
+type WatchSearch = { audioTrack: number; quality: Quality; caption: boolean; program?: number };
 
 export const Route = createFileRoute("/watch/$serviceId")({
   // audioTrack / quality / caption を型付き search param として検証する。
@@ -16,13 +18,14 @@ export const Route = createFileRoute("/watch/$serviceId")({
       : 0,
     quality: normalizeQuality(search.quality),
     caption: search.caption !== false && search.caption !== "false",
+    program: parseProgramId(search.program),
   }),
   component: WatchServicePage,
 });
 
 function WatchServicePage() {
   const { serviceId } = Route.useParams();
-  const { audioTrack, quality, caption } = Route.useSearch();
+  const { audioTrack, quality, caption, program } = Route.useSearch();
   const navigate = Route.useNavigate();
   const location = useLocation();
 
@@ -42,6 +45,9 @@ function WatchServicePage() {
       quality={quality}
       captionVisible={caption}
       serviceSelectedAt={gesture ? sid : 0}
+      programDetailId={program}
+      onOpenProgramDetail={(id) => navigate({ search: (prev) => ({ ...prev, program: id }) })}
+      onCloseProgramDetail={() => navigate({ search: (prev) => ({ ...prev, program: undefined }) })}
       onSelectService={(service) =>
         navigate({
           to: "/watch/$serviceId",

@@ -35,6 +35,7 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
       captionVisible
       onCaptionToggle={() => {}}
       serviceSelectedAt={0}
+      now={samplePrograms[0].startAt}
       channelType="GR"
       onChangeChannelType={() => {}}
       channels={channels}
@@ -52,10 +53,35 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
 }
 
 describe("Watch template", () => {
-  it("右パネルのタブを描画する", async () => {
+  it("右パネルのタブを 2 つ描画する", async () => {
     setup();
     expect(await screen.findByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
-    expect(screen.getByRole("button", { name: t("watch.tab.info") })).toBeTruthy();
+    expect(screen.getByRole("button", { name: t("watch.tab.live") })).toBeTruthy();
+  });
+
+  it("局があれば番組情報 (NowPlaying) を出し、h1 は出さない", async () => {
+    const onOpenProgramDetail = vi.fn();
+    setup({
+      service: sampleServices[0],
+      program: samplePrograms[0],
+      onOpenProgramDetail,
+    });
+    expect(await screen.findByRole("heading", { level: 2 })).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    fireEvent.click(screen.getByTitle(t("watch.nowPlaying.open")));
+    expect(onOpenProgramDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("局が未選択なら番組情報を出さない", async () => {
+    setup();
+    await screen.findByRole("button", { name: t("watch.tab.select") });
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+    expect(screen.queryByText(t("watch.nowPlaying.none"))).toBeNull();
+  });
+
+  it("children を載せる", async () => {
+    setup({ children: <p>詳細パネル</p> });
+    expect(await screen.findByText("詳細パネル")).toBeTruthy();
   });
 
   it("streamUrl 未指定なら Player は placeholder を出す (esm.sh を読まない)", async () => {
@@ -70,7 +96,7 @@ describe("Watch template", () => {
 
   it("右パネルのタブクリックで onChangeTab が発火する", async () => {
     const { onChangeTab } = setup();
-    fireEvent.click(await screen.findByRole("button", { name: t("watch.tab.info") }));
-    expect(onChangeTab).toHaveBeenCalledWith("info");
+    fireEvent.click(await screen.findByRole("button", { name: t("watch.tab.live") }));
+    expect(onChangeTab).toHaveBeenCalledWith("live");
   });
 });
