@@ -19,6 +19,7 @@
  * 留め、視聴機能本体には影響させない。
  */
 
+import { setTimeout as sleep } from "node:timers/promises";
 import { AsyncQueue } from "../async-queue.ts";
 import { lengthDelimited } from "../protobuf.ts";
 import { decodeChunkedEntry, decodeChunkedMessage } from "../ndgr.ts";
@@ -174,23 +175,8 @@ function fetchViewUri(deps: Deps, webSocketUrl: string, signal: AbortSignal): Pr
 }
 
 /** signal の abort で早期解決する待機。 */
-function delay(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    if (signal.aborted) {
-      resolve();
-      return;
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      clearTimeout(timer);
-      resolve();
-    };
-    signal.addEventListener("abort", onAbort, { once: true });
-  });
-}
+const delay = (ms: number, signal: AbortSignal): Promise<void> =>
+  sleep(ms, undefined, { signal }).catch(() => {});
 
 /** 重複排除用 ID 集合。古いものから捨てて上限を保つ (Set は挿入順で列挙される)。 */
 function remember(seen: Set<string>, id: string): void {

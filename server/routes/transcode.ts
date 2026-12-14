@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { Readable, Writable } from "node:stream";
 import { Hono } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
@@ -33,15 +34,18 @@ export type PipedProcess = {
 /** command を stdio すべて pipe で起動する。 */
 export function spawnPiped(command: string, args: string[]): PipedProcess {
   const child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-  const status = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
-    // 起動失敗 (コマンドが無い等) は error だけが届く。error を listen しないと
-    // プロセスごと落ちるため、終了として扱う。
-    child.once("error", (e) => {
-      console.error(`[transcode] ${command} error:`, e);
-      resolve({ code: null, signal: null });
-    });
-    child.once("exit", (code, signal) => resolve({ code, signal }));
+  // 起動失敗 (コマンドが無い等) は error だけが届く。受け手が無いとプロセスごと
+  // 落ちるため、once とは別に listen する。起動失敗は終了として扱う。
+  child.on("error", (e) => {
+    console.error(`[transcode] ${command} error:`, e);
   });
+  const status = once(child, "exit").then(
+    (exitArgs) => {
+      const [code, signal] = exitArgs as [number | null, NodeJS.Signals | null];
+      return { code, signal };
+    },
+    () => ({ code: null, signal: null }),
+  );
   // 子プロセスが先に終わると stdin への書き込みが EPIPE になる。pipeTo の
   // reject と exit 経路で cleanup するので、ここでは握りつぶす。
   child.stdin.on("error", () => {});

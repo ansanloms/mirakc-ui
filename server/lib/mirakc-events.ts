@@ -7,6 +7,7 @@
  * docs/events.md を参照。
  */
 
+import { setTimeout as sleep } from "node:timers/promises";
 import type { NotificationPayload } from "./notification.ts";
 import { formatDisplayDateTime, formatDisplayTime } from "./datetime.ts";
 import { t } from "../locales/i18n.ts";
@@ -149,7 +150,7 @@ export function subscribeMirakcEvents(options: SubscribeOptions): () => void {
         }
       }
       if (!stopped) {
-        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+        await sleep(retryDelayMs);
       }
     }
   })();

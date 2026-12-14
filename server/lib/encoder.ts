@@ -7,6 +7,7 @@
  */
 
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { Readable } from "node:stream";
 import type { Quality } from "./quality.ts";
 
@@ -202,11 +203,13 @@ async function probeEncoder(encoder: EncoderName): Promise<boolean> {
       Readable.toWeb(child.stderr) as ReadableStream<Uint8Array>,
       `[encoder-probe ${encoder}]`,
     );
-    return await new Promise<boolean>((resolve) => {
-      // 起動失敗 (ffmpeg が無い等) は error、終了は exit で届く。
-      child.once("error", () => resolve(false));
-      child.once("exit", (code) => resolve(code === 0));
-    });
+    // 起動失敗 (ffmpeg が無い等) は error で届く。受け手が無いとプロセスごと
+    // 落ちるため、once とは別に listen する。
+    child.on("error", () => {});
+    return await once(child, "exit").then(
+      ([code]) => code === 0,
+      () => false,
+    );
   } catch {
     return false;
   } finally {

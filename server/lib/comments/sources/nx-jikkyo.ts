@@ -19,6 +19,7 @@
  * 非公式利用のため、壊れたら再接続を繰り返すだけに留め視聴機能本体に影響させない。
  */
 
+import { setTimeout as sleep } from "node:timers/promises";
 import { AsyncQueue } from "../async-queue.ts";
 import type {
   CommentSource,
@@ -82,23 +83,8 @@ function toComment(chat: Record<string, unknown>): SourceComment | null {
 }
 
 /** signal の abort で早期解決する待機。 */
-function delay(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    if (signal.aborted) {
-      resolve();
-      return;
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      clearTimeout(timer);
-      resolve();
-    };
-    signal.addEventListener("abort", onAbort, { once: true });
-  });
-}
+const delay = (ms: number, signal: AbortSignal): Promise<void> =>
+  sleep(ms, undefined, { signal }).catch(() => {});
 
 /** 重複排除用 ID 集合。古いものから捨てて上限を保つ。 */
 function remember(seen: Set<string>, id: string): void {
