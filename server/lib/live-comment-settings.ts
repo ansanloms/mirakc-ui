@@ -8,9 +8,9 @@
  * 型は schemas/live-comment-settings.ts の valibot スキーマを単一ソースとする。
  * 構造 (型・必須・配列要素・enum) は valibot の検証が担い、スキーマに表現できない
  * 相関チェック (channel の非空、取得元ごとのチャンネル ID 形式、エントリ内の
- * 割り当て重複) はこのモジュールの refine 関数に残す。チャンネル単位の重複
- * (同一 channel を複数エントリに登録できない) は全件を要するため route 側の
- * 責務とする。
+ * 割り当て重複) はこのモジュールの refine 関数に残す。チャンネル単位の重複は
+ * 検査しない。同一 channel を複数エントリに登録でき、どれを使うかはコメント
+ * 解決側 (server/main.ts の resolveChannelId) が決める。
  *
  * 取得元 (source) ごとに ID 形式が違う:
  *   - nicolive  : ニコ生チャンネル ID "ch2646436" (watch URL 末尾)

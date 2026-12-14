@@ -92,7 +92,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
         operationId: "postApiLiveCommentSettings",
         summary: "実況コメント割り当ての登録。",
         description:
-          "実況コメントのチャンネル割り当てを登録する。\n\n有効な割り当ては実況チャンネル ID の形式を検証する。同じチャンネルの割り当てが既に存在する場合は登録できない。",
+          "実況コメントのチャンネル割り当てを登録する。\n\n有効な割り当ては実況チャンネル ID の形式を検証する。同じチャンネルの割り当てを複数登録できる。その場合は取得元ごとに、有効な割り当てのうち一覧 (作成日時の新しい順) で最初のものを使う。",
         tags,
         requestBody: body(requestPostLiveCommentSettingsSchema, "登録する割り当て。", {
           normal: liveCommentMappingInputExample,
