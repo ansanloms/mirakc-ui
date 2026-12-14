@@ -19,11 +19,9 @@ describe("ChannelTypeTabList", () => {
     expect(onChangeChannelType).toHaveBeenCalledWith("BS");
   });
 
-  it("選択中の channel type だけアクティブクラスが付く", () => {
+  it("選択中の channel type だけ aria-pressed が true になる", () => {
     render(<ChannelTypeTabList channelType="GR" onChangeChannelType={() => {}} />);
-    // 同一描画内で選択中 (GR) と非選択 (BS) のクラス文字列が異なる。
-    expect(screen.getByText(channelTypeLabel("GR")).className).not.toBe(
-      screen.getByText(channelTypeLabel("BS")).className,
-    );
+    expect(screen.getByText(channelTypeLabel("GR")).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(channelTypeLabel("BS")).getAttribute("aria-pressed")).toBe("false");
   });
 });

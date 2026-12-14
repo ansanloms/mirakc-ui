@@ -47,6 +47,7 @@
   --color-text-faint: light-dark(oklch(54.4% 0.035 265.114deg), oklch(66.7% 0.028 259.044deg));
   --color-border: light-dark(oklch(92.8% 0.01 267.356deg), oklch(28.7% 0.026 260.026deg));
   --color-border-strong: light-dark(oklch(83.7% 0.018 261.333deg), oklch(39.9% 0.032 259.001deg));
+  --color-switch-off: light-dark(var(--color-text-faint), var(--color-border-strong));
   --color-gridline: light-dark(oklch(93.4% 0.01 267.356deg), oklch(25.4% 0.023 259.333deg));
   --color-accent: light-dark(oklch(55.7% 0.217 266.669deg), oklch(56.3% 0.209 267.102deg));
 

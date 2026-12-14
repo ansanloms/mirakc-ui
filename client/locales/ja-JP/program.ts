@@ -59,6 +59,8 @@ export default {
     SKY: "スカパー！",
   },
 
+  channelTypeGroup: "放送波",
+
   empty: {
     title: "{{channelType}}の放送局がありません",
     description:

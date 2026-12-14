@@ -48,15 +48,6 @@
   overflow-wrap: anywhere;
 }
 
-.offPill {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-text-faint);
-  background: var(--color-surface-2);
-  padding: 0.2rem 0.8rem;
-  border-radius: 999px;
-}
-
 /* ---- 取得元チップ ---- */
 .conds {
   display: flex;

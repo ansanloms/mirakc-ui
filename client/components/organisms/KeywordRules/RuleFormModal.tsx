@@ -19,6 +19,8 @@ import Modal from "../../atoms/Modal.tsx";
 import Icon from "../../atoms/Icon.tsx";
 import Button from "../../atoms/Button.tsx";
 import Input from "../../atoms/Input.tsx";
+import Chip from "../../atoms/Chip.tsx";
+import Badge from "../../atoms/Badge.tsx";
 import Field from "../../molecules/Field.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
@@ -155,10 +157,11 @@ export default function RuleFormModal(props: Props) {
                 <div className={styles.field}>
                   <div className={styles.fieldHead}>
                     <span className={styles.fieldLabel}>{t("keyword.modal.period")}</span>
-                    <span className={styles.optTag}>{t("keyword.modal.optional")}</span>
+                    <Badge>{t("keyword.modal.optional")}</Badge>
                     {(from !== "" || to !== "") && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="quiet"
+                        size="sm"
                         className={styles.fieldClear}
                         onClick={() => {
                           form.setFieldValue("from", "");
@@ -166,7 +169,7 @@ export default function RuleFormModal(props: Props) {
                         }}
                       >
                         {t("keyword.modal.clear")}
-                      </button>
+                      </Button>
                     )}
                   </div>
                   <div className={styles.periodRow}>
@@ -219,15 +222,16 @@ export default function RuleFormModal(props: Props) {
                 <div className={styles.field}>
                   <div className={styles.fieldHead}>
                     <span className={styles.fieldLabel}>{t("keyword.modal.channels")}</span>
-                    <span className={styles.optTag}>{t("keyword.modal.optionalMulti")}</span>
+                    <Badge>{t("keyword.modal.optionalMulti")}</Badge>
                     {selected.length > 0 ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant="quiet"
+                        size="sm"
                         className={styles.fieldClear}
                         onClick={() => field.handleChange([])}
                       >
                         {t("keyword.modal.clearSelection")}
-                      </button>
+                      </Button>
                     ) : (
                       <span className={styles.fieldHint}>{t("keyword.modal.channelsHint")}</span>
                     )}
@@ -242,19 +246,16 @@ export default function RuleFormModal(props: Props) {
                         <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
                         <div className={styles.channelGrid}>
                           {group.map((channel) => (
-                            <button
-                              type="button"
+                            <Chip
                               key={channel.id}
-                              className={`${styles.channelOption} ${
-                                selected.includes(channel.id) ? styles.channelOn : ""
-                              }`}
+                              selected={selected.includes(channel.id)}
                               onClick={() => toggle(channel.id)}
                             >
                               {channel.services[0] && (
                                 <ChannelBadge service={channel.services[0]} size="xs" />
                               )}
                               <span className={styles.channelName}>{channel.name}</span>
-                            </button>
+                            </Chip>
                           ))}
                         </div>
                       </div>
@@ -276,15 +277,16 @@ export default function RuleFormModal(props: Props) {
                 <div className={styles.field}>
                   <div className={styles.fieldHead}>
                     <span className={styles.fieldLabel}>{t("keyword.modal.genres")}</span>
-                    <span className={styles.optTag}>{t("keyword.modal.optionalMulti")}</span>
+                    <Badge>{t("keyword.modal.optionalMulti")}</Badge>
                     {selected.length > 0 ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant="quiet"
+                        size="sm"
                         className={styles.fieldClear}
                         onClick={() => field.handleChange([])}
                       >
                         {t("keyword.modal.clearSelection")}
-                      </button>
+                      </Button>
                     ) : (
                       <span className={styles.fieldHint}>{t("keyword.modal.genresHint")}</span>
                     )}
@@ -294,24 +296,14 @@ export default function RuleFormModal(props: Props) {
                       const on = selected.includes(genre.lv1);
                       const v = genreVars(genre.key);
                       return (
-                        <button
-                          type="button"
+                        <Chip
                           key={genre.lv1}
-                          className={styles.genreChip}
-                          style={
-                            on
-                              ? {
-                                  background: v.fill,
-                                  color: v.ink,
-                                  borderColor: v.strong,
-                                }
-                              : undefined
-                          }
+                          selected={on}
+                          dotColor={v.strong}
                           onClick={() => toggle(genre.lv1)}
                         >
-                          <span className={styles.genreDot} style={{ background: v.strong }} />
                           {t(`genre.${genre.key}`)}
-                        </button>
+                        </Chip>
                       );
                     })}
                   </div>
