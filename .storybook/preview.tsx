@@ -38,9 +38,7 @@ const preview: Preview = {
       return (
         <div
           style={{
-            // モバイル分岐は palette.css の @media が立てる --is-mobile フラグ +
-            // コンテナスタイルクエリで効くため、ここでのコンテナ指定は不要。
-            // (SB iframe の幅に応じて :root の @media が切り替わる。)
+            // モバイル分岐は @media (--mobile) で効く。SB iframe の幅に応じて切り替わる。
             colorScheme: theme,
             background: "var(--color-bg)",
             color: "var(--color-text)",

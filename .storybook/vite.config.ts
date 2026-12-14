@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import svgr from "vite-plugin-svgr";
+import { css } from "../vite.css.ts";
 
 // Storybook 専用の最小 Vite 設定。
 // プロジェクト直下の vite.config.ts は tanstackRouter プラグイン (routeTree 生成) /
@@ -9,6 +10,7 @@ import svgr from "vite-plugin-svgr";
 // プロジェクト config の自動探索・マージを断つ。
 // react プラグインは @storybook/react-vite が自前で足すためここには書かない。
 export default defineConfig({
+  css,
   // svgr: `*.svg?react` を React コンポーネントとして取り込む（本体の vite.config.ts と同じ）。
   plugins: [svgr()],
 });

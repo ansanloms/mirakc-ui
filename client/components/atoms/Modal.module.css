@@ -1,3 +1,5 @@
+@import "../../assets/styles/media.css";
+
 .dialog {
   width: min(56rem, 100% - 4.8rem);
   max-height: 88vh;
@@ -83,8 +85,8 @@
   }
 }
 
-/* ===== モバイル (コンテナスタイルクエリ) ===== */
-@container style(--is-mobile: true) {
+/* ===== モバイル ===== */
+@media (--mobile) {
   .alignCenter {
     width: 100%;
     max-width: 100%;

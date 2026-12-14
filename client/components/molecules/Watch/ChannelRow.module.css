@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 /* design .ch-row */
 .row {
   display: flex;
@@ -38,7 +40,7 @@
   padding: 0.8rem;
 
   /* モバイル: サムネ縮小 (design .app.mobile .ch-thumb { width: 88px }) */
-  @container style(--is-mobile: true) {
+  @media (--mobile) {
     width: 8.8rem;
   }
 }

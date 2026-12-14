@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 .channelTypeTabs {
   display: flex;
   gap: 0.4rem;
@@ -31,8 +33,8 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
-/* ---- mobile (container query) ---- */
-@container style(--is-mobile: true) {
+/* ---- mobile ---- */
+@media (--mobile) {
   /* toolbar の flex-wrap 内で channel type タブを最終行へ回し、横いっぱいに広げる。 */
   .channelTypeTabs {
     order: 4;

@@ -1,7 +1,4 @@
-/* ページ root。/program・/watch の両ページがこの要素を最外殻に使う。
-   モバイル分岐は palette.css の --is-mobile フラグ + コンテナスタイルクエリ
-   (@container style(--is-mobile: true)) で行うため、ここでの container 指定は
-   不要。 */
+/* ページ root。/program・/watch の両ページがこの要素を最外殻に使う。 */
 .app-root {
   display: flex;
   flex-direction: column;

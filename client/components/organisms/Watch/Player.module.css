@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 .container {
   display: flex;
   flex-direction: column;
@@ -465,8 +467,8 @@
   font-size: var(--font-size-caption);
 }
 
-/* ===== モバイル (コンテナクエリ) ===== */
-@container style(--is-mobile: true) {
+/* ===== モバイル ===== */
+@media (--mobile) {
   .player {
     border-radius: 1.2rem;
   }

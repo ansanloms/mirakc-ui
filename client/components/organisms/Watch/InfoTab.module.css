@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 /* design .info-tab */
 .tab {
   overflow-y: auto;
@@ -80,7 +82,7 @@
 }
 
 /* モバイル: padding 圧縮 (design .app.mobile .info-tab { padding: 16px }) */
-@container style(--is-mobile: true) {
+@media (--mobile) {
   .tab {
     padding: 1.6rem;
   }

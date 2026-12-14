@@ -1,3 +1,5 @@
+@import "../../../assets/styles/media.css";
+
 .searchTrigger {
   display: flex;
   align-items: center;
@@ -28,8 +30,8 @@
   text-align: left;
 }
 
-/* ---- mobile (container query) ---- */
-@container style(--is-mobile: true) {
+/* ---- mobile ---- */
+@media (--mobile) {
   /* toolbar の flex-wrap 内では検索ボタンを右寄せのアイコンのみにする。 */
   .searchTrigger {
     order: 2;
