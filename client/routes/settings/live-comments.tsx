@@ -10,8 +10,7 @@ import {
   updateLiveCommentMapping,
 } from "../../lib/api/live-comment-settings.ts";
 import { buildChannelGroups } from "../../lib/service.ts";
-import { planDefaultApply } from "../../lib/live-comment-defaults.ts";
-import { LIVE_COMMENT_DEFAULT_REGIONS } from "../../assets/datas/live-comment-defaults.ts";
+import { LIVE_COMMENT_DEFAULT_REGIONS, planDefaultApply } from "../../lib/live-comment-defaults.ts";
 import { t } from "../../locales/i18n.ts";
 import LoadingTemplate from "../../components/templates/Loading.tsx";
 import LiveCommentSettingsTemplate from "../../components/templates/LiveCommentSettings.tsx";

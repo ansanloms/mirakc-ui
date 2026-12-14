@@ -1,0 +1,134 @@
+[
+  {
+    "id": "kanto",
+    "label": "関東",
+    "mappings": [
+      {
+        "name": "NHK総合",
+        "channel": "27",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646436"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk1"
+          }
+        ]
+      },
+      {
+        "name": "NHK Eテレ",
+        "channel": "26",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646437"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk2"
+          }
+        ]
+      },
+      {
+        "name": "日本テレビ",
+        "channel": "25",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646438"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk4"
+          }
+        ]
+      },
+      {
+        "name": "テレビ朝日",
+        "channel": "24",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646439"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk5"
+          }
+        ]
+      },
+      {
+        "name": "TBS",
+        "channel": "22",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646440"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk6"
+          }
+        ]
+      },
+      {
+        "name": "テレビ東京",
+        "channel": "23",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646441"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk7"
+          }
+        ]
+      },
+      {
+        "name": "フジテレビ",
+        "channel": "21",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646442"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk8"
+          }
+        ]
+      },
+      {
+        "name": "TOKYO MX",
+        "channel": "16",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2646485"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk9"
+          }
+        ]
+      },
+      {
+        "name": "NHK BS",
+        "channel": "BS15_0",
+        "assignments": [
+          {
+            "source": "nicolive",
+            "channelId": "ch2647992"
+          },
+          {
+            "source": "nx-jikkyo",
+            "channelId": "jk101"
+          }
+        ]
+      }
+    ]
+  }
+]

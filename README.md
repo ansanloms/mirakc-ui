@@ -113,7 +113,7 @@ licensed.
 - **[NDGRClient](https://github.com/tsukumijima/NDGRClient)** — The NDGR
   (Niconico's post-2024/08 message server) receive flow in
   `server/lib/comments/sources/nicolive.ts` is implemented with reference to it.
-  The nicolive channel IDs in `client/assets/datas/live-comment-defaults.ts`
+  The nicolive channel IDs in `client/assets/datas/live-comment-defaults.json`
   also originate from its channel-ID map.
 - **[nicolive-comment-protobuf](https://github.com/n-air-app/nicolive-comment-protobuf)**
   — The Protobuf field numbers decoded in `server/lib/comments/ndgr.ts` come
