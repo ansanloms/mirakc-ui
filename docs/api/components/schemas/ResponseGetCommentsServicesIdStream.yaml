@@ -1,3 +1,0 @@
-type: string
-description:
-  $ref: "./descriptions/ResponseGetCommentsServicesIdStream.md"

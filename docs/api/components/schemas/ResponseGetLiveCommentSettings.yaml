@@ -1,5 +1,0 @@
-type: array
-description:
-  $ref: "./descriptions/ResponseGetLiveCommentSettings.md"
-items:
-  $ref: ./LiveCommentMapping.yaml
