@@ -20,13 +20,22 @@ export const timestamp = (description: string) =>
 export const epochMs = (description: string) =>
   v.pipe(v.number(), v.integer(), v.metadata({ format: "int64" }), v.description(description));
 
-/** 検証エラーの先頭を `<path を "." で連結>: <message>` に整形する。path が無ければ message だけ。 */
-export function issueMessage(issues: readonly v.BaseIssue<unknown>[]): string {
+/**
+ * 検証エラーの先頭を `<path を "." で連結>: <message>` に整形する。path が無ければ message だけ。
+ * valibot の issue と、Standard Schema の issue (validator の hook が渡す形) の両方を受ける。
+ */
+export function issueMessage(
+  issues: readonly {
+    message: string;
+    path?: readonly (PropertyKey | { key: unknown })[] | undefined;
+  }[],
+): string {
   const first = issues[0];
   if (first === undefined) {
     return "invalid request body";
   }
-  const at = first.path?.map((item) => String(item.key)).join(".") ?? "";
+  const at =
+    first.path?.map((item) => String(typeof item === "object" ? item.key : item)).join(".") ?? "";
   return at === "" ? first.message : `${at}: ${first.message}`;
 }
 

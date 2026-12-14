@@ -1,12 +1,6 @@
-import { Hono } from "hono";
 import { serve } from "@hono/node-server";
-import { serveStatic } from "@hono/node-server/serve-static";
-import { createMirakcProxy } from "./routes/mirakc.ts";
-import { transcode } from "./routes/transcode.ts";
-import { createKeywordRulesRoutes } from "./routes/keyword-rules.ts";
-import { createNotificationSettingsRoutes } from "./routes/notification-settings.ts";
-import { createLiveCommentSettingsRoutes } from "./routes/live-comment-settings.ts";
-import { createCommentsRoutes } from "./routes/comments.ts";
+import { createApp } from "./app.ts";
+import type { MirakcProxyOptions } from "./routes/mirakc.ts";
 import { createNicoliveSource } from "./lib/comments/sources/nicolive.ts";
 import { createNxJikkyoSource } from "./lib/comments/sources/nx-jikkyo.ts";
 import type { CommentTarget } from "./lib/comments/types.ts";
@@ -33,8 +27,6 @@ import { type KeywordRecordingJob, startKeywordRecordingJob } from "./lib/keywor
 import { apiPortOf } from "./lib/api-port.ts";
 import { mirakcApiUrlOf, mirakcEventsUrlOf } from "./lib/mirakc.ts";
 import { t } from "./locales/i18n.ts";
-
-const app = new Hono();
 
 // 設定系データの永続化先 (SQLite、${DATA_DIR:-./data}/settings.sqlite3)。
 // 1 接続を全 store で共有する。
@@ -80,72 +72,52 @@ async function notifyIfEnabled(
 }
 
 // --- API ---
-// mirakc バックエンドへのプロキシ。予約の登録・削除 (UI からの手動操作) を
-// フックで検知して通知につなげる (mirakc には対応する SSE イベントが無い)。
-app.route(
-  "/api/mirakc",
-  createMirakcProxy({
-    mirakcUrl,
-    hooks: {
-      onScheduleCreated: async (schedule) => {
-        try {
-          await notifyProgramEvent(
-            {
-              apiUrl: apiUrl!,
-              notify: (n) => notifyIfEnabled("onSchedule", n),
-              timeZone,
-            },
-            {
-              key: "scheduled",
-              programId: schedule.program.id,
-              program: schedule.program,
-            },
-          );
-        } catch (e) {
-          console.error("[main] schedule notification failed:", e);
-        }
-      },
-      onScheduleRemoved: async (programId) => {
-        try {
-          await notifyProgramEvent(
-            {
-              apiUrl: apiUrl!,
-              notify: (n) => notifyIfEnabled("onRemove", n),
-              timeZone,
-            },
-            { key: "unscheduled", programId },
-          );
-        } catch (e) {
-          console.error("[main] unschedule notification failed:", e);
-        }
-      },
+// mirakc プロキシ。予約の登録・削除 (UI からの手動操作) をフックで検知して
+// 通知につなげる (mirakc には対応する SSE イベントが無い)。
+const mirakcProxy: MirakcProxyOptions = {
+  mirakcUrl,
+  hooks: {
+    onScheduleCreated: async (schedule) => {
+      try {
+        await notifyProgramEvent(
+          {
+            apiUrl: apiUrl!,
+            notify: (n) => notifyIfEnabled("onSchedule", n),
+            timeZone,
+          },
+          {
+            key: "scheduled",
+            programId: schedule.program.id,
+            program: schedule.program,
+          },
+        );
+      } catch (e) {
+        console.error("[main] schedule notification failed:", e);
+      }
     },
-  }),
-);
-// ライブ視聴のトランスコード配信 (mirakc → tsreadex → ffmpeg → MPEG-TS)。
-app.route("/api/transcode", transcode);
-// キーワード自動録画ルールの CRUD。ルールの登録・更新でジョブを再実行する
-// (debounce 経由なので連続編集も 1 回に畳まれる)。
-app.route(
-  "/api/keyword-rules",
-  createKeywordRulesRoutes(keywordRuleStore, {
-    onChanged: () => recordingJob?.trigger(),
-  }),
-);
-// 通知設定 (取得・保存・テスト送信)。テストは宛先別エンドポイント
-// (/test/ntfy・/test/discord) で ntfy / Discord に分かれる。
+    onScheduleRemoved: async (programId) => {
+      try {
+        await notifyProgramEvent(
+          {
+            apiUrl: apiUrl!,
+            notify: (n) => notifyIfEnabled("onRemove", n),
+            timeZone,
+          },
+          { key: "unscheduled", programId },
+        );
+      } catch (e) {
+        console.error("[main] unschedule notification failed:", e);
+      }
+    },
+  },
+};
+// 通知設定のテスト送信。宛先別エンドポイント (/test/ntfy・/test/discord) で
+// ntfy / Discord に分かれる。
 const testNotification = (): NtfyNotification => ({
   title: t("notification.test.title"),
   message: t("notification.test.message"),
   tags: ["bell"],
 });
-app.route(
-  "/api/notification-settings",
-  createNotificationSettingsRoutes(notificationSettingsStore, {
-    sendTestNtfy: (target) => sendNtfy(target, testNotification()),
-    sendTestDiscord: (target) => sendDiscord(target, testNotification()),
-  }),
-);
 // 実況コメントの SSE 中継 (視聴画面の実況タブ)。取得元はプラッガブルで、
 // ニコ生 (本家ニコニコ実況、NDGR) と NX-Jikkyo を束ねる。各取得元のチャンネル
 // ID 解決は購読のたびに実況連携設定 (/settings/live-comments) を KV から読むため、
@@ -171,18 +143,25 @@ const resolveChannelId =
     }
     return null;
   };
-app.route(
-  "/api/comments",
-  createCommentsRoutes({
+const app = createApp({
+  mirakcProxy,
+  keywordRules: keywordRuleStore,
+  // ルールの登録・更新でジョブを再実行する (debounce 経由なので連続編集も 1 回に畳まれる)。
+  keywordRulesHooks: { onChanged: () => recordingJob?.trigger() },
+  notificationSettings: notificationSettingsStore,
+  notificationTestSender: {
+    sendTestNtfy: (target) => sendNtfy(target, testNotification()),
+    sendTestDiscord: (target) => sendDiscord(target, testNotification()),
+  },
+  liveCommentSettings: liveCommentSettingsStore,
+  comments: {
     mirakcApiUrl: apiUrl,
     sources: [
       createNicoliveSource({ resolveChannelId: resolveChannelId("nicolive") }),
       createNxJikkyoSource({ resolveChannelId: resolveChannelId("nx-jikkyo") }),
     ],
-  }),
-);
-// 実況コメントのチャンネル割り当ての設定 (id レベル CRUD)。
-app.route("/api/live-comment-settings", createLiveCommentSettingsRoutes(liveCommentSettingsStore));
+  },
+});
 
 // --- バックグラウンドジョブ ---
 // キーワード自動録画と、mirakc の /events (SSE) 購読による録画開始/終了/
@@ -245,14 +224,6 @@ if (mirakcUrl !== undefined && apiUrl !== undefined) {
 } else {
   console.error("[main] MIRAKC_URL is not set; keyword recording and notifications are disabled");
 }
-
-// --- 静的配信 (本番) ---
-// Vite ビルド成果物 (client/dist) を配信する。開発時は Vite dev server が
-// UI を担い、/api/* だけがこの Hono にプロキシされるため下記は実質本番専用。
-app.use("/*", serveStatic({ root: "./client/dist" }));
-
-// SPA フォールバック: 未知のパスは index.html を返してクライアントルーターに委ねる。
-app.get("/*", serveStatic({ path: "./client/dist/index.html" }));
 
 export default app;
 

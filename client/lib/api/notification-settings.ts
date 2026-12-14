@@ -2,42 +2,39 @@
  * ntfy 通知設定 API (/api/notification-settings) のクライアント。
  *
  * mirakc-ui 自身の Hono が提供するため $api (mirakc の OpenAPI 由来) には
- * 含まれない。素の fetch を薄くラップする。型は
- * server/lib/notification-settings.ts (valibot スキーマ由来) を単一ソースとする。
+ * 含まれない。Hono RPC (internal.ts) を薄くラップする。型は server の route から得る。
  */
-import type { NotificationSettings } from "../../../server/lib/notification-settings.ts";
+import type { InferResponseType } from "hono/client";
+import { internalApi } from "./internal.ts";
 
-export type { NotificationSettings };
+type Api = ReturnType<typeof internalApi>["notification-settings"];
 
-const BASE_PATH = "/api/notification-settings";
+export type NotificationSettings = InferResponseType<Api["$get"], 200>;
 
-async function ensureOk(res: Response): Promise<Response> {
+// 成功 (ok: true) の応答だけに型を絞る。失敗は throw。
+async function ensureOk<R extends Response>(res: R): Promise<Extract<R, { ok: true }>> {
   if (!res.ok) {
     await res.body?.cancel();
     throw new Error(`notification-settings api failed: ${res.status}`);
   }
-  return res;
+  return res as Extract<R, { ok: true }>;
 }
 
 /** 設定を取得する (未保存なら既定値が返る)。 */
 export async function fetchNotificationSettings(
-  fetchFn: typeof fetch = fetch,
+  fetchFn?: typeof fetch,
 ): Promise<NotificationSettings> {
-  const res = await ensureOk(await fetchFn(BASE_PATH));
+  const res = await ensureOk(await internalApi(fetchFn)["notification-settings"].$get());
   return await res.json();
 }
 
 /** 設定を保存する (全上書き)。 */
 export async function saveNotificationSettings(
   settings: NotificationSettings,
-  fetchFn: typeof fetch = fetch,
+  fetchFn?: typeof fetch,
 ): Promise<NotificationSettings> {
   const res = await ensureOk(
-    await fetchFn(BASE_PATH, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(settings),
-    }),
+    await internalApi(fetchFn)["notification-settings"].$put({ json: settings }),
   );
   return await res.json();
 }
@@ -45,14 +42,10 @@ export async function saveNotificationSettings(
 /** 入力中の url / token で ntfy へテスト通知を送る。失敗は throw。 */
 export async function sendTestNtfy(
   target: { url: string; token: string },
-  fetchFn: typeof fetch = fetch,
+  fetchFn?: typeof fetch,
 ): Promise<void> {
   const res = await ensureOk(
-    await fetchFn(`${BASE_PATH}/test/ntfy`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(target),
-    }),
+    await internalApi(fetchFn)["notification-settings"].test.ntfy.$post({ json: target }),
   );
   await res.body?.cancel();
 }
@@ -60,14 +53,10 @@ export async function sendTestNtfy(
 /** 入力中の webhookUrl で Discord へテスト通知を送る。失敗は throw。 */
 export async function sendTestDiscord(
   target: { webhookUrl: string },
-  fetchFn: typeof fetch = fetch,
+  fetchFn?: typeof fetch,
 ): Promise<void> {
   const res = await ensureOk(
-    await fetchFn(`${BASE_PATH}/test/discord`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(target),
-    }),
+    await internalApi(fetchFn)["notification-settings"].test.discord.$post({ json: target }),
   );
   await res.body?.cancel();
 }
