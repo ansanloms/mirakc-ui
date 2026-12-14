@@ -664,7 +664,7 @@ test(
       "pending",
       "cancel の前に子が終了している",
     );
-    const started = Date.now();
+    const started = performance.now();
     await reader.cancel();
     let giveUp: NodeJS.Timeout | undefined;
     const status = await Promise.race([
@@ -674,7 +674,11 @@ test(
       }),
     ]);
     clearTimeout(giveUp);
-    assert.notEqual(status, "timeout", `子が ${Date.now() - started}ms 経っても終了しない`);
+    assert.notEqual(
+      status,
+      "timeout",
+      `子が ${Math.round(performance.now() - started)}ms 経っても終了しない`,
+    );
     // SIGTERM は無視され、SIGKILL (SIGTERM の 3 秒後) でも終わらせない。書き込みエラーで
     // 自分で process.exit(0) した場合だけを通す。
     assert.deepEqual(status, { code: 0, signal: null }, "子が書き込みエラーで自分で終わっていない");

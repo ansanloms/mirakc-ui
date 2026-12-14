@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { DatabaseSync as Database } from "node:sqlite";
+import { nowEpochMs } from "../lib/datetime.ts";
 
 /**
  * 設定系データの永続化基盤 (SQLite (`node:sqlite`) によるキー・値ストアの
@@ -161,7 +162,7 @@ export function collectionStore<Input, T extends Input & { id: string; createdAt
       const values = await kv.listValues(prefix);
       return values.map(normalize).filter(isValid).sort(sort);
     },
-    async add(input, now = Date.now()) {
+    async add(input, now = nowEpochMs()) {
       const record = { ...input, id: crypto.randomUUID(), createdAt: now } as T;
       await kv.set(keyOf(record.id), record);
       return record;

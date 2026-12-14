@@ -7,7 +7,7 @@ import { localEndOfDay, localStartOfDay } from "../../../lib/datetime.ts";
 import { buildSamplePrograms, sampleChannelGroups, sampleServices } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
 
-const now = Date.UTC(2026, 5, 10, 12, 0, 0);
+const now = Temporal.Instant.from("2026-06-10T12:00:00Z").epochMilliseconds;
 // fixtures は base-30分 起点で番組を組む。全番組が未来になるよう base を未来へ。
 const programs = buildSamplePrograms(now + 60 * 60 * 1000);
 const upcoming = buildUpcoming(programs, sampleServices, now);

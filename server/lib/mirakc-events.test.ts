@@ -125,7 +125,7 @@ test("subscribeMirakcEvents: イベントを購読し stop で再接続を止め
 
 test("notifyProgramEvent: 番組名・チャンネル名・放送時間を入れて出し分ける", async () => {
   // 2026-01-02T03:04:00+09:00 から 30 分の番組。
-  const startAt = Date.UTC(2026, 0, 1, 18, 4, 0);
+  const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
   const fetchFn = ((input: RequestInfo | URL) => {
     const url = String(input);
     if (url === "http://mirakc:40772/api/programs/123") {
@@ -179,7 +179,7 @@ test("notifyProgramEvent: 番組名・チャンネル名・放送時間を入れ
 });
 
 test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル名抜きで通知する", async () => {
-  const startAt = Date.UTC(2026, 0, 1, 18, 4, 0);
+  const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
   const fetchFn = ((input: RequestInfo | URL) => {
     const url = String(input);
     if (url.endsWith("/programs/123")) {
@@ -218,7 +218,7 @@ test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル
 });
 
 test("notifyProgramEvent: program 直渡しなら /programs を引かない", async () => {
-  const startAt = Date.UTC(2026, 0, 1, 18, 4, 0);
+  const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
   const requested: string[] = [];
   const fetchFn = ((input: RequestInfo | URL) => {
     const url = String(input);

@@ -4,7 +4,22 @@
     "correctness": "error"
   },
   "rules": {
-    "curly": "error"
+    "curly": "error",
+    "no-restricted-globals": [
+      "error",
+      { "name": "Date", "message": "Date ではなく Temporal を使う。" }
+    ],
+    "no-restricted-properties": [
+      "error",
+      { "object": "globalThis", "property": "Date", "message": "Date ではなく Temporal を使う。" },
+      { "object": "window", "property": "Date", "message": "Date ではなく Temporal を使う。" },
+      { "object": "self", "property": "Date", "message": "Date ではなく Temporal を使う。" },
+      { "object": "global", "property": "Date", "message": "Date ではなく Temporal を使う。" }
+    ],
+    "typescript/no-restricted-types": [
+      "error",
+      { "types": { "Date": "Date ではなく Temporal を使う。" } }
+    ]
   },
   "ignorePatterns": [
     "**/dist/**",

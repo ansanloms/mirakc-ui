@@ -72,12 +72,12 @@
 ## 9. 日時は Date を使わず Temporal を使う
 
 - 日時の整形・計算には `Date` を使わず、グローバルの `Temporal` を使う（ポリフィルは入れず、モダンブラウザ前提）。
-- 適用範囲は `client/components/` 配下と、それが使う共有 lib（`client/lib/datetime.ts` 等の時刻ユーティリティ）。`client/routes/` ・ `client/islands/` ・ URL 状態（`?d=` のタイムスタンプ等）は現状の `Date`/epoch ms を維持する。
+- 適用範囲は `client/components/` 配下と、それが使う共有 lib（`client/lib/datetime.ts` 等の時刻ユーティリティ）。URL 状態（`?d=` のタイムスタンプ等）は epoch ms を維持する。
 - 「瞬間」（番組の開始・終了時刻など）の入力は mirakc API と同じく epoch ミリ秒（number）で受け取り、内部で `Temporal`（ローカルタイムゾーンの `ZonedDateTime`）に変換して整形・比較する。整形ロジックは共有 lib `client/lib/datetime.ts` に集約する（`formatHm`・`formatMd`・`formatMdHm`・`nowEpochMs` 等）。
 - 「日（カレンダー日）」を前後させる入出力（日付ピッカー等）は、タイムゾーンを保持する `Temporal.ZonedDateTime` を型として使う。`Temporal.PlainDate` は使わない。理由: TZ を落とし、Date/epoch ms との変換が曖昧になる。
 - 曜日・月名などロケール依存の表記は `Intl`（`Temporal.*.toLocaleString({ weekday: "short" })` 等）に委ねる。言語固有の関数（`weekdayJa` 等）や手書きの曜日配列は作らない。理由: 対応ロケールが増えても CLDR が解決する。ロケールは `client/locales/i18n.ts` の `locale` を単一ソースとして渡す。
 - 「現在時刻」は `Date.now()` ではなく `nowEpochMs()`（= `Temporal.Now.instant().epochMilliseconds`）/`nowZoned()` を使い、テスト時に固定できるよう props で注入可能にする。ルール 4 と同様。
-- `Date` を触ってよいのは route 境界の変換だけ。コンポーネント本体では `Date` を直接生成・参照しない。
+- リポジトリ全体での `Date` の禁止は `project.md` の決めごとが定める。
 
 ## 10. 実装は TDD で進める
 
