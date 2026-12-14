@@ -40,10 +40,11 @@ describe("MappingCard", () => {
       }),
     });
     expect(screen.getByText("NHK総合")).toBeTruthy();
-    expect(screen.getByText("ch2646436")).toBeTruthy();
-    expect(screen.getByText("jk1")).toBeTruthy();
-    expect(screen.getByText(commentSourceLabel("nicolive"))).toBeTruthy();
-    expect(screen.getByText(commentSourceLabel("nx-jikkyo"))).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${commentSourceLabel("nicolive")} ch2646436・${commentSourceLabel("nx-jikkyo")} jk1`,
+      ),
+    ).toBeTruthy();
   });
 
   it("channel が解決できなければ channel 文字列を出す", () => {
@@ -51,14 +52,23 @@ describe("MappingCard", () => {
     expect(screen.getByText("BS9_1")).toBeTruthy();
   });
 
-  it("停止中は off ピルを出す", () => {
+  it("停止中は補足の文の末尾に停止中を出す", () => {
     setup({ mapping: mappingOf({ enabled: false }) });
-    expect(screen.getByText(t("liveComment.card.off"))).toBeTruthy();
+    expect(
+      screen.getByText(`${commentSourceLabel("nx-jikkyo")} jk1・${t("liveComment.card.off")}`),
+    ).toBeTruthy();
   });
 
   it("割り当てが無ければ案内文を出す", () => {
     setup({ mapping: mappingOf({ assignments: [] }) });
     expect(screen.getByText(t("liveComment.card.noAssignments"))).toBeTruthy();
+  });
+
+  it("割り当てが無く停止中なら案内の後ろに停止中を出す", () => {
+    setup({ mapping: mappingOf({ assignments: [], enabled: false }) });
+    expect(
+      screen.getByText(`${t("liveComment.card.noAssignments")}・${t("liveComment.card.off")}`),
+    ).toBeTruthy();
   });
 
   it("スイッチで onToggle が発火する", () => {

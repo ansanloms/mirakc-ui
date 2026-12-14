@@ -44,15 +44,6 @@
   flex: 0 0 auto;
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
 /* ---- 空状態 ---- */
 .empty {
   display: flex;

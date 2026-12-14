@@ -1,4 +1,6 @@
 import Button from "../../atoms/Button.tsx";
+import Card from "../../atoms/Card.tsx";
+import SectionTitle from "../../atoms/SectionTitle.tsx";
 import Icon from "../../atoms/Icon.tsx";
 import Input from "../../atoms/Input.tsx";
 import Field from "../../molecules/Field.tsx";
@@ -25,18 +27,9 @@ type Props = {
 /** Discord 送信先カード。Incoming Webhook URL とテスト送信。 */
 export default function DiscordCard(props: Props) {
   return (
-    <section className={styles.card}>
-      <div className={styles.head}>
-        <span className={styles.headIcon}>
-          <Icon name="message-square" size={20} />
-        </span>
-        <div>
-          <h2 className={styles.title}>{t("notification.discord.title")}</h2>
-          <p className={styles.description}>{t("notification.discord.description")}</p>
-        </div>
-      </div>
-
-      <div className={styles.body}>
+    <section>
+      <SectionTitle>{t("notification.discord.title")}</SectionTitle>
+      <Card className={styles.card}>
         <Field
           label={t("notification.discord.url")}
           hint={t("notification.discord.urlHint")}
@@ -61,14 +54,13 @@ export default function DiscordCard(props: Props) {
             />
           )}
         </Field>
-      </div>
-
-      <div className={styles.foot}>
-        <Button disabled={!props.testEnabled || props.testing} onClick={props.onTest}>
-          <Icon name={props.testing ? "loader-circle" : "send"} size={16} spin={props.testing} />
-          {t("notification.discord.test")}
-        </Button>
-      </div>
+        <div className={styles.foot}>
+          <Button disabled={!props.testEnabled || props.testing} onClick={props.onTest}>
+            <Icon name={props.testing ? "loader-circle" : "send"} size={16} spin={props.testing} />
+            {t("notification.discord.test")}
+          </Button>
+        </div>
+      </Card>
     </section>
   );
 }

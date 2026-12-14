@@ -48,6 +48,7 @@ export default {
     disable: "{{channel}} の実況を停止する",
     off: "停止中",
     noAssignments: "割り当てなし",
+    assignment: "{{source}} {{id}}",
     edit: "編集",
     remove: "削除",
     confirm: "削除しますか？",

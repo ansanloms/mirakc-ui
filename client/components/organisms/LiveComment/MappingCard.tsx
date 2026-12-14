@@ -1,16 +1,12 @@
 import { useState } from "react";
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import type { ChannelGroup } from "../../../lib/service.ts";
-import {
-  COMMENT_SOURCE_COLOR,
-  COMMENT_SOURCE_ORDER,
-  commentSourceLabel,
-} from "../../../lib/comment-source.ts";
+import { COMMENT_SOURCE_ORDER, commentSourceLabel } from "../../../lib/comment-source.ts";
 import Button from "../../atoms/Button.tsx";
 import IconButton from "../../atoms/IconButton.tsx";
-import Badge from "../../atoms/Badge.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
+import ListRow from "../../molecules/ListRow.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./MappingCard.module.css";
 
@@ -35,9 +31,33 @@ type Props = {
 };
 
 /**
- * 実況コメント割り当てのカード。チャンネル (バッジ + 名前)・有効/停止トグル・
- * 取得元ごとの実況チャンネル ID チップ・編集・削除 (インライン確認) を持つ。
- * RuleCard (キーワード録画) と同じレイアウト。
+ * 一覧の補足の文。「<取得元> <ID>」を「・」(common.separator.caption) でつなぎ、割り当てが無ければ案内、
+ * 停止なら「停止中」を後ろに付ける。
+ */
+function mappingCaption(mapping: LiveCommentMapping): string {
+  // 取得元の表示順に並べる (保存順に依存しない安定表示)。
+  const assignments = [...mapping.assignments].sort(
+    (a, b) => COMMENT_SOURCE_ORDER.indexOf(a.source) - COMMENT_SOURCE_ORDER.indexOf(b.source),
+  );
+  const parts =
+    assignments.length === 0
+      ? [t("liveComment.card.noAssignments")]
+      : assignments.map((assignment) =>
+          t("liveComment.card.assignment", {
+            source: commentSourceLabel(assignment.source),
+            id: assignment.channelId,
+          }),
+        );
+  if (!mapping.enabled) {
+    parts.push(t("liveComment.card.off"));
+  }
+  return parts.join(t("common.separator.caption"));
+}
+
+/**
+ * 実況コメント割り当ての行。有効/停止スイッチ・チャンネル (バッジ + 名前)・
+ * 取得元ごとの実況チャンネル ID の補足文・編集・削除 (インライン確認) を持つ。
+ * RuleCard (キーワード録画) と同じ構成。
  */
 export default function MappingCard(props: Props) {
   const [confirming, setConfirming] = useState(false);
@@ -45,52 +65,26 @@ export default function MappingCard(props: Props) {
   const service = props.channel?.services[0];
   const channelName = props.channel?.name ?? mapping.channel;
 
-  // 取得元の表示順に並べる (保存順に依存しない安定表示)。
-  const assignments = [...mapping.assignments].sort(
-    (a, b) => COMMENT_SOURCE_ORDER.indexOf(a.source) - COMMENT_SOURCE_ORDER.indexOf(b.source),
-  );
-
   return (
-    <div className={`${styles.card} ${mapping.enabled ? "" : styles.off}`}>
-      <ToggleSwitch
-        checked={mapping.enabled}
-        label={t(mapping.enabled ? "liveComment.card.disable" : "liveComment.card.enable", {
-          channel: channelName,
-        })}
-        className={styles.sw}
-        disabled={props.disabled}
-        onToggle={props.onToggle}
-      />
-
-      <div className={styles.main}>
-        <div className={styles.top}>
+    <ListRow
+      leading={
+        <>
+          <ToggleSwitch
+            checked={mapping.enabled}
+            label={t(mapping.enabled ? "liveComment.card.disable" : "liveComment.card.enable", {
+              channel: channelName,
+            })}
+            disabled={props.disabled}
+            onToggle={props.onToggle}
+          />
           {service && <ChannelBadge service={service} size="xs" />}
-          <span className={styles.channel}>{channelName}</span>
-          {!mapping.enabled && <Badge>{t("liveComment.card.off")}</Badge>}
-        </div>
-        <div className={styles.conds}>
-          {assignments.length === 0 ? (
-            <span className={styles.condNone}>{t("liveComment.card.noAssignments")}</span>
-          ) : (
-            assignments.map((assignment) => (
-              <span key={`${assignment.source}:${assignment.channelId}`} className={styles.chip}>
-                <span
-                  className={styles.dot}
-                  style={{
-                    background: COMMENT_SOURCE_COLOR[assignment.source],
-                  }}
-                />
-                {commentSourceLabel(assignment.source)}
-                <span className={styles.mono}>{assignment.channelId}</span>
-              </span>
-            ))
-          )}
-        </div>
-      </div>
-
-      <div className={styles.actions}>
-        {confirming ? (
-          <div className={styles.confirm}>
+        </>
+      }
+      title={channelName}
+      caption={mappingCaption(mapping)}
+      trailing={
+        confirming ? (
+          <>
             <span className={styles.confirmText}>{t("liveComment.card.confirm")}</span>
             <Button variant="danger" size="sm" disabled={props.disabled} onClick={props.onRemove}>
               {t("liveComment.card.confirmRemove")}
@@ -98,7 +92,7 @@ export default function MappingCard(props: Props) {
             <Button size="sm" onClick={() => setConfirming(false)}>
               {t("liveComment.card.confirmCancel")}
             </Button>
-          </div>
+          </>
         ) : (
           <>
             <IconButton
@@ -115,8 +109,8 @@ export default function MappingCard(props: Props) {
               onClick={() => setConfirming(true)}
             />
           </>
-        )}
-      </div>
-    </div>
+        )
+      }
+    />
   );
 }

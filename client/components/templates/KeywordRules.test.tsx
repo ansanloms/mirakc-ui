@@ -50,9 +50,13 @@ describe("KeywordRules template", () => {
 
   it("各ルールのカードを描画する", () => {
     setup();
-    expect(screen.getByText("「ニュース」")).toBeTruthy();
-    expect(screen.getByText("「映画」")).toBeTruthy();
-    expect(screen.getByText(t("keyword.card.matches", { count: 2 }))).toBeTruthy();
+    expect(screen.getByText("ニュース")).toBeTruthy();
+    expect(screen.getByText("映画")).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${t("keyword.card.allChannels")}・${t("keyword.card.matches", { count: 2 })}`,
+      ),
+    ).toBeTruthy();
   });
 
   it("ルールが無ければ空状態を出し、登録ボタンで onAdd が発火する", () => {
