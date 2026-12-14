@@ -333,6 +333,10 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         "-ignore_unknown",
         "-max_delay",
         "250000",
+        // 字幕の無いサービスでは tsreadex のダミー ID3 が 5 秒に 1 回しか来ず、
+        // muxer がそれを待って出力が約 5 秒ごとの塊になる。待つ上限を 0.5 秒に抑える。
+        "-max_interleave_delta",
+        "500000",
         "-vf",
         vf,
         ...buildVideoEncoderArgs(encoder, bitrate),
