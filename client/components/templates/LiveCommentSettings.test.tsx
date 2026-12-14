@@ -18,10 +18,10 @@ function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapp
 
 function setup(override: Partial<Parameters<typeof LiveCommentSettingsTemplate>[0]> = {}) {
   const props = {
-    // channel 昇順で並ぶので、index 基準のアサートが崩れないよう昇順で渡す。
+    // 選局番号順 (NHK総合 → Eテレ) で並ぶので、index 基準のアサートが崩れないようこの順で渡す。
     mappings: [
-      mappingOf({ id: "a", channel: "26" }),
       mappingOf({ id: "b", channel: "27", enabled: false }),
+      mappingOf({ id: "a", channel: "26" }),
     ],
     channels: sampleChannelGroups,
     regions: [{ id: "kanto", label: "関東" }],
@@ -50,18 +50,36 @@ describe("LiveCommentSettings template", () => {
     expect(screen.getByText("Eテレ")).toBeTruthy();
   });
 
-  it("channel の昇順で表示する", () => {
+  it("選局番号順で表示する", () => {
     setup({
       mappings: [
-        mappingOf({ id: "a", channel: "27" }), // NHK総合
-        mappingOf({ id: "b", channel: "24" }), // テレビ朝日
-        mappingOf({ id: "c", channel: "26" }), // Eテレ
+        mappingOf({ id: "c", channel: "24" }), // テレビ朝日 (5)
+        mappingOf({ id: "a", channel: "26" }), // Eテレ (2)
+        mappingOf({ id: "b", channel: "27" }), // NHK総合 (1)
       ],
     });
-    // 24 → 26 → 27 の順に並ぶので、テレビ朝日 が NHK総合 より前に来る。
-    const asahi = screen.getByText("テレビ朝日");
-    const nhk = screen.getByText("NHK総合");
-    expect(asahi.compareDocumentPosition(nhk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const order = ["NHK総合", "Eテレ", "テレビ朝日"].map((name) => screen.getByText(name));
+    expect(
+      order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      order[1].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("サービスが引けない行は末尾に channel の昇順で置く", () => {
+    setup({
+      mappings: [
+        mappingOf({ id: "x", channel: "99" }),
+        mappingOf({ id: "y", channel: "98" }),
+        mappingOf({ id: "a", channel: "24" }), // テレビ朝日
+      ],
+    });
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(items[0].textContent).toContain("テレビ朝日");
+    expect(items[1].textContent).toContain("98");
+    expect(items[2].textContent).toContain("99");
   });
 
   it("割り当てが無ければ空状態を出し、追加ボタンで onAdd が発火する", () => {

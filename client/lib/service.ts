@@ -41,14 +41,16 @@ export function buildChannelGroups(channels: Channel[], services: Service[]): Ch
   const byKey = new Map(
     services.map((service) => [`${service.networkId}:${service.serviceId}`, service]),
   );
-  return channels.map((channel) => ({
-    id: channel.channel,
-    type: channel.type,
-    name: channel.name,
-    services: channel.services
-      .map((s) => byKey.get(`${s.networkId}:${s.serviceId}`))
-      .filter((service): service is Service => service !== undefined),
-  }));
+  return sortChannelGroups(
+    channels.map((channel) => ({
+      id: channel.channel,
+      type: channel.type,
+      name: channel.name,
+      services: channel.services
+        .map((s) => byKey.get(`${s.networkId}:${s.serviceId}`))
+        .filter((service): service is Service => service !== undefined),
+    })),
+  );
 }
 
 /**
@@ -71,6 +73,35 @@ export function channelTypeLabel(id: ChannelType): string {
  */
 export function serviceNumber(service: Service): number {
   return service.remoteControlKeyId || service.serviceId;
+}
+
+/** 選局番号の昇順、同値なら serviceId、次に networkId の昇順。 */
+function compareServices(a: Service, b: Service): number {
+  return (
+    serviceNumber(a) - serviceNumber(b) || a.serviceId - b.serviceId || a.networkId - b.networkId
+  );
+}
+
+/** サービスを選局番号順に並べた新しい配列を返す (入力は書き換えない)。 */
+export function sortServices(services: Service[]): Service[] {
+  return [...services].sort(compareServices);
+}
+
+/**
+ * チャンネルグループを、配下のサービスの最小 (選局番号順) で並べた新しい配列を
+ * 返す (入力は書き換えない)。サービスを持たないグループは末尾に置く。
+ */
+export function sortChannelGroups(groups: ChannelGroup[]): ChannelGroup[] {
+  const head = (group: ChannelGroup): Service | undefined => sortServices(group.services)[0];
+  return groups
+    .map((group) => ({ group, head: head(group) }))
+    .sort((a, b) => {
+      if (a.head === undefined || b.head === undefined) {
+        return Number(a.head === undefined) - Number(b.head === undefined);
+      }
+      return compareServices(a.head, b.head);
+    })
+    .map((entry) => entry.group);
 }
 
 /**
