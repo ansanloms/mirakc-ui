@@ -1,10 +1,6 @@
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
-import {
-  isValidDiscordWebhookUrl,
-  type NotificationSettings,
-  refineNotificationSettingsInput,
-} from "../lib/notification-settings.ts";
+import type { NotificationSettings } from "../lib/notification-settings.ts";
 import {
   requestPostNotificationSettingsTestDiscordSchema,
   requestPutNotificationSettingsSchema,
@@ -51,14 +47,14 @@ const putResponses = {
   }),
   400: errorResponse(
     "入力が不正な場合。",
-    "discordWebhookUrl is required when notification is enabled",
+    "discordWebhookUrl: is required when notification is enabled",
   ),
 };
 const testDiscordResponses = {
   200: json("送信成功時。", responsePostNotificationSettingsTestDiscordSchema, {
     succeeded: testSucceededExample,
   }),
-  400: errorResponse("入力が不正な場合。", "webhookUrl must be a Discord webhook URL"),
+  400: errorResponse("入力が不正な場合。", "webhookUrl: must be a Discord webhook URL"),
   502: errorResponse("Discord への送信に失敗した場合。", "failed to send test notification"),
 };
 
@@ -109,11 +105,7 @@ export function createNotificationSettingsRoutes(
         responses: putResponses,
       }),
       async (c): Promise<ResponsesOf<typeof putResponses>> => {
-        const refined = refineNotificationSettingsInput(c.req.valid("json"));
-        if (!refined.ok) {
-          return c.json({ error: refined.error }, 400);
-        }
-        return c.json(await store.set(refined.input), 200);
+        return c.json(await store.set(c.req.valid("json")), 200);
       },
     )
     .post(
@@ -134,11 +126,7 @@ export function createNotificationSettingsRoutes(
         responses: testDiscordResponses,
       }),
       async (c): Promise<ResponsesOf<typeof testDiscordResponses>> => {
-        const webhookUrl = c.req.valid("json").webhookUrl.trim();
-        if (!isValidDiscordWebhookUrl(webhookUrl)) {
-          return c.json({ error: "webhookUrl must be a Discord webhook URL" }, 400);
-        }
-
+        const { webhookUrl } = c.req.valid("json");
         const ok = await sender.sendTestDiscord({ webhookUrl });
         if (!ok) {
           return c.json({ error: "failed to send test notification" }, 502);

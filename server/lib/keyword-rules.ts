@@ -12,6 +12,7 @@ import {
   keywordRuleInputSchema,
   keywordRuleSchema,
   storedKeywordRuleSchema,
+  toInstant,
 } from "./schemas/keyword-rules.ts";
 
 /**
@@ -39,15 +40,6 @@ export type KeywordRuleTarget = {
   genres: number[];
 };
 
-/** RFC 3339 日時文字列を Temporal.Instant にする。不正なら null (オフセット必須)。 */
-function toInstant(value: string): Temporal.Instant | null {
-  try {
-    return Temporal.Instant.from(value);
-  } catch {
-    return null;
-  }
-}
-
 /**
  * KV から読み戻した値が KeywordRule か。型の単一ソースである valibot スキーマで
  * 検証し (id の uuid と from / to の date-time も見る)、さらに from / to が在れば
@@ -55,8 +47,8 @@ function toInstant(value: string): Temporal.Instant | null {
  * 実在しない日付等を通すため。解釈できない値を残すと matchesKeywordRule が期間の
  * 判定を飛ばし、全期間の番組に一致する。読み戻しは寛容で、未知キーを許す。
  * undefined 値のキーは optional として通る。
- * keyword の非空 (スキーマに minLength は無い) と from <= to は入力側
- * (refineKeywordRuleInput) の責務で、ここでは見ない。
+ * keyword の非空と from <= to は入力スキーマ (keywordRuleInputSchema) の責務で、
+ * ここでは見ない。
  */
 export function isKeywordRule(value: unknown): value is KeywordRule {
   if (!v.is(storedKeywordRuleSchema, value)) {
@@ -72,60 +64,14 @@ export function isKeywordRule(value: unknown): value is KeywordRule {
 
 export type ParseResult = { ok: true; input: KeywordRuleInput } | { ok: false; error: string };
 
-/**
- * 構造検証済みの入力を正規化する。keyword の trim と空チェック、from/to の
- * RFC 3339 検証と `from <= to` は、スキーマに表現できないためここで行う。
- */
-export function refineKeywordRuleInput(
-  value: v.InferOutput<typeof keywordRuleInputSchema>,
-): ParseResult {
-  const keyword = value.keyword.trim();
-  if (keyword === "") {
-    return { ok: false, error: "keyword must be a non-empty string" };
-  }
-
-  for (const key of ["from", "to"] as const) {
-    const dt = value[key];
-    if (dt !== undefined && toInstant(dt) === null) {
-      return { ok: false, error: `${key} must be an RFC 3339 date-time` };
-    }
-  }
-  const { from, to } = value;
-  if (from !== undefined && to !== undefined) {
-    const fromInstant = toInstant(from);
-    const toInstantValue = toInstant(to);
-    if (
-      fromInstant !== null &&
-      toInstantValue !== null &&
-      Temporal.Instant.compare(fromInstant, toInstantValue) > 0
-    ) {
-      return { ok: false, error: "from must not be after to" };
-    }
-  }
-
-  return {
-    ok: true,
-    input: {
-      keyword,
-      from,
-      to,
-      channels: value.channels,
-      genres: value.genres,
-      enabled: value.enabled,
-    },
-  };
-}
-
-/**
- * API 入力を valibot スキーマ (schemas/keyword-rules.ts) で構造検証し、
- * refineKeywordRuleInput で正規化する。
- */
+/** API 入力を入力スキーマ (schemas/keyword-rules.ts) で検証する。keyword は trim 済みになる。 */
 export function parseKeywordRuleInput(value: unknown): ParseResult {
   const parsed = v.safeParse(keywordRuleInputSchema, value);
   if (!parsed.success) {
     return { ok: false, error: issueMessage(parsed.issues) };
   }
-  return refineKeywordRuleInput(parsed.output);
+  const { keyword, from, to, channels, genres, enabled } = parsed.output;
+  return { ok: true, input: { keyword, from, to, channels, genres, enabled } };
 }
 
 /**
