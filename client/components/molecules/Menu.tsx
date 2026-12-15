@@ -32,6 +32,8 @@ export type MenuCommonProps = {
   placement?: "bottom" | "top";
   /** 親の左端 (`start`) か右端 (`end`) に揃えるか。モバイルのシートでは効かない。 */
   align?: "start" | "end";
+  /** `video` は映像の上に浮かべるときの、配色に依らない暗いすりガラス。モバイルのシートは変わらない。 */
+  tone?: "default" | "video";
 };
 
 export type MenuSingleProps = {
@@ -57,7 +59,15 @@ type Props = MenuCommonProps & (MenuSingleProps | MenuGroupedProps);
  * `groups` を渡すと節に分けて並べ、選ぶと閉じる。開閉の state は持たない。
  */
 export default function Menu(props: Props) {
-  const { open, onClose, label, anchorRef, placement = "bottom", align = "start" } = props;
+  const {
+    open,
+    onClose,
+    label,
+    anchorRef,
+    placement = "bottom",
+    align = "start",
+    tone = "default",
+  } = props;
   const groupRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -201,6 +211,7 @@ export default function Menu(props: Props) {
     styles.menu,
     placement === "top" ? styles.top : "",
     align === "end" ? styles.end : "",
+    tone === "video" ? styles.video : "",
   ]
     .filter(Boolean)
     .join(" ");

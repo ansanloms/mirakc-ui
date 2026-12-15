@@ -55,6 +55,43 @@
   }
 }
 
+/* 映像の上に浮くメニュー。モバイルのシートは default のまま。 */
+.menu.video {
+  @media (not (--mobile)) {
+    border-color: var(--color-video-line);
+    color: var(--color-on-video);
+    background-color: var(--color-video-scrim-strong);
+    backdrop-filter: blur(12px);
+
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: var(--color-video-scrim-solid);
+      backdrop-filter: none;
+    }
+
+    & .heading,
+    & .caption {
+      color: var(--color-on-video-dim);
+    }
+
+    & .option {
+      color: var(--color-on-video);
+
+      &:hover {
+        background-color: var(--color-video-hover);
+      }
+
+      &[aria-checked="true"] {
+        background-color: var(--color-video-selected);
+        color: var(--color-on-video);
+      }
+
+      &:focus-visible {
+        outline-color: var(--color-on-video);
+      }
+    }
+  }
+}
+
 .group {
   display: flex;
   flex-direction: column;

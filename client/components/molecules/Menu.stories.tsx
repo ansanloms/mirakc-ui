@@ -11,6 +11,13 @@ const options = [
   { value: "d", label: "12月17日(木)" },
 ];
 
+// ぼかしと透けが見えるよう、細かい縞と色の面を持つ背面の絵。light は白っぽい場面。
+const backdrop = (light: boolean) => ({
+  background: light
+    ? "repeating-linear-gradient(45deg, #fff 0 24px, #e8eef7 24px 48px)"
+    : "linear-gradient(135deg, #c0392b, #f1c40f 40%, #16a085 70%, #2c3e50)",
+});
+
 const meta = {
   title: "molecules/Menu",
   component: Menu,
@@ -25,9 +32,10 @@ const meta = {
     anchorRef: { current: null },
   },
   decorators: [
-    (Story, { args }) => (
+    (Story, { args, parameters }) => (
       <div
         style={{
+          ...(parameters.backdrop === undefined ? {} : backdrop(parameters.backdrop === "light")),
           padding: 24,
           // 上向き・右揃えのメニューが収まるよう、親を下と右へ寄せる。
           paddingTop: args.placement === "top" ? 320 : 24,
@@ -100,6 +108,25 @@ export const Grouped: Story = {
       ]}
     />
   ),
+};
+
+/** 映像の上に浮く暗いすりガラス (幅 640px 以上)。配色に依らず同じ見た目。背面は色と縞の絵。 */
+export const Video: Story = {
+  args: { tone: "video", placement: "top", align: "end", label: "音声と画質" },
+  parameters: { backdrop: "color" },
+  render: Grouped.render,
+};
+
+/** 白っぽい映像の上でも、文字と選択中の項目が読める。 */
+export const VideoOnLight: Story = {
+  ...Video,
+  parameters: { backdrop: "light" },
+};
+
+/** 単一のメニューを映像の上に出す。 */
+export const VideoSingle: Story = {
+  args: { tone: "video" },
+  parameters: { backdrop: "color" },
 };
 
 /** 閉じている。何も描かない。 */
