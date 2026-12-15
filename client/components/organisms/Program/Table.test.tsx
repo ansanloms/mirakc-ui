@@ -89,7 +89,8 @@ describe("ProgramTable", () => {
   it("現在が範囲にあれば、線と時刻のチップを出す", async () => {
     const { container } = setup();
     await screen.findByText("ニュース７");
-    expect(container.querySelector('[data-now="line"]')).not.toBeNull();
+    // 現在は範囲の頭から 70 分 (= 71 行目)。
+    expect((container.querySelector('[data-now="line"]') as HTMLElement).style.gridRow).toBe("71");
     expect(container.querySelector('[data-now="chip"]')?.textContent).toBe(formatHm(now));
   });
 
@@ -112,9 +113,63 @@ describe("ProgramTable", () => {
     };
     setup({ programs: [long], services: [service] });
     const slot = (await screen.findByText("長い番組")).closest("button")!.parentElement!;
-    // 範囲の頭から 2 時間ぶん (120 分)。切らなければ 3 時間 (180 分)。
-    expect(slot.style.top).toBe("calc(var(--minute) * 0)");
-    expect(slot.style.height).toBe("calc(calc(var(--minute) * 120) - 2px)");
+    // 範囲の頭 (1 行目) から 2 時間ぶん (120 行)。切らなければ 3 時間 (180 行)。
+    expect(slot.style.gridRow).toBe("1 / 121");
+  });
+
+  it("丸めると範囲の外になる番組は描かない", async () => {
+    const service = sampleServices[0];
+    const mk = (id: number, name: string, startAt: number, duration: number): Program => ({
+      ...programs[0],
+      id,
+      name,
+      serviceId: service.serviceId,
+      startAt,
+      duration,
+    });
+    const edge = [
+      mk(990, "終わりの直前", toMs - 20 * 1000, 10 * 60 * 1000),
+      mk(991, "始まりの直後に終わる", fromMs - 10 * 60 * 1000, 10 * 60 * 1000 + 20 * 1000),
+      mk(992, "範囲内", fromMs + 60 * 1000, 10 * 60 * 1000),
+    ];
+    setup({ programs: edge, services: [service], recordingSchedules: [] });
+    const slot = (await screen.findByText("範囲内")).closest("button")!.parentElement!;
+    expect(slot.style.gridRow).toBe("2 / 12");
+    expect(screen.queryByText("終わりの直前")).toBeNull();
+    expect(screen.queryByText("始まりの直後に終わる")).toBeNull();
+  });
+
+  it("番組は開始と終了の分の行にまたがる", async () => {
+    const service = sampleServices[0];
+    const program: Program = {
+      ...programs[0],
+      id: 995,
+      name: "途中から",
+      serviceId: service.serviceId,
+      startAt: fromMs + 90 * 60 * 1000,
+      duration: 30 * 60 * 1000,
+    };
+    setup({ programs: [program], services: [service] });
+    const slot = (await screen.findByText("途中から")).closest("button")!.parentElement!;
+    expect(slot.style.gridRow).toBe("91 / 121");
+    expect(slot.style.gridColumn).toBe("2");
+  });
+
+  it("1 分・5 分・10 分・15 分の番組も、開始時刻と番組名を描く", async () => {
+    const service = sampleServices[0];
+    const shorts: Program[] = [1, 5, 10, 15].map((minutes, index) => ({
+      ...programs[0],
+      id: 900 + index,
+      name: `短い${minutes}分`,
+      serviceId: service.serviceId,
+      startAt: fromMs + (20 * index + 1) * 60 * 1000,
+      duration: minutes * 60 * 1000,
+    }));
+    setup({ programs: shorts, services: [service], recordingSchedules: [] });
+    for (const program of shorts) {
+      const button = (await screen.findByText(program.name!)).closest("button")!;
+      expect(button.textContent).toContain(formatHm(program.startAt));
+    }
   });
 
   it("範囲の外の番組は出さない", async () => {

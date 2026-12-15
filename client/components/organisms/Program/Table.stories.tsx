@@ -65,3 +65,38 @@ export const LongProgram: Story = {
     }
   },
 };
+
+/** 1 分・5 分・10 分・15 分の番組が続く列。中身が入るまで、その時間帯の行を全列で伸ばす。 */
+export const ShortPrograms: Story = {
+  args: {
+    services: demoServices.slice(0, 2),
+    programs: [
+      ...[1, 5, 10, 15, 5, 10].map((minutes, index) => ({
+        ...demoPrograms[index],
+        id: 9000 + index,
+        name: `${minutes}分の番組 ${index + 1}`,
+        serviceId: demoServices[0].serviceId,
+        startAt: fromMs + [0, 1, 6, 16, 31, 36][index] * 60 * 1000,
+        duration: minutes * 60 * 1000,
+      })),
+      ...[0, 30, 60].map((minute, index) => ({
+        ...demoPrograms[index],
+        id: 9100 + index,
+        name: `隣の局の 30 分 ${index + 1}`,
+        serviceId: demoServices[1].serviceId,
+        startAt: fromMs + minute * 60 * 1000,
+        duration: 30 * 60 * 1000,
+      })),
+    ],
+    recordingSchedules: [],
+  },
+};
+
+/** 現在時刻の直後に短い番組が続く列。線もチップも行を伸ばさず、チップの縦の中央は線に合う。 */
+export const ShortProgramsNow: Story = {
+  ...ShortPrograms,
+  args: {
+    ...ShortPrograms.args,
+    currentDate: zonedFromEpochMs(fromMs + 3 * 60 * 1000 + 20 * 1000),
+  },
+};

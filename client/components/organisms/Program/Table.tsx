@@ -41,11 +41,6 @@ type Props = {
 
 const MINUTE_MS = 60 * 1000;
 
-/** 縦軸の分の位置。1 分の高さは Table.module.css の `--minute`。 */
-function minutes(n: number): string {
-  return `calc(var(--minute) * ${n})`;
-}
-
 export default function ProgramTable(props: Props) {
   const fromMs = props.displayFromMs;
   const toMs = props.displayToMs;
@@ -69,11 +64,23 @@ export default function ProgramTable(props: Props) {
     props.recordingSchedules.map((schedule) => [schedule.program.id, schedule.state]),
   );
 
+  // 現在の分の行 (1 始まり)。線は行の上端から、分の端数ぶん下げる。
+  const nowRow = Math.min(Math.floor(nowMinutes), maxEnd - 1) + 1;
+  const nowOffset = nowMinutes - Math.floor(nowMinutes);
+  // 線とチップは現在の分の行に置く高さ 0 の要素で、行の高さに寄与しない。
+  // --now-above / --now-below は、チップを表の内側に収めるのに使う、その行の上と下の最小の高さ (行数)。
+  const nowStyle = {
+    gridRow: nowRow,
+    "--now-offset": nowOffset,
+    "--now-above": nowRow - 1,
+    "--now-below": maxEnd - nowRow + 1,
+  } as CSSProperties;
+
   return (
     <div
       className={styles.scroll}
       ref={props.scrollRef}
-      style={{ "--hours": hourCount } as CSSProperties}
+      style={{ "--hours": hourCount, "--services": services.length } as CSSProperties}
     >
       <div className={styles.inner}>
         <div className={styles.head}>
@@ -98,64 +105,80 @@ export default function ProgramTable(props: Props) {
           ))}
         </div>
 
-        <div className={styles.body}>
-          <div className={styles.times}>
-            {[...Array(hourCount)].map((_, hour) => (
-              <span key={hour} className={styles.hour} style={{ top: minutes(hour * 60) }}>
-                {formatH(fromMs + hour * 60 * MINUTE_MS)}
-              </span>
-            ))}
-            {showNow && (
-              <span
-                className={styles.nowChip}
-                data-now="chip"
-                style={{ "--now": minutes(nowMinutes) } as CSSProperties}
-              >
-                {formatHm(now)}
-              </span>
-            )}
-          </div>
+        {/* 1 分 = 1 行。中身が行の合計より高い番組は、その時間帯の行 (全列で共通) を伸ばす。 */}
+        <div
+          className={styles.body}
+          style={{
+            gridTemplateColumns: `var(--time-col) repeat(${services.length}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${maxEnd}, minmax(var(--minute), auto))`,
+          }}
+        >
+          {services.map((service, index) => (
+            <div
+              key={service.id}
+              className={styles.columnLine}
+              style={{ gridColumn: index + 2 }}
+              aria-hidden="true"
+            />
+          ))}
 
-          {services.map((service) => (
-            <div key={service.id} className={styles.column}>
-              {programs
-                .filter((program) => program.serviceId === service.serviceId)
-                .map((program) => {
-                  // 表の範囲の端で切る。
-                  const start = Math.max((program.startAt - fromMs) / MINUTE_MS, 0);
-                  const end = Math.min(
-                    (program.startAt + program.duration - fromMs) / MINUTE_MS,
-                    maxEnd,
-                  );
-                  return (
-                    <div
-                      key={program.id}
-                      className={styles.slot}
-                      style={{
-                        top: minutes(start),
-                        height: `calc(${minutes(end - start)} - 2px)`,
-                      }}
-                    >
-                      <ProgramCell
-                        program={program}
-                        state={stateOf.get(program.id)}
-                        now={now}
-                        visibleMinutes={end - start}
-                        onSelect={() => props.setProgram(program)}
-                      />
-                    </div>
-                  );
-                })}
+          {[...Array(hourCount)].map((_, hour) => (
+            <div
+              key={hour}
+              className={styles.hourRule}
+              style={{ gridRow: `${hour * 60 + 1} / ${hour * 60 + 61}` }}
+              aria-hidden="true"
+            />
+          ))}
+
+          {services.map((service, index) =>
+            programs
+              .filter((program) => program.serviceId === service.serviceId)
+              .flatMap((program) => {
+                // 分の行に丸める。丸めた結果が表の範囲の外なら描かない (行を足してしまうため)。
+                const rawStart = Math.round((program.startAt - fromMs) / MINUTE_MS);
+                const rawEnd = Math.round(
+                  (program.startAt + program.duration - fromMs) / MINUTE_MS,
+                );
+                if (rawStart >= maxEnd || rawEnd <= 0) {
+                  return [];
+                }
+                const start = Math.min(Math.max(rawStart, 0), maxEnd - 1);
+                const end = Math.min(Math.max(rawEnd, start + 1), maxEnd);
+                return [
+                  <div
+                    key={program.id}
+                    className={styles.slot}
+                    style={{ gridColumn: index + 2, gridRow: `${start + 1} / ${end + 1}` }}
+                  >
+                    <ProgramCell
+                      program={program}
+                      state={stateOf.get(program.id)}
+                      now={now}
+                      onSelect={() => props.setProgram(program)}
+                    />
+                  </div>,
+                ];
+              }),
+          )}
+
+          {[...Array(hourCount)].map((_, hour) => (
+            <div
+              key={hour}
+              className={styles.hour}
+              style={{ gridRow: `${hour * 60 + 1} / ${hour * 60 + 61}` }}
+            >
+              {formatH(fromMs + hour * 60 * MINUTE_MS)}
             </div>
           ))}
 
           {showNow && (
-            <div
-              className={styles.nowLine}
-              data-now="line"
-              style={{ top: minutes(nowMinutes) }}
-              aria-hidden="true"
-            />
+            <>
+              <div className={styles.nowChip} data-now="chip" style={nowStyle}>
+                <span className={styles.nowChipLabel}>{formatHm(now)}</span>
+              </div>
+              <div className={styles.nowLine} data-now="line" style={nowStyle} aria-hidden="true" />
+            </>
           )}
         </div>
       </div>

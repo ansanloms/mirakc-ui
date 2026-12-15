@@ -25,25 +25,6 @@ function withMinutes(minutes: number) {
 }
 
 describe("ProgramCell", () => {
-  it("長さの境で 3 段階に出し分ける", () => {
-    const cases = [
-      [5, "tiny"],
-      [6, "short"],
-      [15, "short"],
-      [16, "normal"],
-    ] as const;
-    for (const [minutes, tier] of cases) {
-      const { unmount } = setup({ program: withMinutes(minutes) });
-      expect(screen.getByRole("button").getAttribute("data-tier")).toBe(tier);
-      unmount();
-    }
-  });
-
-  it("表に出る長さが渡されたらそれで段階を決める", () => {
-    setup({ visibleMinutes: 3 });
-    expect(screen.getByRole("button").getAttribute("data-tier")).toBe("tiny");
-  });
-
   it("通常は開始時刻・番組名・記号を出す", () => {
     setup({ program: { ...program, name: "ニュース７[字]" } });
     expect(screen.getByText(formatHm(program.startAt))).toBeTruthy();
@@ -51,19 +32,12 @@ describe("ProgramCell", () => {
     expect(screen.getByText("字")).toBeTruthy();
   });
 
-  it("短いと番組名と開始時刻だけを出し、記号は出さない", () => {
-    setup({ program: { ...withMinutes(10), name: "ニュース７[字]" } });
-    expect(screen.getByText("ニュース７")).toBeTruthy();
-    expect(screen.queryByText("字")).toBeNull();
-  });
-
-  it("ごく短いと中身を出さず、aria-label と title に時刻と番組名を持つ", () => {
-    setup({ program: withMinutes(4) });
+  it("5 分の番組でも、開始時刻・番組名・記号を出す", () => {
+    setup({ program: { ...withMinutes(5), name: "ニュース７[字]" } });
     const button = screen.getByRole("button");
-    expect(button.textContent).toBe("");
-    const label = `${formatHm(program.startAt)} ニュース７`;
-    expect(button.getAttribute("aria-label")).toBe(label);
-    expect(button.getAttribute("title")).toBe(label);
+    expect(button.textContent).toContain(formatHm(program.startAt));
+    expect(screen.getByText("ニュース７")).toBeTruthy();
+    expect(screen.getByText("字")).toBeTruthy();
   });
 
   it("予約はバッジと状態を aria-label に出す", () => {
@@ -111,7 +85,7 @@ describe("ProgramCell", () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
-  it("通常の段では、時刻と番組名を同じ貼り付く枠に入れる", () => {
+  it("時刻と番組名を同じ貼り付く枠に入れる", () => {
     setup();
     const time = screen.getByText(formatHm(program.startAt));
     const title = screen.getByText("ニュース７", { selector: "span" });
