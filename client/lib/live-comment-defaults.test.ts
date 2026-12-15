@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { planDefaultApply } from "./live-comment-defaults.ts";
+import { describe, expect, it, vi } from "vitest";
+import { applyDefaultMappings, planDefaultApply } from "./live-comment-defaults.ts";
 import { isValidChannelId } from "../../server/lib/live-comment-settings.ts";
+import type { LiveCommentMappingInput } from "./api/live-comment-settings.ts";
 import {
   LIVE_COMMENT_DEFAULT_REGIONS,
   type LiveCommentDefaultMapping,
@@ -125,5 +126,79 @@ describe("planDefaultApply", () => {
     const plan = planDefaultApply([defaults[0]], new Set(["27"]), []);
     expect(plan.adds[0].assignments).not.toBe(defaults[0].assignments);
     expect(plan.adds[0].assignments).toEqual(defaults[0].assignments);
+  });
+});
+
+describe("applyDefaultMappings", () => {
+  const existing = new Set(["27", "26", "BS15_0"]);
+
+  it("取り直しは 1 回で、plan の順に 1 件ずつ追加し、件数を返す", async () => {
+    const fetchRegistered = vi.fn(async () => []);
+    const add = vi.fn(async (_input: LiveCommentMappingInput) => undefined);
+    const result = await applyDefaultMappings({
+      defaults,
+      existingChannelIds: existing,
+      fetchRegistered,
+      add,
+    });
+    expect(result).toEqual({ added: 3, failed: false });
+    expect(fetchRegistered).toHaveBeenCalledTimes(1);
+    expect(add.mock.calls.map(([input]) => input.channel)).toEqual(["27", "26", "BS15_0"]);
+  });
+
+  it("取り直した登録済みと同じ対応は追加しない", async () => {
+    const add = vi.fn(async (_input: LiveCommentMappingInput) => undefined);
+    const result = await applyDefaultMappings({
+      defaults,
+      existingChannelIds: existing,
+      fetchRegistered: async () => [
+        { channel: "27", assignments: [{ source: "nx-jikkyo", channelId: "jk1" }] },
+      ],
+      add,
+    });
+    expect(result).toEqual({ added: 2, failed: false });
+    expect(add.mock.calls.map(([input]) => input.channel)).toEqual(["26", "BS15_0"]);
+  });
+
+  it("取り直しに失敗したら、何も追加せず failed を返す", async () => {
+    const add = vi.fn(async (_input: LiveCommentMappingInput) => undefined);
+    const result = await applyDefaultMappings({
+      defaults,
+      existingChannelIds: existing,
+      fetchRegistered: async () => {
+        throw new Error("fail");
+      },
+      add,
+    });
+    expect(result).toEqual({ added: 0, failed: true });
+    expect(add).not.toHaveBeenCalled();
+  });
+
+  it("追加が途中で失敗したら、そこで止めて追加済みの件数と failed を返す", async () => {
+    const add = vi.fn(async (input: LiveCommentMappingInput) => {
+      if (input.channel === "26") {
+        throw new Error("fail");
+      }
+    });
+    const result = await applyDefaultMappings({
+      defaults,
+      existingChannelIds: existing,
+      fetchRegistered: async () => [],
+      add,
+    });
+    expect(result).toEqual({ added: 1, failed: true });
+    expect(add).toHaveBeenCalledTimes(2);
+  });
+
+  it("追加するものが無ければ、add を呼ばず { added: 0, failed: false }", async () => {
+    const add = vi.fn(async (_input: LiveCommentMappingInput) => undefined);
+    const result = await applyDefaultMappings({
+      defaults,
+      existingChannelIds: new Set(),
+      fetchRegistered: async () => [],
+      add,
+    });
+    expect(result).toEqual({ added: 0, failed: false });
+    expect(add).not.toHaveBeenCalled();
   });
 });
