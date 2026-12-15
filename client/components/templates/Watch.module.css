@@ -7,7 +7,16 @@
   grid-template-columns: minmax(0, 1fr) 39.2rem;
   gap: var(--space-5);
   padding: var(--space-5);
-  overflow: hidden;
+
+  /* スクロールバーを画面の右端に出すため、スクロールは左列でなくここで受ける。
+     container-type は cqh (この枠の高さ) を .side と .playerSlot が使うため。 */
+  overflow-y: auto;
+  container-type: size;
+
+  /* PC。右のタブは行の高さに引き伸ばさず、sticky で画面に残す。 */
+  @media (--pc) {
+    align-items: start;
+  }
 
   /* タブレット (モバイルを含む。下のモバイルが上書きする)。
      1 列にし、映像と番組情報の下にタブのパネルを置く。パネルは残りの高さを埋め、中でスクロールする。
@@ -15,7 +24,6 @@
   @media (--tablet) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(32rem, 1fr);
-    overflow-y: auto;
   }
 
   /* モバイル */
@@ -25,6 +33,9 @@
     gap: var(--space-3);
     padding: 0;
     overflow: visible;
+
+    /* 高さを内容に任せるので、cqh の基準にしない。 */
+    container-type: normal;
   }
 }
 
@@ -33,16 +44,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  overflow-y: auto;
-
-  /* タブレット。行の高さを内容で決め、映像を縮めない。 */
-  @media (--tablet) {
-    overflow: visible;
-  }
 
   /* モバイル */
   @media (--mobile) {
-    overflow: visible;
     gap: var(--space-3);
     flex: 0 0 auto;
 
@@ -50,6 +54,32 @@
     & > * + * {
       margin-inline: var(--space-3);
     }
+  }
+}
+
+/* 映像の枠。高さが .grid の高さを超えないよう、幅に上限を付ける。モバイルは幅で決まる。 */
+.playerSlot {
+  flex: none;
+  width: min(100%, calc(100cqh * 16 / 9));
+  margin-inline: auto;
+
+  @media (--mobile) {
+    width: auto;
+    margin-inline: 0;
+  }
+}
+
+/* 右のタブ。中の .panel を枠いっぱいに伸ばす。 */
+.side {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+
+  /* PC。左列がスクロールしても画面に残す。 */
+  @media (--pc) {
+    position: sticky;
+    top: var(--space-5);
+    height: 100cqh;
   }
 }
 
