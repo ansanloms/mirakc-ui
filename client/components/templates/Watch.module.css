@@ -5,8 +5,8 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 39.2rem;
-  gap: 2rem;
-  padding: 2rem;
+  gap: var(--space-5);
+  padding: var(--space-5);
   overflow: hidden;
 
   /* タブレット (モバイルを含む。下のモバイルが上書きする)。
@@ -16,8 +16,6 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(32rem, 1fr);
     overflow-y: auto;
-    gap: var(--space-5);
-    padding: var(--space-5);
   }
 
   /* モバイル */
