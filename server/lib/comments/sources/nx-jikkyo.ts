@@ -19,8 +19,8 @@
  * 非公式利用のため、壊れたら再接続を繰り返すだけに留め視聴機能本体に影響させない。
  */
 
-import { setTimeout as sleep } from "node:timers/promises";
 import { AsyncQueue } from "../async-queue.ts";
+import { closeQuietly, type CommentWebSocket, delay, remember } from "./shared.ts";
 import type {
   CommentSource,
   CommentSubscribeOptions,
@@ -30,15 +30,7 @@ import type {
 
 const COMMENT_WS_BASE = "wss://nx-jikkyo.tsukumijima.net/api/v1/channels";
 
-/** コメントセッション WebSocket の構造的な最小インターフェイス (テスト差し替え用)。 */
-export type CommentSocket = {
-  onopen: (() => void) | null;
-  onmessage: ((event: { data: unknown }) => void) | null;
-  onerror: (() => void) | null;
-  onclose: (() => void) | null;
-  send(data: string): void;
-  close(): void;
-};
+export type CommentSocket = CommentWebSocket;
 
 export type NxJikkyoSourceOptions = {
   /**
@@ -89,24 +81,6 @@ function toComment(chat: Record<string, unknown>): SourceComment | null {
   };
 }
 
-/** signal の abort で早期解決する待機。 */
-const delay = (ms: number, signal: AbortSignal): Promise<void> =>
-  sleep(ms, undefined, { signal }).catch(() => {});
-
-/** 重複排除用 ID 集合。古いものから捨てて上限を保つ。 */
-function remember(seen: Set<string>, id: string): void {
-  seen.add(id);
-  if (seen.size <= 2_000) {
-    return;
-  }
-  for (const value of seen) {
-    seen.delete(value);
-    if (seen.size <= 1_000) {
-      break;
-    }
-  }
-}
-
 /** 接続〜再試行のループ。signal が abort されるまで回り続ける。 */
 async function* streamComments(
   deps: Deps,
@@ -120,11 +94,7 @@ async function* streamComments(
     const queue = new AsyncQueue<SourceComment>();
     let socket: CommentSocket | null = null;
     const onAbort = () => {
-      try {
-        socket?.close();
-      } catch {
-        // 既に閉じている場合は無視
-      }
+      closeQuietly(socket);
       queue.close();
     };
     signal.addEventListener("abort", onAbort, { once: true });
@@ -178,11 +148,7 @@ async function* streamComments(
       }
     } finally {
       signal.removeEventListener("abort", onAbort);
-      try {
-        socket?.close();
-      } catch {
-        // 既に閉じている場合は無視
-      }
+      closeQuietly(socket);
     }
 
     if (!signal.aborted) {

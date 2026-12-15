@@ -1,6 +1,6 @@
 # 実況コメント
 
-視聴画面の「実況コメント」タブに、視聴中チャンネルの実況コメントを時系列のリストで表示する ([#38](https://github.com/ansanloms/mirakc-ui/issues/38))。取得元 (ニコ生/NX-Jikkyo) は `server/lib/comments/sources/` に実装し、複数の取得元を同時に購読してまとめて表示する。取得元を足すときは、既存の取得元を手本にして `sources/` に実装し、`server/main.ts` の `createCommentsRoutes({ sources: [...] })` に並べる。
+視聴画面の「実況コメント」タブに、視聴中チャンネルの実況コメントを時系列のリストで表示する ([#38](https://github.com/ansanloms/mirakc-ui/issues/38))。取得元 (ニコ生/NX-Jikkyo) は `server/lib/comments/sources/` に実装し、複数の取得元を同時に購読してまとめて表示する。取得元を足すときは、既存の取得元を手本にして `sources/` に実装し、`server/main.ts` の `createCommentsRoutes({ sources: [...] })` に並べる。取得元の id は、`server/lib/schemas/live-comment-settings.ts` の `LIVE_COMMENT_SOURCE_IDS` と、同じファイルで id ごとに要る `ID_PATTERN` (チャンネル ID の形式) にも足す。
 
 ## やらないこと
 

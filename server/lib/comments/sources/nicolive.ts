@@ -19,10 +19,10 @@
  * 留め、視聴機能本体には影響させない。
  */
 
-import { setTimeout as sleep } from "node:timers/promises";
 import { AsyncQueue } from "../async-queue.ts";
 import { lengthDelimited } from "../protobuf.ts";
 import { decodeChunkedEntry, decodeChunkedMessage } from "../ndgr.ts";
+import { closeQuietly, type CommentWebSocket, delay, remember } from "./shared.ts";
 import type {
   CommentSource,
   CommentSubscribeOptions,
@@ -32,15 +32,7 @@ import type {
 
 const USER_AGENT = "mirakc-ui (+https://github.com/ansanloms/mirakc-ui)";
 
-/** 視聴セッション WebSocket の構造的な最小インターフェイス (テスト差し替え用)。 */
-export type WatchSessionSocket = {
-  onopen: (() => void) | null;
-  onmessage: ((event: { data: unknown }) => void) | null;
-  onerror: (() => void) | null;
-  onclose: (() => void) | null;
-  send(data: string): void;
-  close(): void;
-};
+export type WatchSessionSocket = CommentWebSocket;
 
 export type NicoliveSourceOptions = {
   /**
@@ -133,11 +125,7 @@ function fetchViewUri(deps: Deps, webSocketUrl: string, signal: AbortSignal): Pr
       settled = true;
       clearTimeout(timer);
       signal.removeEventListener("abort", onAbort);
-      try {
-        socket.close();
-      } catch {
-        // 既に閉じている場合は無視
-      }
+      closeQuietly(socket);
       if ("uri" in result) {
         resolve(result.uri);
       } else {
@@ -172,24 +160,6 @@ function fetchViewUri(deps: Deps, webSocketUrl: string, signal: AbortSignal): Pr
     socket.onerror = () => finish({ error: new Error("watch session websocket error") });
     socket.onclose = () => finish({ error: new Error("watch session closed unexpectedly") });
   });
-}
-
-/** signal の abort で早期解決する待機。 */
-const delay = (ms: number, signal: AbortSignal): Promise<void> =>
-  sleep(ms, undefined, { signal }).catch(() => {});
-
-/** 重複排除用 ID 集合。古いものから捨てて上限を保つ (Set は挿入順で列挙される)。 */
-function remember(seen: Set<string>, id: string): void {
-  seen.add(id);
-  if (seen.size <= 2_000) {
-    return;
-  }
-  for (const value of seen) {
-    seen.delete(value);
-    if (seen.size <= 1_000) {
-      break;
-    }
-  }
 }
 
 /**

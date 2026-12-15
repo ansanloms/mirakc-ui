@@ -7,8 +7,10 @@
  * ランタイム固有の API 依存を持たせないこと)。
  */
 
-/** コメントソースの識別子。ソースを追加したらここに足す。 */
-export type CommentSourceId = "nicolive" | "nx-jikkyo";
+import type { LiveCommentSourceId } from "../schemas/live-comment-settings.ts";
+
+/** コメントソースの識別子。ソースを追加したら schemas/live-comment-settings.ts に足す。 */
+export type CommentSourceId = LiveCommentSourceId;
 
 /** ソース非依存に正規化した実況コメント 1 件 (SSE で client へ流す形)。 */
 export type SourceComment = {
