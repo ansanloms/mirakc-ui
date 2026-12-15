@@ -243,6 +243,7 @@ test("startKeywordRecordingJob: trigger は debounce され 1 回の実行に畳
   const job = startKeywordRecordingJob(
     {
       mirakcApiUrl: "http://mirakc:40772/api",
+      timeZone: "Asia/Tokyo",
       listRules: () => {
         runs++;
         return Promise.resolve([]);
@@ -275,6 +276,7 @@ test("startKeywordRecordingJob: stop 後は trigger しても実行されない"
   const job = startKeywordRecordingJob(
     {
       mirakcApiUrl: "http://mirakc:40772/api",
+      timeZone: "Asia/Tokyo",
       listRules: () => {
         runs++;
         return Promise.resolve([]);
@@ -300,6 +302,7 @@ test("startKeywordRecordingJob: 実行中の trigger は完了後にもう 1 回
   const job = startKeywordRecordingJob(
     {
       mirakcApiUrl: "http://mirakc:40772/api",
+      timeZone: "Asia/Tokyo",
       listRules: async () => {
         runs++;
         if (runs === 1) {

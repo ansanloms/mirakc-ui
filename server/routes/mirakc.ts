@@ -1,6 +1,5 @@
 import { Hono } from "hono";
-import { mirakcApiUrlOf } from "../lib/mirakc.ts";
-import type { ProgramInfo } from "../lib/mirakc-events.ts";
+import { mirakcApiUrlOf, type ProgramInfo } from "../lib/mirakc.ts";
 
 /** POST /recording/schedules の応答 (WebRecordingSchedule) のサブセット。 */
 export type CreatedSchedule = {
@@ -69,7 +68,7 @@ function dispatchHooks(
  * サーバサイドプロキシとして機能する。`app.route("/api/mirakc", ...)` で
  * マウントするため、ここでのパスは `/*` がサブパスに対応する。
  */
-export function createMirakcProxy(options: MirakcProxyOptions = {}): Hono {
+export function createMirakcProxy(options: MirakcProxyOptions = {}) {
   const { mirakcUrl, hooks = {}, fetchFn = fetch } = options;
   const app = new Hono();
 

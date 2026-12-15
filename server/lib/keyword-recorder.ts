@@ -12,33 +12,13 @@
 
 import { type KeywordRule, matchesKeywordRule } from "./keyword-rules.ts";
 import type { NotificationPayload } from "./notification.ts";
-import { formatDisplayDateTime, formatDisplayTime, formatYmdHms, nowEpochMs } from "./datetime.ts";
+import { formatYmdHms, nowEpochMs } from "./datetime.ts";
+import { fetchMirakcJson, type ProgramLike, type ServiceLike } from "./mirakc.ts";
+import { airtimeOf, joinMessageLines } from "./program-notification.ts";
 import { t } from "../locales/i18n.ts";
 
 /** このジョブが登録した予約に付ける識別タグ。 */
 export const KEYWORD_RECORDING_TAG = "mirakc-ui:keyword";
-
-/** マッチングに使う番組情報 (MirakurunProgram のサブセット)。 */
-export type ProgramLike = {
-  id: number;
-  name?: string | null;
-  description?: string | null;
-  startAt: number;
-  duration: number;
-  networkId: number;
-  serviceId: number;
-  genres?: { lv1: number }[] | null;
-};
-
-/** チャンネル解決・チャンネル名表示に使うサービス情報のサブセット。 */
-type ServiceLike = {
-  networkId: number;
-  serviceId: number;
-  name: string;
-
-  /** 番組の属するチャンネル。channel.channel をルールの一致判定に使う。 */
-  channel: { channel: string };
-};
 
 export type KeywordRecorderDeps = {
   /** mirakc の Web API のベース URL (mirakcApiUrlOf で構築)。 */
@@ -56,27 +36,18 @@ export type KeywordRecorderDeps = {
   now?: number;
 
   /** ファイル名・通知文面・期間判定の整形に使うタイムゾーン。 */
-  timeZone?: string;
+  timeZone: string;
 };
 
 /**
  * 録画ファイルの保存パス。手動予約 (client/islands/ProgramDetail.tsx)
  * と同じ `{開始日時}_{番組ID}_{番組名}.m2ts` 形式に揃える。
  */
-export function buildContentPath(program: ProgramLike, timeZone?: string): string {
+export function buildContentPath(program: ProgramLike, timeZone: string): string {
   return `${formatYmdHms(program.startAt, timeZone)}_${program.id}_${program.name ?? ""}.m2ts`;
 }
 
 type ScheduleLike = { program: { id: number } };
-
-async function fetchJson<T>(fetchFn: typeof fetch, url: string): Promise<T> {
-  const res = await fetchFn(url);
-  if (!res.ok) {
-    await res.body?.cancel();
-    throw new Error(`GET ${url} failed: ${res.status}`);
-  }
-  return (await res.json()) as T;
-}
 
 /**
  * キーワード録画を 1 回実行する。有効ルールに一致した未予約・将来の番組を
@@ -95,9 +66,9 @@ export async function runKeywordRecording(
   const apiUrl = deps.mirakcApiUrl.replace(/\/$/, "");
 
   const [programs, services, schedules] = await Promise.all([
-    fetchJson<ProgramLike[]>(fetchFn, `${apiUrl}/programs`),
-    fetchJson<ServiceLike[]>(fetchFn, `${apiUrl}/services`),
-    fetchJson<ScheduleLike[]>(fetchFn, `${apiUrl}/recording/schedules`),
+    fetchMirakcJson<ProgramLike[]>(fetchFn, `${apiUrl}/programs`),
+    fetchMirakcJson<ServiceLike[]>(fetchFn, `${apiUrl}/services`),
+    fetchMirakcJson<ScheduleLike[]>(fetchFn, `${apiUrl}/recording/schedules`),
   ]);
   const scheduledIds = new Set(schedules.map((s) => s.program.id));
   // (networkId, serviceId) → サービス (チャンネル解決とチャンネル名表示に使う)。
@@ -138,16 +109,11 @@ export async function runKeywordRecording(
     scheduledIds.add(program.id);
     registered.push({ programId: program.id, keyword: rule.keyword });
 
-    const message = [
+    const message = joinMessageLines([
       t("notification.keyword.message", { keyword: rule.keyword }),
       service?.name ?? null,
-      t("notification.recording.airtime", {
-        start: formatDisplayDateTime(program.startAt, deps.timeZone),
-        end: formatDisplayTime(program.startAt + program.duration, deps.timeZone),
-      }),
-    ]
-      .filter((line): line is string => line !== null)
-      .join("\n");
+      airtimeOf(program, deps.timeZone),
+    ]);
     await deps.notify({
       title: t("notification.keyword.title", {
         name: program.name ?? program.id,
