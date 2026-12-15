@@ -107,6 +107,7 @@
   /* light-dark() は <color> / <image> 専用で filter 値には使えない。
      単一の filter 値に統一する (テーマ差は持たせない)。 */
   --glass-blur: blur(12px);
+  --shadow-raised: 0 1px 2px light-dark(oklch(23.1% 0.044 267.727deg / 12%), oklch(0% 0 0deg / 50%));
   --shadow-overlay: 0 4px 16px
     light-dark(oklch(23.1% 0.044 267.727deg / 14%), oklch(0% 0 0deg / 50%));
   --shadow-dialog: 0 24px 64px
