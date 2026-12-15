@@ -133,3 +133,39 @@ test("createNxJikkyoSource: handshake を送り chat を SourceComment に正規
   assert.deepStrictEqual(threadCmd.thread.thread, "");
   assert.deepStrictEqual(sockets[0].closed, true);
 });
+
+test("createNxJikkyoSource: no の無いコメントは中身で区別し、同じものは重複排除する", async () => {
+  const chats: Record<string, unknown>[] = [
+    { thread: "23320", date: 1781401563, date_usec: 1000, content: "a", user_id: "u" },
+    { thread: "23320", date: 1781401563, date_usec: 1000, content: "b", user_id: "u" },
+    // 送り直された同じコメント
+    { thread: "23320", date: 1781401563, date_usec: 1000, content: "a", user_id: "u" },
+    // thread の無いコメント
+    { no: 5, date: 1781401564, content: "c" },
+  ];
+  const source = createNxJikkyoSource({
+    resolveChannelId: () => "jk1",
+    createWebSocket: (url) => new FakeSocket(url, chats),
+  });
+
+  const abort = new AbortController();
+  const sub = await source.subscribe(
+    { id: 1, networkId: 0, serviceId: 0 },
+    { signal: abort.signal },
+  );
+
+  const received: SourceComment[] = [];
+  for await (const comment of sub!) {
+    received.push(comment);
+    if (received.length === 3) {
+      abort.abort();
+    }
+  }
+
+  assert.deepStrictEqual(
+    received.map((c) => c.text),
+    ["a", "b", "c"],
+  );
+  assert.deepStrictEqual(new Set(received.map((c) => c.id)).size, 3);
+  assert.ok(received.every((c) => c.id.startsWith("x:")));
+});
