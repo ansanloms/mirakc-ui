@@ -1,0 +1,8 @@
+/* 表 (または空の表示) と、その右端に付く詳細のパネルを包む。残りの高さを占め、パネルの基準になる。 */
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}

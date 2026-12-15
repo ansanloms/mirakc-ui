@@ -76,6 +76,15 @@ export function formatWeekday(epochMs: number): string {
   return weekdayShortName(zonedFromEpochMs(epochMs));
 }
 
+/** ロケールに応じた「月日(曜日)」。ja-JP では "12月14日(月)"。 */
+export function formatMonthDayWeekday(epochMs: number): string {
+  return zonedFromEpochMs(epochMs).toLocaleString(locale, {
+    month: "long",
+    day: "numeric",
+    weekday: "short",
+  });
+}
+
 /** その時刻が属する「時」の先頭（分以下を 0 にした）epoch ms。 */
 export function startOfHourEpochMs(epochMs: number): number {
   return zonedFromEpochMs(epochMs).with({

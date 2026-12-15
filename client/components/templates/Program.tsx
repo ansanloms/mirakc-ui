@@ -8,6 +8,7 @@ import ProgramToolbar from "../organisms/Program/Toolbar.tsx";
 import ProgramTable from "../organisms/Program/Table.tsx";
 import { SEARCH_HOTKEY } from "../molecules/Program/SearchTrigger.tsx";
 import State from "../molecules/State.tsx";
+import styles from "./Program.module.css";
 
 type Program = components["schemas"]["MirakurunProgram"];
 type Service = components["schemas"]["MirakurunService"];
@@ -38,7 +39,7 @@ type Props = {
   /** channel type を切り替える。 */
   onChangeChannelType: (channelType: ChannelType) => void;
 
-  /** 番組を選択する (詳細モーダルへ遷移する)。 */
+  /** 番組を選択する (詳細へ遷移する)。 */
   onSelectProgram: (program: Program) => void;
 
   /** 検索モーダルへ遷移する。 */
@@ -50,12 +51,12 @@ type Props = {
   /** 視聴画面 (/watch) へ遷移する。 */
   onOpenWatch: () => void;
 
-  /** モーダル用のスロット (子ルートの Outlet を流し込む)。 */
+  /** 重なり (詳細のパネル・検索) 用のスロット (子ルートの Outlet を流し込む)。表と同じ枠に入る。 */
   children?: ReactNode;
 };
 
 /**
- * 番組表ページ。ツールバー・凡例・グリッドを束ねる。各モーダル (詳細・検索) は
+ * 番組表ページ。ツールバー・凡例・グリッドを束ねる。各重なり (詳細・検索) は
  * 子ルートが描画し、`children` (Outlet) としてこの上に重なる。
  */
 export default function Program(props: Props) {
@@ -84,29 +85,30 @@ export default function Program(props: Props) {
         onOpenWatch={props.onOpenWatch}
         onOpenSettings={props.onOpenSettings}
       />
-      {filteredServices.length === 0 ? (
-        <State
-          card={false}
-          title={t("program.empty.title", {
-            channelType: channelTypeLabel(channelType),
-          })}
-          description={t("program.empty.description", {
-            channelType: channelTypeLabel(channelType),
-          })}
-        />
-      ) : (
-        <ProgramTable
-          services={filteredServices}
-          programs={props.programs}
-          recordingSchedules={props.recordingSchedules}
-          displayFromMs={displayFromMs}
-          displayToMs={displayToMs}
-          setProgram={props.onSelectProgram}
-          currentDate={props.currentDate}
-        />
-      )}
-
-      {props.children}
+      <div className={styles.stage}>
+        {filteredServices.length === 0 ? (
+          <State
+            card={false}
+            title={t("program.empty.title", {
+              channelType: channelTypeLabel(channelType),
+            })}
+            description={t("program.empty.description", {
+              channelType: channelTypeLabel(channelType),
+            })}
+          />
+        ) : (
+          <ProgramTable
+            services={filteredServices}
+            programs={props.programs}
+            recordingSchedules={props.recordingSchedules}
+            displayFromMs={displayFromMs}
+            displayToMs={displayToMs}
+            setProgram={props.onSelectProgram}
+            currentDate={props.currentDate}
+          />
+        )}
+        {props.children}
+      </div>
     </div>
   );
 }

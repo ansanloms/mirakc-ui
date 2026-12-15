@@ -45,7 +45,7 @@ export const Route = createFileRoute("/program/$channelType")({
 });
 
 /**
- * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、詳細 / 検索モーダルは
+ * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、詳細のパネル / 検索モーダルは
  * 子ルートが `<Outlet/>` としてこの上に重なる。
  */
 function ProgramLayout() {
@@ -67,7 +67,7 @@ function ProgramLayout() {
 
   const { services, programs, recordingSchedules } = useProgramQueries();
 
-  // 日付変更は ?d= を更新する。レイアウトのパスへ戻す (モーダルは閉じる)。
+  // 日付変更は ?d= を更新する。レイアウトのパスへ戻す (詳細・検索は閉じる)。
   const handleSetTargetDate = (date: Temporal.ZonedDateTime) => {
     navigate({
       to: "/program/$channelType",
@@ -76,7 +76,7 @@ function ProgramLayout() {
     });
   };
 
-  // channel type 切替はパスを変える (詳細・検索モーダルは閉じる)。
+  // channel type 切替はパスを変える (詳細・検索は閉じる)。
   const handleChangeChannelType = (next: ChannelType) => {
     navigate({
       to: "/program/$channelType",
@@ -85,7 +85,7 @@ function ProgramLayout() {
     });
   };
 
-  // 番組セルのクリック = 詳細モーダル (子ルート) へ。番組の属する channel type に
+  // 番組セルのクリック = 詳細のパネル (子ルート) へ。番組の属する channel type に
   // 合わせて遷移する。
   const handleSelectProgram = (program: Program) => {
     const service = serviceOfProgram(services.data ?? [], program);

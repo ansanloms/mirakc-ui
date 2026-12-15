@@ -66,7 +66,6 @@ export default {
         "client/components/organisms/LiveComment/MappingFormModal.module.css",
         "client/components/organisms/Notification/SaveBar.module.css",
         "client/components/organisms/PageHeader.module.css",
-        "client/components/organisms/Program/Modal/Detail.module.css",
         "client/components/organisms/Program/SearchModal.module.css",
         "client/components/organisms/Program/Table.module.css",
         "client/components/organisms/Watch/CommentFeed.module.css",
