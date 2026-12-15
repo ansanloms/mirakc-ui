@@ -21,6 +21,16 @@
 
     --comments-width: min(38rem, 46%);
   }
+
+  /* 全画面表示中、コントロールがアイドルで隠れているときだけカーソルを隠す。
+     通常 (ウィンドウ) 表示ではカーソルは常に表示する。 */
+  &:fullscreen:not(.controlsVisible) {
+    cursor: none;
+  }
+
+  @media (--mobile) {
+    border-radius: 0;
+  }
 }
 
 .video {
@@ -77,12 +87,6 @@
   }
 }
 
-/* 全画面表示中、コントロールがアイドルで隠れているときだけカーソルを隠す。
-   通常 (ウィンドウ) 表示ではカーソルは常に表示する。 */
-.player:fullscreen:not(.controlsVisible) {
-  cursor: none;
-}
-
 /* ===== 実況コメントオーバーレイ (design .fs-comments) ===== */
 .comments {
   position: absolute;
@@ -110,11 +114,11 @@
     color-mix(in srgb, var(--color-video-bg) 55%, transparent) 22%,
     var(--color-video-bg) 36%
   );
-}
 
-.commentsOpen {
-  transform: translateX(0);
-  pointer-events: auto;
+  &.commentsOpen {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
 }
 
 /* design .fs-cmt-toggle — 右端のコメント開閉タブ。controls と同じ自動非表示 */
@@ -138,7 +142,7 @@
   pointer-events: none;
   transition:
     opacity 0.26s ease,
-    background 0.12s;
+    background var(--duration-fast);
 
   &:hover {
     background: color-mix(in srgb, var(--color-video-bg) 85%, transparent);
@@ -156,10 +160,10 @@
   display: grid;
   place-items: center;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
 
-.commentsToggleOpen .commentsToggleIcon {
-  transform: rotate(180deg);
+  .commentsToggleOpen & {
+    transform: rotate(180deg);
+  }
 }
 
 .ctrlRow {
@@ -185,7 +189,7 @@
   font-size: var(--font-size-caption);
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.12s;
+  transition: background var(--duration-fast);
 
   &:hover {
     background: color-mix(in srgb, var(--color-on-video) 16%, transparent);
@@ -196,9 +200,11 @@
   letter-spacing: 0.02em;
 }
 
-.cc.ccOn {
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-on-video) 12%, transparent);
+.cc {
+  &.ccOn {
+    color: var(--color-accent);
+    background: var(--color-video-hover);
+  }
 }
 
 .spacer {
@@ -241,6 +247,12 @@
 
   /* 映像 (前の局の最後の絵や字幕を含む) の上でも文字が読めるよう、暗い幕を敷く。 */
   background: color-mix(in srgb, var(--color-video-bg) 80%, transparent);
+
+  /* 高さが 16:9 の幅に収まるよう詰める。 */
+  @media (--mobile) {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
 }
 
 .buffering {
@@ -287,6 +299,10 @@
   max-width: 38rem;
   color: var(--color-on-video-dim);
   text-wrap: pretty;
+
+  @media (--mobile) {
+    font-size: var(--font-size-caption);
+  }
 }
 
 .errCode {
@@ -312,6 +328,10 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+
+  @media (--mobile) {
+    margin-top: 0;
+  }
 }
 
 .placeholder {
@@ -322,27 +342,8 @@
   border-radius: var(--radius-3);
   color: var(--color-text-faint);
   font-size: var(--font-size-caption);
-}
 
-/* ===== モバイル ===== */
-@media (--mobile) {
-  .player,
-  .placeholder {
+  @media (--mobile) {
     border-radius: 0;
-  }
-
-  /* 高さが 16:9 の幅に収まるよう詰める。 */
-  .buffering,
-  .playerError {
-    gap: var(--space-2);
-    padding: var(--space-2);
-  }
-
-  .errText {
-    font-size: var(--font-size-caption);
-  }
-
-  .errRetry {
-    margin-top: 0;
   }
 }
