@@ -10,7 +10,7 @@ import Panel from "../../molecules/Panel.tsx";
 import ProgramDetailBody from "../../molecules/Program/DetailBody.tsx";
 import { genreOf } from "../../../lib/genre.ts";
 import { airStateOf } from "../../../lib/program-status.ts";
-import { defaultWatchSearch } from "../../../lib/watch-search.ts";
+import { watchLinkProps } from "../../../lib/watch-search.ts";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./DetailPanel.module.css";
 
@@ -50,7 +50,7 @@ type Props = {
    * 現在時刻。放送状態 (未開始/放送中/終了) の判定に使う。component 内で時計を
    * 読まず、データ源 (route) が注入する。
    */
-  currentDate: Temporal.ZonedDateTime;
+  currentEpochMs: number;
 };
 
 /** 番組詳細。広い画面は右端のパネル、狭い画面は下からのシート。 */
@@ -60,7 +60,7 @@ export default function ProgramDetailPanel(props: Props) {
 
   // 放送状態。upcoming = 未開始 / airing = 放送中 / ended = 終了。
   // 録画予約は upcoming のときだけ、視聴は airing のときだけ可能。
-  const now = props.currentDate.epochMilliseconds;
+  const now = props.currentEpochMs;
   const status = program ? airStateOf(program, now) : "upcoming";
   const watchService = status === "airing" ? props.service : undefined;
 
@@ -82,10 +82,7 @@ export default function ProgramDetailPanel(props: Props) {
     // 放送中: 視聴ページへ。
     <Link
       className={buttonClassName({ variant: "primary", className: styles.action })}
-      to="/watch/$serviceId"
-      params={{ serviceId: String(watchService.id) }}
-      search={defaultWatchSearch}
-      state={{ selected: true }}
+      {...watchLinkProps(watchService.id)}
     >
       <Icon name="play" size={16} />
       {t("program.detail.watch")}

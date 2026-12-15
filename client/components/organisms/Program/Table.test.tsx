@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import ProgramTable from "./Table.tsx";
 import { renderWithRouter } from "../../../lib/test-router.tsx";
-import { formatH, formatHm, zonedFromEpochMs } from "../../../lib/datetime.ts";
+import { formatH, formatHm } from "../../../lib/datetime.ts";
 import { buildSamplePrograms, sampleSchedules, sampleServices } from "../../../lib/fixtures.ts";
 import { serviceLogoUrl, serviceNumber } from "../../../lib/service.ts";
 import { t } from "../../../locales/i18n.ts";
@@ -28,7 +28,7 @@ function setup(props: Partial<Parameters<typeof ProgramTable>[0]> = {}) {
       recordingSchedules={sampleSchedules}
       displayFromMs={fromMs}
       displayToMs={toMs}
-      currentDate={zonedFromEpochMs(now)}
+      currentEpochMs={now}
       setProgram={() => {}}
       {...props}
     />,
@@ -119,7 +119,7 @@ describe("ProgramTable", () => {
   });
 
   it("現在が範囲に無ければ、線もチップも出さない", async () => {
-    const { container } = setup({ currentDate: zonedFromEpochMs(toMs + HOUR) });
+    const { container } = setup({ currentEpochMs: toMs + HOUR });
     await screen.findByText("ニュース７");
     expect(container.querySelector('[data-now="line"]')).toBeNull();
     expect(container.querySelector('[data-now="chip"]')).toBeNull();

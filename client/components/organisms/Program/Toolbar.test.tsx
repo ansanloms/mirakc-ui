@@ -14,7 +14,7 @@ function setup(override: Partial<ComponentProps<typeof ProgramToolbar>> = {}) {
     channelType: "GR" as const,
     onChangeChannelType: vi.fn(),
     onNow: vi.fn(),
-    now: today,
+    currentEpochMs: today.epochMilliseconds,
     ...override,
   };
   return { ...render(<ProgramToolbar {...props} />), props };

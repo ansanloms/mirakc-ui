@@ -65,7 +65,7 @@ function ProgramLayout() {
   const targetMs = d ?? defaultTargetMs();
 
   // 現在時刻ラインを分単位で追従させるため 1 分ごとに進める。
-  const currentDate = zonedFromEpochMs(useNow(60_000));
+  const currentEpochMs = useNow(60_000);
 
   const { services, programs, recordingSchedules } = useProgramQueries();
 
@@ -133,7 +133,7 @@ function ProgramLayout() {
       recordingSchedules={schedulesWithHistory}
       targetDate={zonedFromEpochMs(targetMs)}
       setTargetDate={handleSetTargetDate}
-      currentDate={currentDate}
+      currentEpochMs={currentEpochMs}
       channelType={channelType}
       onChangeChannelType={handleChangeChannelType}
       onSelectProgram={handleSelectProgram}

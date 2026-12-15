@@ -12,6 +12,16 @@ export const defaultWatchSearch: WatchSearch = {
   caption: true,
 };
 
+/** 番組表・番組詳細から視聴ページ (/watch/$serviceId) へ張る Link の props。 */
+export function watchLinkProps(serviceId: number) {
+  return {
+    to: "/watch/$serviceId",
+    params: { serviceId: String(serviceId) },
+    search: defaultWatchSearch,
+    state: { selected: true },
+  } as const;
+}
+
 /** URL の search を audioTrack / quality / caption に検証する。不正な値は既定値に倒す。 */
 export function parseWatchSearch(search: Record<string, unknown>): WatchSearch {
   return {

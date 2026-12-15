@@ -7,7 +7,7 @@ import {
   buildRecordingSchedules,
   sampleServices,
 } from "../../lib/fixtures.ts";
-import { nowEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
+import { nowEpochMs } from "../../lib/datetime.ts";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 import { t } from "../../locales/i18n.ts";
 
@@ -103,7 +103,7 @@ export const PanelOpen: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={zonedFromEpochMs(now)}
+        currentEpochMs={now}
         onClose={() => {}}
       />
     </RecordingsTemplate>
@@ -123,7 +123,7 @@ export const SheetOpen: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={zonedFromEpochMs(now)}
+        currentEpochMs={now}
         onClose={() => {}}
       />
     </RecordingsTemplate>

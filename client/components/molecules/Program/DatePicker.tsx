@@ -8,7 +8,7 @@ import {
   formatMdZoned,
   formatWeekdayZoned,
   isSameZonedDay,
-  nowZoned,
+  zonedFromEpochMs,
 } from "../../../lib/datetime.ts";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./DatePicker.module.css";
@@ -20,8 +20,11 @@ type Props = {
   /** 日付を切り替える。 */
   onChangeDate: (date: Temporal.ZonedDateTime) => void;
 
-  /** 「今日」の基準時刻。メニューの起点に使う。テスト時に固定できるよう注入可能。 */
-  now?: Temporal.ZonedDateTime;
+  /**
+   * 現在時刻 (epoch ms)。データ源 (route) が注入する。「今日」の判定に使う。
+   * 選べる日の起点と、前日へ戻るボタンの無効化がこれに従う。
+   */
+  currentEpochMs: number;
 
   /** メニューに並べる日数（今日からの日数）。 */
   dayCount?: number;
@@ -48,7 +51,7 @@ function formatDay(date: Temporal.ZonedDateTime): string {
 export default function ProgramDatePicker(props: Props) {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
-  const today = (props.now ?? nowZoned()).startOfDay();
+  const today = zonedFromEpochMs(props.currentEpochMs).startOfDay();
   const days = buildDays(props.dayCount ?? 8, today);
   const last = days[days.length - 1];
   const targetDate = props.targetDate;

@@ -12,7 +12,7 @@ function setup(override: Partial<ComponentProps<typeof ProgramDatePicker>> = {})
   const props = {
     targetDate: today,
     onChangeDate: vi.fn(),
-    now: today,
+    currentEpochMs: today.epochMilliseconds,
     ...override,
   };
   return { ...render(<ProgramDatePicker {...props} />), props };

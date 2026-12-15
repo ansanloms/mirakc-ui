@@ -24,7 +24,7 @@ function setup(overrides: Partial<Parameters<typeof Program>[0]> = {}) {
       programs={programs}
       recordingSchedules={sampleSchedules}
       targetDate={today}
-      currentDate={today}
+      currentEpochMs={now}
       setTargetDate={() => {}}
       channelType="GR"
       onChangeChannelType={() => {}}
@@ -35,6 +35,25 @@ function setup(overrides: Partial<Parameters<typeof Program>[0]> = {}) {
 }
 
 describe("Program template", () => {
+  it("日付ピッカーの「今日」は実時刻ではなく渡した currentEpochMs から決まる", async () => {
+    // 実行日から離れた過去の固定日。実時刻基準なら「今日より前」になり、判定が変わる。
+    const fixed = Temporal.ZonedDateTime.from(`2026-03-09T00:00:00[${Temporal.Now.timeZoneId()}]`);
+    const { unmount } = setup({
+      targetDate: fixed,
+      currentEpochMs: fixed.epochMilliseconds,
+    });
+    const prev = await screen.findByLabelText(t("program.toolbar.prevDay"));
+    expect((prev as HTMLButtonElement).disabled).toBe(true);
+    unmount();
+
+    setup({
+      targetDate: fixed.add({ days: 1 }),
+      currentEpochMs: fixed.epochMilliseconds,
+    });
+    const prevNext = await screen.findByLabelText(t("program.toolbar.prevDay"));
+    expect((prevNext as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("ツールバーに検索のボタンを出さない (検索はヘッダの入口から開く)", async () => {
     setup();
     expect(await screen.findByText(t("program.channelType.GR"))).toBeTruthy();
@@ -153,7 +172,7 @@ describe("Program template", () => {
           programs={programs}
           recordingSchedules={sampleSchedules}
           targetDate={today}
-          currentDate={today}
+          currentEpochMs={now}
           setTargetDate={() => {}}
           channelType="GR"
           onChangeChannelType={() => {}}
