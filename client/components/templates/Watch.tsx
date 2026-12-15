@@ -12,6 +12,7 @@ import type { TabId } from "../organisms/Watch/TabPanel.tsx";
 import SelectTab from "../organisms/Watch/SelectTab.tsx";
 import type { ChannelEntry } from "../organisms/Watch/SelectTab.tsx";
 import LiveCommentTab from "../organisms/Watch/LiveCommentTab.tsx";
+import InfoTab from "../organisms/Watch/InfoTab.tsx";
 import NowPlaying from "../organisms/Watch/NowPlaying.tsx";
 import styles from "./Watch.module.css";
 
@@ -66,7 +67,7 @@ type Props = {
   children?: ReactNode;
 };
 
-/** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(2 タブ)。番組詳細は `children` に route が流し込む。 */
+/** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(3 タブ)。番組詳細は `children` に route が流し込む。 */
 export default function Watch(props: Props) {
   const { program, service } = props;
   return (
@@ -124,6 +125,7 @@ export default function Watch(props: Props) {
               settingsLinkProps={props.settingsLinkProps}
             />
           )}
+          {props.tab === "info" && <InfoTab program={program} />}
         </TabPanel>
       </div>
       {props.children}

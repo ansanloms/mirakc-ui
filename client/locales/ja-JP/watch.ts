@@ -21,6 +21,11 @@ export default {
   tab: {
     select: "チャンネル",
     live: "実況",
+    info: "番組情報",
+  },
+
+  info: {
+    extended: "詳細情報",
   },
 
   nowPlaying: {
