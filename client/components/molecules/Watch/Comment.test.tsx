@@ -43,6 +43,11 @@ describe("Comment", () => {
     expect(onVideo).not.toBe(base);
   });
 
+  it("onVideo でも名前に色の style を付けない (タブ側と同じ 1 色)", () => {
+    render(<Comment comment={others} onVideo />);
+    expect(screen.getByText(others.name).getAttribute("style")).toBeNull();
+  });
+
   it("showSource で取得元バッジを出す", () => {
     render(<Comment comment={others} showSource />);
     expect(screen.getByText(commentSourceTag(others.source))).toBeTruthy();

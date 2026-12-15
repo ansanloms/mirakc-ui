@@ -41,21 +41,11 @@ export type LiveCommentsOptions = {
   limit?: number;
 };
 
-/** 名前の色 (oklch hue)。同じ投稿者は常に同じ色になるよう文字列から導出する。 */
-function hueOf(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
-}
-
 /** 受信コメントを表示用に変換する。匿名 (author 無し) は名前を出さない。 */
 export function toLiveComment(comment: SourceComment): LiveComment {
   return {
     id: `${comment.source}:${comment.id}`,
     name: comment.author ?? "",
-    colorHue: hueOf(comment.author ?? comment.source),
     text: comment.text,
     at: comment.at,
     time: formatHm(comment.at),

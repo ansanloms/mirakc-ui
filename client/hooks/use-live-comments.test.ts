@@ -215,7 +215,6 @@ describe("useLiveComments", () => {
       {
         id: "nicolive:a",
         name: "",
-        colorHue: expect.any(Number),
         text: "やあ",
         at: 1718240401_000,
         time: formatHm(1718240401_000),
@@ -275,17 +274,8 @@ describe("useLiveComments", () => {
 });
 
 describe("toLiveComment", () => {
-  it("source を保持し、colorHue は author から安定導出する", () => {
-    const a1 = toLiveComment({
-      ...commentOf("x", "nicolive", "t"),
-      author: "太郎",
-    });
-    const a2 = toLiveComment({
-      ...commentOf("y", "nicolive", "t"),
-      author: "太郎",
-    });
-    expect(a1.source).toBe("nicolive");
-    expect(a1.colorHue).toBe(a2.colorHue);
+  it("source を保持する", () => {
+    expect(toLiveComment(commentOf("x", "nicolive", "t")).source).toBe("nicolive");
   });
 
   it("at を詰める", () => {

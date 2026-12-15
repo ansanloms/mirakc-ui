@@ -17,7 +17,7 @@ type Props = {
 /**
  * 実況コメント 1 行。時刻列と本文領域 (取得元バッジ + 投稿者名 + 本文) の
  * 2 カラム grid で、本文が長くても折り返しは本文領域の中に収まる。投稿者名は
- * 匿名なら出さない。自分の投稿は強調背景。取得元バッジは取得元ごとの色で描く。映像上 (onVideo) では名前も名前から決めた色にする。
+ * 匿名なら出さない。自分の投稿は強調背景。取得元バッジは取得元ごとの色で描く。映像上 (onVideo) は本文・時刻・名前の色と影だけを映像の上で読める値に替え、並びと余白はタブ側と同じ。
  */
 export default function Comment({ comment, onVideo = false, showSource = false }: Props) {
   const classNames = [styles.comment, comment.me ? styles.me : "", onVideo ? styles.onVideo : ""]
@@ -35,14 +35,7 @@ export default function Comment({ comment, onVideo = false, showSource = false }
             {commentSourceTag(comment.source)}
           </span>
         )}
-        {comment.name !== "" && (
-          <span
-            className={styles.name}
-            style={onVideo ? { color: `oklch(0.62 0.16 ${comment.colorHue})` } : undefined}
-          >
-            {comment.name}
-          </span>
-        )}
+        {comment.name !== "" && <span className={styles.name}>{comment.name}</span>}
         <span className={styles.text}>{comment.text}</span>
       </span>
     </div>

@@ -30,9 +30,9 @@ export const WithSource: Story = {
   args: { comment: { ...sampleLiveComments[2], name: "" }, showSource: true },
 };
 
-/** 映像上のオーバーレイ表示 (取得元ラベル付き)。背面は暗い地。 */
+/** 映像上のオーバーレイ表示 (取得元ラベル・名前付き)。余白・大きさ・並びはタブ側と同じで、色と影だけが映像用。背面は暗い地。 */
 export const OnVideo: Story = {
-  args: { comment: { ...sampleLiveComments[2], name: "" }, onVideo: true, showSource: true },
+  args: { comment: sampleLiveComments[2], onVideo: true, showSource: true },
   decorators: [
     (Story) => (
       <div style={{ background: "var(--color-video-bg)", padding: "1.6rem" }}>
