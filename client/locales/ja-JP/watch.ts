@@ -55,6 +55,9 @@ export default {
     show: "字幕 ON",
     hide: "字幕 OFF",
   },
+  settings: {
+    label: "音声と画質",
+  },
   audio: {
     label: "音声",
     main: "主音声",

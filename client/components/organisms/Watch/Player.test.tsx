@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import WatchPlayer from "./Player.tsx";
 import styles from "./Player.module.css";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
@@ -47,10 +47,11 @@ describe("WatchPlayer", () => {
     // 初期 muted=true なので「ミュート解除」ラベル。
     expect(screen.getByRole("button", { name: t("watch.player.unmute") })).toBeTruthy();
     expect(screen.getByRole("button", { name: t("watch.player.fullscreen") })).toBeTruthy();
-    expect(screen.getByRole("button", { name: t("watch.audio.label") })).toBeTruthy();
-    expect(screen.getByRole("button", { name: t("watch.quality.label") })).toBeTruthy();
-    // 画質トリガーには quality 値が表示される。
-    expect(screen.getByText("720p")).toBeTruthy();
+    const trigger = screen.getByRole("button", { name: t("watch.settings.label") });
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    // 「音声と画質」のボタンには今の画質が表示される。
+    expect(trigger.textContent).toBe("720p");
   });
 
   it("ミュートトグルで aria-label が反転する", () => {
@@ -71,23 +72,58 @@ describe("WatchPlayer", () => {
     expect(onCaptionToggle).toHaveBeenCalledTimes(1);
   });
 
-  it("音声メニューを開いて副音声を選ぶと onAudioTrackChange が発火する", () => {
-    const onAudioTrackChange = vi.fn();
-    render(<WatchPlayer {...baseProps({ onAudioTrackChange })} />);
-    fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
-    // index 1 = 副音声 (eng)。メニュー項目をクリックする。
-    fireEvent.click(screen.getByText(`${t("watch.audio.sub")} (eng)`));
-    expect(onAudioTrackChange).toHaveBeenCalledTimes(1);
-    expect(onAudioTrackChange).toHaveBeenCalledWith(1);
+  it("「音声と画質」のメニューを開くと、画質と音声の 2 つの節が出る", () => {
+    render(<WatchPlayer {...baseProps()} />);
+    const trigger = screen.getByRole("button", { name: t("watch.settings.label") });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("menu", { name: t("watch.settings.label") })).toBeTruthy();
+    const quality = screen.getByRole("group", { name: t("watch.quality.label") });
+    const audio = screen.getByRole("group", { name: t("watch.audio.label") });
+    expect(within(quality).getAllByRole("menuitemradio")).toHaveLength(3);
+    expect(
+      within(quality)
+        .getAllByRole("menuitemradio")
+        .map((r) => r.textContent),
+    ).toEqual(["1080p", "720p", "480p"]);
+    expect(within(audio).getAllByRole("menuitemradio")).toHaveLength(2);
+    expect(
+      within(quality).getByRole("menuitemradio", { name: "720p" }).getAttribute("aria-checked"),
+    ).toBe("true");
   });
 
-  it("画質メニューを開いて 480p を選ぶと onQualityChange が発火する", () => {
+  it("副音声を選ぶと onAudioTrackChange が発火してメニューが閉じる", () => {
+    const onAudioTrackChange = vi.fn();
+    render(<WatchPlayer {...baseProps({ onAudioTrackChange })} />);
+    fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
+    // index 1 = 副音声 (eng)。
+    fireEvent.click(screen.getByRole("menuitemradio", { name: `${t("watch.audio.sub")} (eng)` }));
+    expect(onAudioTrackChange).toHaveBeenCalledTimes(1);
+    expect(onAudioTrackChange).toHaveBeenCalledWith(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("480p を選ぶと onQualityChange が発火してメニューが閉じる", () => {
     const onQualityChange = vi.fn();
     render(<WatchPlayer {...baseProps({ onQualityChange })} />);
-    fireEvent.click(screen.getByRole("button", { name: t("watch.quality.label") }));
-    fireEvent.click(screen.getByText("480p"));
+    fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "480p" }));
     expect(onQualityChange).toHaveBeenCalledTimes(1);
     expect(onQualityChange).toHaveBeenCalledWith("480p");
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("音声が 1 つでも音声の節を出す", () => {
+    render(
+      <WatchPlayer
+        {...baseProps({
+          audios: [{ componentType: 1, isMain: true, langs: ["jpn"], samplingRate: 48000 }],
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
+    const audio = screen.getByRole("group", { name: t("watch.audio.label") });
+    expect(within(audio).getAllByRole("menuitemradio")).toHaveLength(1);
   });
 
   it("comments 未指定ならコメントオーバーレイと開閉タブを出さない", () => {
@@ -152,7 +188,7 @@ describe("WatchPlayer", () => {
     it("メニューを開いている間は隠れず、閉じると 2600ms 後に隠れる", () => {
       const { player, visible } = setup();
       fireEvent.pointerMove(player);
-      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+      fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
 
       act(() => {
         vi.advanceTimersByTime(10000);
@@ -167,7 +203,7 @@ describe("WatchPlayer", () => {
       expect(visible()).toBe(true);
 
       // トリガーを再度押してメニューを閉じる。
-      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+      fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
       act(() => {
         vi.advanceTimersByTime(2599);
       });
@@ -190,12 +226,12 @@ describe("WatchPlayer", () => {
     it("メニューを開いたままマウスが外へ出ると、メニューが閉じてすぐ隠れる", () => {
       const { player, visible } = setup();
       fireEvent.pointerMove(player);
-      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
+      expect(screen.queryByRole("menu")).toBeTruthy();
 
       fireEvent.pointerLeave(player, { pointerType: "mouse" });
       expect(visible()).toBe(false);
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeNull();
+      expect(screen.queryByRole("menu")).toBeNull();
 
       // 閉じた後にタイマーが再表示や残留を起こさない。
       act(() => {
@@ -208,10 +244,10 @@ describe("WatchPlayer", () => {
     it("メニューの外を押すとメニューが閉じ、2600ms 後に隠れる", () => {
       const { player, visible } = setup();
       fireEvent.pointerMove(player);
-      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
+      fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
 
       fireEvent.pointerDown(player);
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeNull();
+      expect(screen.queryByRole("menu")).toBeNull();
       act(() => {
         vi.advanceTimersByTime(2599);
       });
@@ -225,13 +261,13 @@ describe("WatchPlayer", () => {
     it("メニュー内の項目やトリガーを押しても、外側押下の経路では閉じない", () => {
       const { player } = setup();
       fireEvent.pointerMove(player);
-      const trigger = screen.getByRole("button", { name: t("watch.audio.label") });
+      const trigger = screen.getByRole("button", { name: t("watch.settings.label") });
       fireEvent.click(trigger);
 
       fireEvent.pointerDown(trigger);
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
-      fireEvent.pointerDown(screen.getByText(`${t("watch.audio.sub")} (eng)`));
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+      expect(screen.queryByRole("menu")).toBeTruthy();
+      fireEvent.pointerDown(screen.getByRole("menuitemradio", { name: "480p" }));
+      expect(screen.queryByRole("menu")).toBeTruthy();
     });
 
     it("マウスがコントロールの上にある間は隠れず、出ると 2600ms 後に隠れる", () => {
@@ -267,12 +303,12 @@ describe("WatchPlayer", () => {
     it("ボタンを押したまま外へ出ても、メニューが閉じてすぐ隠れる", () => {
       const { player, visible } = setup();
       fireEvent.pointerMove(player);
-      fireEvent.click(screen.getByRole("button", { name: t("watch.audio.label") }));
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: t("watch.settings.label") }));
+      expect(screen.queryByRole("menu")).toBeTruthy();
 
       fireEvent.pointerLeave(player, { pointerType: "mouse", buttons: 1 });
       expect(visible()).toBe(false);
-      expect(screen.queryByText(`${t("watch.audio.sub")} (eng)`)).toBeNull();
+      expect(screen.queryByRole("menu")).toBeNull();
     });
   });
 });

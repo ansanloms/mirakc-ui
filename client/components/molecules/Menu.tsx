@@ -10,26 +10,54 @@ export type MenuOption = {
   caption?: ReactNode;
 };
 
-type Props = {
+export type MenuGroup = {
+  /** 節の見出しと `aria-label`。 */
+  label: string;
+  options: MenuOption[];
+  /** 選択中の値。 */
+  value: string;
+  onSelect: (value: string) => void;
+};
+
+export type MenuCommonProps = {
   /** 開いているか。false のときは何も描かず、監視も付けない。 */
   open: boolean;
   /** Esc・外側の押下・フォーカスが外へ出たときに呼ぶ。閉じるのは呼び出し側。 */
   onClose: () => void;
   /** メニューの `aria-label`。 */
   label: string;
+  /** 押した部品。外側の判定から除き、Esc と選択のあとにフォーカスを戻す。 */
+  anchorRef: RefObject<HTMLElement | null>;
+  /** 親の下 (`bottom`) か上 (`top`) か。モバイルのシートでは効かない。 */
+  placement?: "bottom" | "top";
+  /** 親の左端 (`start`) か右端 (`end`) に揃えるか。モバイルのシートでは効かない。 */
+  align?: "start" | "end";
+};
+
+export type MenuSingleProps = {
   options: MenuOption[];
   /** 選択中の値。 */
   value: string;
   onSelect: (value: string) => void;
-  /** 押した部品。外側の判定から除き、Esc と選択のあとにフォーカスを戻す。 */
-  anchorRef: RefObject<HTMLElement | null>;
+  groups?: never;
 };
+
+export type MenuGroupedProps = {
+  /** 節に分けて並べる。選んだらその節の `onSelect` を呼んで閉じる。 */
+  groups: MenuGroup[];
+  options?: never;
+  value?: never;
+  onSelect?: never;
+};
+
+type Props = MenuCommonProps & (MenuSingleProps | MenuGroupedProps);
 
 /**
  * 1 つを選ぶメニュー。位置は親 (position: relative) の下で、モバイルでは画面の下のシート。
- * 開閉の state は持たない。
+ * `groups` を渡すと節に分けて並べ、選ぶと閉じる。開閉の state は持たない。
  */
-export default function Menu({ open, onClose, label, options, value, onSelect, anchorRef }: Props) {
+export default function Menu(props: Props) {
+  const { open, onClose, label, anchorRef, placement = "bottom", align = "start" } = props;
   const groupRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -92,14 +120,13 @@ export default function Menu({ open, onClose, label, options, value, onSelect, a
     };
   }, [open, anchorRef]);
 
-  // 開いたら選択中の項目 (無ければ先頭) にフォーカスを移す。
+  // 開いたら Tab の止まる項目にフォーカスを移す。
+  // 単一では選択中の項目 (無ければ先頭)、節つきでは最初の節の選択中の項目 (無ければ先頭)。
   useEffect(() => {
     if (!open) {
       return;
     }
-    const items = groupRef.current?.querySelectorAll<HTMLButtonElement>("button");
-    const checked = groupRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]');
-    (checked ?? items?.[0])?.focus();
+    groupRef.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
   }, [open]);
 
   if (!open) {
@@ -136,7 +163,47 @@ export default function Menu({ open, onClose, label, options, value, onSelect, a
     requestClose();
   };
 
-  const hasChecked = options.some((option) => option.value === value);
+  const renderOptions = (
+    options: MenuOption[],
+    value: string,
+    onSelect: (value: string) => void,
+    closeOnSelect: boolean,
+    tabStop: boolean,
+  ) => {
+    const hasChecked = options.some((option) => option.value === value);
+    return options.map((option, index) => {
+      const checked = option.value === value;
+      return (
+        <button
+          key={option.value}
+          type="button"
+          role="menuitemradio"
+          aria-checked={checked}
+          tabIndex={tabStop && (checked || (!hasChecked && index === 0)) ? 0 : -1}
+          className={styles.option}
+          onClick={() => {
+            onSelect(option.value);
+            if (closeOnSelect) {
+              requestClose();
+            }
+            anchorRef.current?.focus();
+          }}
+        >
+          <span className={styles.label}>{option.label}</span>
+          {option.caption !== undefined && <span className={styles.caption}>{option.caption}</span>}
+          {checked && <Icon name="check" size={16} />}
+        </button>
+      );
+    });
+  };
+
+  const menuClass = [
+    styles.menu,
+    placement === "top" ? styles.top : "",
+    align === "end" ? styles.end : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
@@ -153,33 +220,18 @@ export default function Menu({ open, onClose, label, options, value, onSelect, a
         ref={groupRef}
         role="menu"
         aria-label={label}
-        className={styles.menu}
+        className={menuClass}
         onKeyDown={onGroupKeyDown}
         onBlur={onGroupFocusOut}
       >
-        {options.map((option, index) => {
-          const checked = option.value === value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={checked}
-              tabIndex={checked || (!hasChecked && index === 0) ? 0 : -1}
-              className={styles.option}
-              onClick={() => {
-                onSelect(option.value);
-                anchorRef.current?.focus();
-              }}
-            >
-              <span className={styles.label}>{option.label}</span>
-              {option.caption !== undefined && (
-                <span className={styles.caption}>{option.caption}</span>
-              )}
-              {checked && <Icon name="check" size={16} />}
-            </button>
-          );
-        })}
+        {props.groups
+          ? props.groups.map((group, groupIndex) => (
+              <div key={groupIndex} role="group" aria-label={group.label} className={styles.group}>
+                <h3 className={styles.heading}>{group.label}</h3>
+                {renderOptions(group.options, group.value, group.onSelect, true, groupIndex === 0)}
+              </div>
+            ))
+          : renderOptions(props.options, props.value, props.onSelect, false, true)}
       </div>
     </>
   );

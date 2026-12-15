@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import Button from "../atoms/Button.tsx";
 import Menu from "./Menu.tsx";
+import type { MenuCommonProps, MenuSingleProps } from "./Menu.tsx";
 
 const options = [
   { value: "a", label: "12月14日(月)", caption: "今日" },
@@ -24,8 +25,16 @@ const meta = {
     anchorRef: { current: null },
   },
   decorators: [
-    (Story) => (
-      <div style={{ padding: 24, minHeight: 360 }}>
+    (Story, { args }) => (
+      <div
+        style={{
+          padding: 24,
+          // 上向き・右揃えのメニューが収まるよう、親を下と右へ寄せる。
+          paddingTop: args.placement === "top" ? 320 : 24,
+          paddingLeft: args.align === "end" ? 264 : 24,
+          minHeight: 360,
+        }}
+      >
         <div style={{ position: "relative", display: "inline-block" }}>
           <Button>12月15日(火)</Button>
           <Story />
@@ -33,7 +42,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Menu>;
+} satisfies Meta<MenuCommonProps & MenuSingleProps>;
 
 export default meta;
 
@@ -56,6 +65,41 @@ export const Many: Story = {
     })),
     value: "3",
   },
+};
+
+/** 節に分けたメニュー。親の上に、右端を揃えて出す。モバイルでは下のシートになる。 */
+export const Grouped: Story = {
+  args: {
+    placement: "top",
+    align: "end",
+    label: "音声と画質",
+  },
+  render: ({ options: _options, value: _value, onSelect: _onSelect, ...args }) => (
+    <Menu
+      {...args}
+      groups={[
+        {
+          label: "画質",
+          options: [
+            { value: "1080p", label: "1080p" },
+            { value: "720p", label: "720p" },
+            { value: "480p", label: "480p" },
+          ],
+          value: "720p",
+          onSelect: () => {},
+        },
+        {
+          label: "音声",
+          options: [
+            { value: "0", label: "主音声 (jpn)" },
+            { value: "1", label: "副音声 (eng)" },
+          ],
+          value: "0",
+          onSelect: () => {},
+        },
+      ]}
+    />
+  ),
 };
 
 /** 閉じている。何も描かない。 */

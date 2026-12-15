@@ -1,8 +1,8 @@
 import { createRef } from "react";
-import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import Menu from "./Menu.tsx";
+import type { MenuCommonProps, MenuSingleProps } from "./Menu.tsx";
 
 const options = [
   { value: "a", label: "A", caption: "補足" },
@@ -10,7 +10,7 @@ const options = [
   { value: "c", label: "C" },
 ];
 
-function setup(override: Partial<ComponentProps<typeof Menu>> = {}) {
+function setup(override: Partial<MenuCommonProps & MenuSingleProps> = {}) {
   const anchorRef = createRef<HTMLButtonElement>();
   const props = {
     open: true,
@@ -223,5 +223,87 @@ describe("Menu", () => {
     fireEvent.pointerDown(document.body);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  describe("groups", () => {
+    const groups = [
+      {
+        label: "画質",
+        options: [
+          { value: "hi", label: "高" },
+          { value: "lo", label: "低" },
+        ],
+        value: "hi",
+        onSelect: vi.fn(),
+      },
+      {
+        label: "音声",
+        options: [
+          { value: "m", label: "主" },
+          { value: "s", label: "副" },
+        ],
+        value: "s",
+        onSelect: vi.fn(),
+      },
+    ];
+
+    function setupGroups() {
+      groups.forEach((g) => g.onSelect.mockClear());
+      const anchorRef = createRef<HTMLButtonElement>();
+      const onClose = vi.fn();
+      render(
+        <div>
+          <button type="button" ref={anchorRef}>
+            anchor
+          </button>
+          <Menu open onClose={onClose} label="設定" groups={groups} anchorRef={anchorRef} />
+        </div>,
+      );
+      return { onClose, anchorRef };
+    }
+
+    it("節ごとに group と見出しを出す", () => {
+      setupGroups();
+      expect(screen.getByRole("group", { name: "画質" })).toBeTruthy();
+      expect(screen.getByRole("group", { name: "音声" })).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "画質" })).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "音声" })).toBeTruthy();
+    });
+
+    it("選択中の印は節ごとに付く", () => {
+      setupGroups();
+      const checked = screen
+        .getAllByRole("menuitemradio")
+        .map((r) => r.getAttribute("aria-checked"));
+      expect(checked).toEqual(["true", "false", "false", "true"]);
+    });
+
+    it("項目を選ぶとその節の onSelect だけが呼ばれ、閉じる", () => {
+      const { onClose, anchorRef } = setupGroups();
+      fireEvent.click(screen.getByRole("menuitemradio", { name: "主" }));
+      expect(groups[1].onSelect).toHaveBeenCalledWith("m");
+      expect(groups[0].onSelect).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(anchorRef.current);
+    });
+
+    it("Tab の止まる項目はメニュー全体で 1 つ (最初の節の選択中) で、開いたときもそこにフォーカスが入る", () => {
+      setupGroups();
+      const stops = screen.getAllByRole("menuitemradio").filter((r) => r.tabIndex === 0);
+      expect(stops).toEqual([screen.getByRole("menuitemradio", { name: "高" })]);
+      expect(document.activeElement).toBe(stops[0]);
+    });
+
+    it("矢印キー・Home・End は節をまたいで動く", () => {
+      setupGroups();
+      const menu = screen.getByRole("menu");
+      fireEvent.keyDown(menu, { key: "Home" });
+      expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "高" }));
+      fireEvent.keyDown(menu, { key: "ArrowDown" });
+      fireEvent.keyDown(menu, { key: "ArrowDown" });
+      expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "主" }));
+      fireEvent.keyDown(menu, { key: "End" });
+      expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "副" }));
+    });
   });
 });

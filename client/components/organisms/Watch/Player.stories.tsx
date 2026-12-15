@@ -147,16 +147,30 @@ export const Buffering: Story = {
   },
 };
 
-/** コントロールを出し、音声メニュー (ポップメニュー) を開いた状態。背面は縞模様の映像。 */
+/** コントロールを出し、「音声と画質」のメニューを開いた状態。背面は縞模様の映像。 */
 export const MenuOpen: Story = {
   args: withPicture,
   play: async ({ canvasElement }) => {
     revealControls(canvasElement);
     await userEvent.click(
-      await within(canvasElement).findByRole("button", { name: t("watch.audio.label") }),
+      await within(canvasElement).findByRole("button", { name: t("watch.settings.label") }),
     );
     await expect(
-      within(canvasElement).getByText(`${t("watch.audio.sub")} (eng)`),
+      within(canvasElement).getByRole("menuitemradio", { name: `${t("watch.audio.sub")} (eng)` }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** 音声が 1 つの番組。音声の節は 1 項目で出る。 */
+export const MenuOpenSingleAudio: Story = {
+  args: { ...withPicture, audios: withPicture.audios.slice(0, 1) },
+  play: async ({ canvasElement }) => {
+    revealControls(canvasElement);
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: t("watch.settings.label") }),
+    );
+    await expect(
+      within(canvasElement).getByRole("group", { name: t("watch.audio.label") }),
     ).toBeInTheDocument();
   },
 };
