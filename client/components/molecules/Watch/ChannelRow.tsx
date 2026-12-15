@@ -39,9 +39,11 @@ export default function ChannelRow(props: Props) {
       aria-current={props.active ? "true" : undefined}
       onClick={props.onSelect}
     >
-      <ChannelBadge service={props.service} size="xs" />
-      <span className={styles.info}>
+      <span className={styles.head}>
+        <ChannelBadge service={props.service} size="xs" />
         <span className={styles.service}>{props.service.name}</span>
+      </span>
+      <span className={styles.info}>
         {props.program ? (
           <>
             <span className={styles.title}>{props.program.name ?? ""}</span>

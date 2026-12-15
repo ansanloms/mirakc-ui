@@ -1,7 +1,7 @@
 .row {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
   width: 100%;
   padding: var(--space-3);
   border: none;
@@ -27,15 +27,22 @@
   background-color: var(--color-accent-soft);
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .info {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
 }
 
 .service {
+  min-width: 0;
   overflow: hidden;
   font-size: var(--font-size-caption);
   color: var(--color-text-dim);
@@ -76,5 +83,5 @@
 .fill {
   display: block;
   height: 100%;
-  background-color: var(--color-now);
+  background-color: var(--color-text-dim);
 }

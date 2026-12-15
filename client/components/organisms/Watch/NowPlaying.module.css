@@ -50,7 +50,7 @@
 
 .fill {
   height: 100%;
-  background-color: var(--color-now);
+  background-color: var(--color-text-dim);
 }
 
 .description {
