@@ -5,7 +5,7 @@
 
 import type { NotificationPayload } from "./notification.ts";
 import { formatDisplayDateTime, formatDisplayTime } from "./datetime.ts";
-import { fetchMirakcJson, MirakcHttpError, type ProgramInfo, type ServiceLike } from "./mirakc.ts";
+import { fetchMirakcJson, type ProgramInfo, type ServiceLike } from "./mirakc.ts";
 import type { RecordingEventKind } from "./mirakc-events.ts";
 import { t } from "../locales/i18n.ts";
 
@@ -54,9 +54,7 @@ async function resolveServiceName(
       )?.name ?? null
     );
   } catch (e) {
-    if (!(e instanceof MirakcHttpError)) {
-      console.error("[mirakc-events] failed to fetch services:", e);
-    }
+    console.error("[mirakc-events] failed to fetch services:", e);
     return null;
   }
 }
@@ -104,9 +102,7 @@ export async function notifyProgramEvent(
         `${apiUrl}/programs/${event.programId}`,
       );
     } catch (e) {
-      if (!(e instanceof MirakcHttpError)) {
-        console.error("[mirakc-events] failed to fetch program:", e);
-      }
+      console.error("[mirakc-events] failed to fetch program:", e);
     }
   }
 
