@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import type { KeywordRule, KeywordRuleInput } from "../lib/keyword-rules.ts";
+import type { CollectionStore } from "../store/kv.ts";
 import {
   requestPostKeywordRulesSchema,
   requestPutKeywordRulesIdSchema,
@@ -13,20 +14,17 @@ import {
   keywordRuleInputExample,
   stoppedKeywordRuleExample,
 } from "../examples/keyword-rules.ts";
-import { body, empty, errorResponse, idParam, json } from "./responses.ts";
-import type { ResponsesOf } from "./response.ts";
+import { body, crudResponses, idParam, notFoundJson, type ResponsesOf } from "./responses.ts";
 import { requireJsonBody, validateJson } from "./validate.ts";
 
 /**
  * ルートが必要とするストア操作。KeywordRuleStore (SQLite) のサブセット
  * (テストでフェイクに差し替えられるよう構造的に定義する)。
  */
-export type KeywordRuleStoreLike = {
-  list(): Promise<KeywordRule[]>;
-  add(input: KeywordRuleInput): Promise<KeywordRule>;
-  update(id: string, input: KeywordRuleInput): Promise<KeywordRule | null>;
-  remove(id: string): Promise<boolean>;
-};
+export type KeywordRuleStoreLike = Pick<
+  CollectionStore<KeywordRule, KeywordRuleInput>,
+  "list" | "add" | "update" | "remove"
+>;
 
 export type KeywordRulesHooks = {
   /**
@@ -38,31 +36,29 @@ export type KeywordRulesHooks = {
 };
 
 const tags = ["keyword-rules"];
-const invalidExample = "keyword: must be a non-empty string";
-const notFound = errorResponse("対象のルールが存在しない場合。", "rule not found");
-
-const getResponses = {
-  200: json("処理成功時。", responseGetKeywordRulesSchema, {
-    succeeded: [keywordRuleExample, stoppedKeywordRuleExample],
-  }),
-};
-const postResponses = {
-  201: json("登録成功時。採番後のルールを返す。", responsePostKeywordRulesSchema, {
-    succeeded: keywordRuleExample,
-  }),
-  400: errorResponse("入力が不正な場合。", invalidExample),
-};
-const putResponses = {
-  200: json("更新成功時。更新後のルールを返す。", responsePutKeywordRulesIdSchema, {
-    succeeded: keywordRuleExample,
-  }),
-  400: errorResponse("入力が不正な場合。", invalidExample),
-  404: notFound,
-};
-const deleteResponses = {
-  204: empty("削除成功時。レスポンスボディは持たない。"),
-  404: notFound,
-};
+const {
+  get: getResponses,
+  post: postResponses,
+  put: putResponses,
+  delete: deleteResponses,
+} = crudResponses({
+  list: {
+    schema: responseGetKeywordRulesSchema,
+    examples: { succeeded: [keywordRuleExample, stoppedKeywordRuleExample] },
+  },
+  create: {
+    description: "登録成功時。採番後のルールを返す。",
+    schema: responsePostKeywordRulesSchema,
+    examples: { succeeded: keywordRuleExample },
+  },
+  update: {
+    description: "更新成功時。更新後のルールを返す。",
+    schema: responsePutKeywordRulesIdSchema,
+    examples: { succeeded: keywordRuleExample },
+  },
+  invalidExample: "keyword: must be a non-empty string",
+  notFound: { description: "対象のルールが存在しない場合。", example: "rule not found" },
+});
 
 /**
  * キーワード自動録画ルールの CRUD API。`/api/keyword-rules` にマウントする。
@@ -134,7 +130,7 @@ export function createKeywordRulesRoutes(
       async (c): Promise<ResponsesOf<typeof putResponses>> => {
         const updated = await store.update(c.req.param("id"), c.req.valid("json"));
         if (updated === null) {
-          return c.json({ error: "rule not found" }, 404);
+          return notFoundJson(c, "rule not found");
         }
         hooks.onChanged?.();
         return c.json(updated, 200);
@@ -154,7 +150,7 @@ export function createKeywordRulesRoutes(
       async (c): Promise<ResponsesOf<typeof deleteResponses>> => {
         const removed = await store.remove(c.req.param("id"));
         if (!removed) {
-          return c.json({ error: "rule not found" }, 404);
+          return notFoundJson(c, "rule not found");
         }
         return c.body(null, 204);
       },

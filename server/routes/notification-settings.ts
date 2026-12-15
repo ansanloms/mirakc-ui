@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
+import type { DiscordTarget } from "../lib/discord.ts";
 import type { NotificationSettings } from "../lib/notification-settings.ts";
+import type { SingletonStore } from "../store/kv.ts";
 import {
   requestPostNotificationSettingsTestDiscordSchema,
   requestPutNotificationSettingsSchema,
@@ -13,25 +15,18 @@ import {
   testDiscordExample,
   testSucceededExample,
 } from "../examples/notification-settings.ts";
-import { body, errorResponse, json } from "./responses.ts";
-import type { ResponsesOf } from "./response.ts";
+import { body, errorResponse, json, type ResponsesOf } from "./responses.ts";
 import { requireJsonBody, validateJson } from "./validate.ts";
 
 /**
  * ルートが必要とするストア操作。NotificationSettingsStore のサブセット
  * (テストでフェイクに差し替えられるよう構造的に定義する)。
  */
-export type NotificationSettingsStoreLike = {
-  get(): Promise<NotificationSettings>;
-  set(settings: NotificationSettings): Promise<NotificationSettings>;
-};
-
-/** Discord へのテスト送信の宛先。 */
-export type DiscordTestTarget = { webhookUrl: string };
+export type NotificationSettingsStoreLike = SingletonStore<NotificationSettings>;
 
 /** テスト送信の実体 (sendDiscord のラッパー) を注入する。 */
 export type NotificationTestSender = {
-  sendTestDiscord(target: DiscordTestTarget): Promise<boolean>;
+  sendTestDiscord(target: DiscordTarget): Promise<boolean>;
 };
 
 const tags = ["notification-settings"];

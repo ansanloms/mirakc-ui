@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
 import type { LiveCommentMapping, LiveCommentMappingInput } from "../lib/live-comment-settings.ts";
+import type { CollectionStore } from "../store/kv.ts";
 import {
   requestPostLiveCommentSettingsSchema,
   requestPutLiveCommentSettingsIdSchema,
@@ -12,47 +13,42 @@ import {
   liveCommentMappingExample,
   liveCommentMappingInputExample,
 } from "../examples/live-comment-settings.ts";
-import { body, empty, errorResponse, idParam, json } from "./responses.ts";
-import type { ResponsesOf } from "./response.ts";
+import { body, crudResponses, idParam, notFoundJson, type ResponsesOf } from "./responses.ts";
 import { requireJsonBody, validateJson } from "./validate.ts";
 
 /**
  * ルートが必要とするストア操作。LiveCommentMappingStore (SQLite) のサブセット
  * (テストでフェイクに差し替えられるよう構造的に定義する)。
  */
-export type LiveCommentMappingStoreLike = {
-  list(): Promise<LiveCommentMapping[]>;
-  add(input: LiveCommentMappingInput): Promise<LiveCommentMapping>;
-  update(id: string, input: LiveCommentMappingInput): Promise<LiveCommentMapping | null>;
-  remove(id: string): Promise<boolean>;
-};
+export type LiveCommentMappingStoreLike = Pick<
+  CollectionStore<LiveCommentMapping, LiveCommentMappingInput>,
+  "list" | "add" | "update" | "remove"
+>;
 
 const tags = ["live-comment-settings"];
-const invalidExample = "assignments.0.channelId: invalid channel id for nx-jikkyo: ch2646436";
-const notFound = errorResponse("対象の割り当てが存在しない場合。", "mapping not found");
-
-const getResponses = {
-  200: json("処理成功時。", responseGetLiveCommentSettingsSchema, {
-    succeeded: [liveCommentMappingExample],
-  }),
-};
-const postResponses = {
-  201: json("登録成功時。採番後の割り当てを返す。", responsePostLiveCommentSettingsSchema, {
-    succeeded: liveCommentMappingExample,
-  }),
-  400: errorResponse("入力が不正な場合。", invalidExample),
-};
-const putResponses = {
-  200: json("更新成功時。更新後の割り当てを返す。", responsePutLiveCommentSettingsIdSchema, {
-    succeeded: liveCommentMappingExample,
-  }),
-  400: errorResponse("入力が不正な場合。", invalidExample),
-  404: notFound,
-};
-const deleteResponses = {
-  204: empty("削除成功時。レスポンスボディは持たない。"),
-  404: notFound,
-};
+const {
+  get: getResponses,
+  post: postResponses,
+  put: putResponses,
+  delete: deleteResponses,
+} = crudResponses({
+  list: {
+    schema: responseGetLiveCommentSettingsSchema,
+    examples: { succeeded: [liveCommentMappingExample] },
+  },
+  create: {
+    description: "登録成功時。採番後の割り当てを返す。",
+    schema: responsePostLiveCommentSettingsSchema,
+    examples: { succeeded: liveCommentMappingExample },
+  },
+  update: {
+    description: "更新成功時。更新後の割り当てを返す。",
+    schema: responsePutLiveCommentSettingsIdSchema,
+    examples: { succeeded: liveCommentMappingExample },
+  },
+  invalidExample: "assignments.0.channelId: invalid channel id for nx-jikkyo: ch2646436",
+  notFound: { description: "対象の割り当てが存在しない場合。", example: "mapping not found" },
+});
 
 /**
  * 実況連携設定の CRUD API。`/api/live-comment-settings` にマウントする。
@@ -121,7 +117,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
       async (c): Promise<ResponsesOf<typeof putResponses>> => {
         const updated = await store.update(c.req.param("id"), c.req.valid("json"));
         if (updated === null) {
-          return c.json({ error: "mapping not found" }, 404);
+          return notFoundJson(c, "mapping not found");
         }
         return c.json(updated, 200);
       },
@@ -139,7 +135,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
       async (c): Promise<ResponsesOf<typeof deleteResponses>> => {
         const removed = await store.remove(c.req.param("id"));
         if (!removed) {
-          return c.json({ error: "mapping not found" }, 404);
+          return notFoundJson(c, "mapping not found");
         }
         return c.body(null, 204);
       },

@@ -1,48 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fakeCollectionStore } from "./fake-store.ts";
 import { createLiveCommentSettingsRoutes } from "./live-comment-settings.ts";
 import type { LiveCommentMapping, LiveCommentMappingInput } from "../lib/live-comment-settings.ts";
 
 function fakeStore(initial: LiveCommentMapping[] = []) {
-  const mappings = [...initial];
-  let seq = mappings.length;
-  return {
-    mappings,
-    list: () => Promise.resolve([...mappings]),
-    add: (input: LiveCommentMappingInput, now: number = 0) => {
-      const mapping: LiveCommentMapping = {
-        ...input,
-        assignments: input.assignments ?? [],
-        enabled: input.enabled ?? true,
-        id: `id-${seq++}`,
-        createdAt: now,
-      };
-      mappings.push(mapping);
-      return Promise.resolve(mapping);
-    },
-    update: (id: string, input: LiveCommentMappingInput) => {
-      const index = mappings.findIndex((m) => m.id === id);
-      if (index < 0) {
-        return Promise.resolve(null);
-      }
-      mappings[index] = {
-        ...input,
-        assignments: input.assignments ?? [],
-        enabled: input.enabled ?? true,
-        id,
-        createdAt: mappings[index].createdAt,
-      };
-      return Promise.resolve(mappings[index]);
-    },
-    remove: (id: string) => {
-      const index = mappings.findIndex((m) => m.id === id);
-      if (index < 0) {
-        return Promise.resolve(false);
-      }
-      mappings.splice(index, 1);
-      return Promise.resolve(true);
-    },
-  };
+  const fill = (input: LiveCommentMappingInput) => ({
+    ...input,
+    assignments: input.assignments ?? [],
+    enabled: input.enabled ?? true,
+  });
+  return fakeCollectionStore<LiveCommentMapping, LiveCommentMappingInput>(initial, {
+    build: (input, id, createdAt) => ({ ...fill(input), id, createdAt }),
+    rebuild: (input, existing) => ({
+      ...fill(input),
+      id: existing.id,
+      createdAt: existing.createdAt,
+    }),
+  });
 }
 
 function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapping {
@@ -80,7 +55,7 @@ test("POST /: 割り当てを追加して 201、trim と既定値補完", async 
   assert.deepStrictEqual(body.channel, "27");
   assert.deepStrictEqual(body.assignments, [{ source: "nx-jikkyo", channelId: "jk1" }]);
   assert.deepStrictEqual(body.enabled, true);
-  assert.deepStrictEqual(store.mappings.length, 1);
+  assert.deepStrictEqual(store.records.length, 1);
 });
 
 test("POST /: 不正な入力は 400", async () => {
@@ -115,7 +90,7 @@ test("POST /: 同一チャンネルでも重複登録できる (一意制約な�
   });
   assert.deepStrictEqual(res.status, 201);
   await res.body?.cancel();
-  assert.deepStrictEqual(store.mappings.length, 2);
+  assert.deepStrictEqual(store.records.length, 2);
 });
 
 test("PUT /:id: 更新で 200、無ければ 404、不正は 400", async () => {
