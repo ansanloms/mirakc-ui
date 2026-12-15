@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramTable from "./Table.tsx";
-import { withRouter } from "../../../lib/storybook.tsx";
+import { withDemoLogos, withRouter } from "../../../lib/storybook.tsx";
 import { startOfHourEpochMs, zonedFromEpochMs } from "../../../lib/datetime.ts";
 import { DEMO_BASE_MS, demoPrograms, demoSchedules, demoServices } from "../../../lib/fixtures.ts";
 
@@ -36,6 +36,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** 局ロゴのある局。見出しはロゴ、無い局は局番号を出す (画像は story が差し替えた自作の 72x36)。 */
+export const WithLogos: Story = {
+  decorators: [withDemoLogos],
+  args: {
+    services: demoServices.map((service, i) => ({ ...service, hasLogoData: i % 2 === 0 })),
+  },
+};
 
 /** 局が 1 つのとき。列は画面の幅に伸びず、右は空く。 */
 export const SingleService: Story = {
