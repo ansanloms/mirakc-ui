@@ -1,0 +1,27 @@
+@import url("../../assets/styles/media.css");
+
+/* 失敗の文言を、ボタンの上に出す。 */
+.footer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+
+  @media (--mobile) {
+    & > * {
+      flex: 1;
+    }
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-now);
+}
