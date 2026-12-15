@@ -87,8 +87,9 @@ function SettingsPage() {
     onSuccess: invalidate,
   });
 
-  // デフォルトの一括登録。mirakc に存在する channel を、既存の設定とは別に新規
-  // 追加する (上書きしない)。enable を切り替えて既存 / デフォルトを使い分けられる。
+  // デフォルトの一括登録。mirakc に存在する channel のうち、登録済みと同じ対応を除いて
+  // 新規追加する (上書きしない)。登録済みは、画面の状態ではなく取り直した最新を使う。
+  // 取り直しに失敗したら何も追加しない。
   // 追加できた件数と、途中で失敗したかを返す (失敗したらそこで止める)。追加できた分を
   // 一覧に出すため onSettled で取得し直す。
   const applyDefaults = useMutation({
@@ -98,7 +99,13 @@ function SettingsPage() {
         return { added: 0, failed: false };
       }
       const existing = new Set(channelGroups.map((c) => c.id));
-      const plan = planDefaultApply(region.mappings, existing);
+      let registered: LiveCommentMapping[];
+      try {
+        registered = await fetchLiveCommentMappings();
+      } catch {
+        return { added: 0, failed: true };
+      }
+      const plan = planDefaultApply(region.mappings, existing, registered);
       let added = 0;
       for (const input of plan.adds) {
         try {

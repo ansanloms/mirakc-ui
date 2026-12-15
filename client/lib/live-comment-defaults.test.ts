@@ -40,19 +40,69 @@ describe("LIVE_COMMENT_DEFAULT_REGIONS", () => {
 describe("planDefaultApply", () => {
   it("mirakc に存在する channel をすべて追加対象にする", () => {
     const existing = new Set(["27", "26", "BS15_0"]);
-    const plan = planDefaultApply(defaults, existing);
+    const plan = planDefaultApply(defaults, existing, []);
     expect(plan.adds.map((a) => a.channel)).toEqual(["27", "26", "BS15_0"]);
     expect(plan.skipped).toEqual([]);
   });
 
-  it("既存の設定は見ず、常に新規追加する (上書きしない)", () => {
-    // 27 が既に登録済みでも、デフォルトは別エントリとして add する。
-    const existing = new Set(["27"]);
-    const plan = planDefaultApply([defaults[0]], existing);
+  const reg = (
+    channel: string,
+    assignments: { source: "nx-jikkyo" | "nicolive"; channelId: string }[],
+    enabled = true,
+  ) => ({ channel, assignments, enabled });
+
+  it("登録済みと channel・source・channelId が一致する既定値は追加せず、skip にも入れない", () => {
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), [
+      reg("27", [{ source: "nx-jikkyo", channelId: "jk1" }]),
+    ]);
+    expect(plan.adds).toEqual([]);
+    expect(plan.skipped).toEqual([]);
+  });
+
+  it("登録済みが enabled: false でも追加しない", () => {
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), [
+      reg("27", [{ source: "nx-jikkyo", channelId: "jk1" }], false),
+    ]);
+    expect(plan.adds).toEqual([]);
+    expect(plan.skipped).toEqual([]);
+  });
+
+  it("同じ局で取得元が違う登録済みがあっても追加する", () => {
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), [
+      reg("27", [{ source: "nicolive", channelId: "jk1" }]),
+    ]);
+    expect(plan.adds.map((a) => a.channel)).toEqual(["27"]);
+  });
+
+  it("同じ局・同じ取得元で channelId が違う登録済みがあっても追加する", () => {
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), [
+      reg("27", [{ source: "nx-jikkyo", channelId: "jk9" }]),
+    ]);
+    expect(plan.adds.map((a) => a.channel)).toEqual(["27"]);
+  });
+
+  it("別の局に同じ source・channelId が登録済みでも追加する", () => {
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), [
+      reg("26", [{ source: "nx-jikkyo", channelId: "jk1" }]),
+    ]);
+    expect(plan.adds.map((a) => a.channel)).toEqual(["27"]);
+  });
+
+  it("assignments が複数ある既定値は、登録済みの分だけを除いて追加する", () => {
+    const multi: LiveCommentDefaultMapping = {
+      channel: "27",
+      assignments: [
+        { source: "nx-jikkyo", channelId: "jk1" },
+        { source: "nicolive", channelId: "jk1" },
+      ],
+    };
+    const plan = planDefaultApply([multi], new Set(["27"]), [
+      reg("27", [{ source: "nx-jikkyo", channelId: "jk1" }]),
+    ]);
     expect(plan.adds).toEqual([
       {
         channel: "27",
-        assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+        assignments: [{ source: "nicolive", channelId: "jk1" }],
         enabled: true,
       },
     ]);
@@ -61,18 +111,18 @@ describe("planDefaultApply", () => {
   it("mirakc に存在しない channel は skip する", () => {
     // BS15_0 は存在しない (BS 未設定)
     const existing = new Set(["27", "26"]);
-    const plan = planDefaultApply(defaults, existing);
+    const plan = planDefaultApply(defaults, existing, []);
     expect(plan.adds.map((a) => a.channel)).toEqual(["27", "26"]);
     expect(plan.skipped).toEqual(["BS15_0"]);
   });
 
   it("追加は enabled を true にする", () => {
-    const plan = planDefaultApply([defaults[0]], new Set(["27"]));
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), []);
     expect(plan.adds[0].enabled).toBe(true);
   });
 
   it("assignments はコピーする (データの配列を共有しない)", () => {
-    const plan = planDefaultApply([defaults[0]], new Set(["27"]));
+    const plan = planDefaultApply([defaults[0]], new Set(["27"]), []);
     expect(plan.adds[0].assignments).not.toBe(defaults[0].assignments);
     expect(plan.adds[0].assignments).toEqual(defaults[0].assignments);
   });
