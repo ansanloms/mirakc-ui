@@ -14,3 +14,9 @@
 .time {
   font-family: var(--font-family-mono);
 }
+
+/* 失敗の理由。caption と同じ大きさで、色だけ失敗の色にする。 */
+.reason {
+  display: block;
+  color: var(--color-now);
+}

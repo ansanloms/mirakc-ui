@@ -16,13 +16,16 @@ type Props = {
 
   /** 閉じる。 */
   onClose: () => void;
+
+  /** 番組表にも予約にも無いときに最後に引く番組の一覧 (録画の履歴の番組等)。 */
+  fallbackPrograms?: Program[];
 };
 
 /**
  * 番組詳細。番組表と予約の一覧が、親の枠の中に重ねて置く。programId から番組を引き、
- * 録画予約の追加と取り消しを行う。番組表に無い番組 (放送が終わった等) は、予約が持つ番組で出す。
+ * 録画予約の追加と取り消しを行う。番組表に無い番組 (放送が終わった等) は、予約が持つ番組、次に fallbackPrograms で出す。
  */
-export default function ProgramDetail({ programId, onClose }: Props) {
+export default function ProgramDetail({ programId, onClose, fallbackPrograms }: Props) {
   const queryClient = useQueryClient();
 
   // 960px 以上 (media.css の --pc と同じ境界) は背後を操作できるパネル、未満は幕つきのシート。
@@ -44,7 +47,8 @@ export default function ProgramDetail({ programId, onClose }: Props) {
     programId === undefined
       ? undefined
       : ((programs.data ?? []).find((p) => p.id === programId) ??
-        (recordingSchedules.data ?? []).find((s) => s.program.id === programId)?.program);
+        (recordingSchedules.data ?? []).find((s) => s.program.id === programId)?.program ??
+        (fallbackPrograms ?? []).find((p) => p.id === programId));
   const service = program ? serviceOfProgram(services.data ?? [], program) : undefined;
   const schedule = program
     ? (recordingSchedules.data ?? []).find((s) => s.program.id === program.id)

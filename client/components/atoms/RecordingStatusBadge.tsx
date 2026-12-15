@@ -19,7 +19,7 @@ const VARIANTS = {
   recording: "recording",
   rescheduling: "warn",
   finished: "ok",
-  failed: "warn",
+  failed: "fail",
 } as const satisfies Record<RecordingScheduleState, string>;
 
 /**

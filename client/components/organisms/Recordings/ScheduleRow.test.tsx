@@ -80,4 +80,47 @@ describe("ScheduleRow", () => {
       expect(screen.getByText(t(`program.recordingStatus.${state}`))).toBeTruthy();
     },
   );
+
+  it("失敗で理由があれば、理由を 1 行で出す", () => {
+    setup({
+      schedule: {
+        ...scheduled,
+        state: "failed",
+        failedReason: { type: "io-error", message: "disk full" },
+      },
+    });
+    expect(screen.getByText(t("recordings.failedReason.io-error"))).toBeTruthy();
+  });
+
+  it.each([
+    ["理由が無い", undefined],
+    ["未知の種類", { type: "unknown" }],
+  ])("失敗でも%sなら理由を出さない", (_, failedReason) => {
+    setup({
+      schedule: { ...scheduled, state: "failed", failedReason } as unknown as typeof scheduled,
+    });
+    for (const type of [
+      "start-recording-failed",
+      "io-error",
+      "pipeline-error",
+      "need-rescheduling",
+      "program-ended",
+      "schedule-expired",
+      "removed-from-epg",
+    ]) {
+      expect(screen.queryByText(t(`recordings.failedReason.${type}`))).toBeNull();
+    }
+    expect(screen.queryByText(/recordings\.failedReason/)).toBeNull();
+  });
+
+  it("失敗以外では、理由があっても出さない", () => {
+    setup({
+      schedule: {
+        ...scheduled,
+        state: "finished",
+        failedReason: { type: "removed-from-epg" },
+      },
+    });
+    expect(screen.queryByText(t("recordings.failedReason.removed-from-epg"))).toBeNull();
+  });
 });

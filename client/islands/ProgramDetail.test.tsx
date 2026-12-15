@@ -30,11 +30,11 @@ function setQueries(data: { programs: unknown[]; schedules: unknown[] }) {
   };
 }
 
-function setup(programId: number | undefined) {
+function setup(programId: number | undefined, fallbackPrograms?: (typeof programs)[number][]) {
   const onClose = vi.fn();
   renderWithRouter(
     <QueryClientProvider client={new QueryClient()}>
-      <ProgramDetail programId={programId} onClose={onClose} />
+      <ProgramDetail programId={programId} onClose={onClose} fallbackPrograms={fallbackPrograms} />
     </QueryClientProvider>,
   );
   return { onClose };
@@ -61,6 +61,12 @@ describe("ProgramDetail", () => {
   it("番組表に無ければ、予約が持つ番組で出す", async () => {
     setQueries({ programs: [], schedules });
     setup(schedules[0].program.id);
+    expect(await screen.findByText(schedules[0].program.name!)).toBeTruthy();
+  });
+
+  it("番組表にも予約にも無ければ、fallbackPrograms の番組で出す", async () => {
+    setQueries({ programs: [], schedules: [] });
+    setup(schedules[0].program.id, [schedules[0].program]);
     expect(await screen.findByText(schedules[0].program.name!)).toBeTruthy();
   });
 

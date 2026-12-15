@@ -2,7 +2,11 @@ import { userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import RecordingsTemplate from "./Recordings.tsx";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
-import { buildRecordingSchedules, sampleServices } from "../../lib/fixtures.ts";
+import {
+  buildRecordingHistory,
+  buildRecordingSchedules,
+  sampleServices,
+} from "../../lib/fixtures.ts";
 import { nowEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 import { t } from "../../locales/i18n.ts";
@@ -33,6 +37,12 @@ type Story = StoryObj<typeof meta>;
 
 /** 「これから」と「終了」の 2 つの節。録画中の行は「取り消す」を持たない。 */
 export const Default: Story = {};
+
+/** mirakc の履歴がある。予約と重なる番組は 1 つになり、失敗には理由が出る。 */
+export const WithHistory: Story = { args: { history: buildRecordingHistory(now) } };
+
+/** 履歴だけがあり、予約が無い。「終了」の節だけが出る。 */
+export const HistoryOnly: Story = { args: { schedules: [], history: buildRecordingHistory(now) } };
 
 /** 予約が 0 件。 */
 export const Empty: Story = { args: { schedules: [] } };
