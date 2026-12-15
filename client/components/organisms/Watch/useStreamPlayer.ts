@@ -68,6 +68,15 @@ export function ignoreRejection(result: unknown): void {
   }
 }
 
+/** 破棄処理の 1 呼び出しの失敗を握る。 */
+function quiet(fn: () => void): void {
+  try {
+    fn();
+  } catch {
+    // ignore cleanup errors
+  }
+}
+
 /**
  * mpegts.js のプレイヤーと aribb24.js の字幕レンダラを `streamUrl` に合わせて
  * 初期化・破棄する。error / buffering は再生状態に追従し、retry で再受信する。
@@ -85,8 +94,13 @@ export function useStreamPlayer(options: Options) {
   // 再試行カウンタ。インクリメントで streamUrl の effect を再実行し再受信する。
   const [retryNonce, setRetryNonce] = useState(0);
 
-  // captionVisible prop の変化を aribb24 コントローラーに反映
+  // 初期化は非同期なので、読み込み中の切り替えを反映できるよう最新値を持つ。
+  const captionVisibleRef = useRef(options.captionVisible);
+
+  // captionVisible prop の変化を aribb24 コントローラーに反映。
+  // stream の effect より先に宣言しているので、mount 時も先に走り ref が更新される。
   useEffect(() => {
+    captionVisibleRef.current = options.captionVisible;
     if (!aribb24Ref.current) {
       return;
     }
@@ -99,6 +113,8 @@ export function useStreamPlayer(options: Options) {
 
   useEffect(() => {
     if (!options.streamUrl || !videoRef.current || !captionContainerRef.current) {
+      setError(undefined);
+      setBuffering(false);
       return;
     }
 
@@ -132,47 +148,142 @@ export function useStreamPlayer(options: Options) {
     video.addEventListener("playing", handlePlaying);
     video.addEventListener("waiting", handleWaiting);
     video.addEventListener("pause", handlePause);
+    // 登録は init より前。2 回呼んでも安全。
+    const detachListeners = () => {
+      video.removeEventListener("playing", handlePlaying);
+      video.removeEventListener("waiting", handleWaiting);
+      video.removeEventListener("pause", handlePause);
+    };
 
     const loadMpegts = options.loadMpegts ?? (() => import("mpegts.js"));
     const loadAribb24 = options.loadAribb24 ?? (() => import("aribb24.js"));
 
+    // 破棄は 1 呼び出しずつ握る。途中の失敗 (映像を付ける前の pause 等) で
+    // 後続の destroy が飛ばされないようにする。ref を null に戻すので冪等。
+    const teardown = () => {
+      const aribb24 = aribb24Ref.current;
+      aribb24Ref.current = null;
+      if (aribb24) {
+        quiet(() => aribb24.controller.detachMedia());
+        quiet(() => aribb24.controller.detachFeeder());
+        quiet(() => aribb24.controller.detachRenderer(aribb24.renderer));
+        quiet(() => aribb24.renderer.destroy());
+      }
+
+      const player = playerRef.current;
+      playerRef.current = null;
+      if (player) {
+        quiet(() => player.pause());
+        quiet(() => player.unload());
+        quiet(() => player.detachMediaElement());
+        quiet(() => player.destroy());
+      }
+    };
+
     const init = async () => {
-      const [mpegtsModule, aribb24Module] = await Promise.all([loadMpegts(), loadAribb24()]);
+      try {
+        const [mpegtsModule, aribb24Module] = await Promise.all([loadMpegts(), loadAribb24()]);
 
-      if (destroyed) {
-        return;
-      }
+        if (destroyed) {
+          return;
+        }
 
-      const mpegts = mpegtsModule.default;
+        const mpegts = mpegtsModule.default;
 
-      if (!mpegts.isSupported()) {
-        setError({ description: t("watch.error.mseNotSupported"), retryable: false });
-        setBuffering(false);
-        return;
-      }
+        if (!mpegts.isSupported()) {
+          setError({ description: t("watch.error.mseNotSupported"), retryable: false });
+          setBuffering(false);
+          return;
+        }
 
-      // mpegts.js プレーヤー初期化
-      const player = mpegts.createPlayer(
-        {
-          type: "mpegts",
-          isLive: true,
-          url: options.streamUrl,
-        },
-        {
-          enableStashBuffer: false,
-          liveBufferLatencyChasing: true,
-          liveBufferLatencyMaxLatency: 5.0,
-          liveBufferLatencyMinRemain: 2.0,
-        },
-      ) as unknown as MpegtsPlayer;
+        // mpegts.js プレーヤー初期化
+        const player = mpegts.createPlayer(
+          {
+            type: "mpegts",
+            isLive: true,
+            url: options.streamUrl,
+          },
+          {
+            enableStashBuffer: false,
+            liveBufferLatencyChasing: true,
+            liveBufferLatencyMaxLatency: 5.0,
+            liveBufferLatencyMinRemain: 2.0,
+          },
+        ) as unknown as MpegtsPlayer;
+        // 以降で throw しても cleanup が破棄できるよう、生成の直後に ref へ置く。
+        playerRef.current = player;
 
-      const mpegtsEvents = (mpegts as unknown as { Events: Record<string, string> }).Events;
+        const mpegtsEvents = (mpegts as unknown as { Events: Record<string, string> }).Events;
 
-      player.on(mpegtsEvents.ERROR, (errorType: unknown, errorDetail: unknown) => {
+        player.on(mpegtsEvents.ERROR, (errorType: unknown, errorDetail: unknown) => {
+          if (!destroyed) {
+            const detail = [errorType, errorDetail]
+              .filter((v): v is string => typeof v === "string" && v.length > 0)
+              .join(" / ");
+            setError({
+              description: t("watch.error.description"),
+              code: detail ? t("watch.error.code", { detail }) : undefined,
+              retryable: true,
+            });
+            setBuffering(false);
+          }
+        });
+
+        // aribb24.js 字幕コントローラー初期化
+        const { Controller, MPEGTSFeeder, CanvasMainThreadRenderer } = aribb24Module;
+        const controller = new Controller() as unknown as Aribb24Controller;
+        const feeder = new MPEGTSFeeder();
+        const renderer = new CanvasMainThreadRenderer() as unknown as Aribb24Renderer;
+        aribb24Ref.current = { controller, renderer };
+
+        controller.attachFeeder(feeder);
+        controller.attachRenderer(renderer);
+        controller.attachMedia(videoRef.current!, captionContainerRef.current!);
+
+        // 字幕表示状態を初期化
+        if (!captionVisibleRef.current) {
+          controller.hide();
+        }
+
+        // mpegts.js の字幕イベントを aribb24.js に流す
+        type PesData = {
+          data: ArrayLike<number>;
+          pts?: number;
+          dts?: number;
+          nearest_pts?: number;
+        };
+
+        const feed = (kind: "feedB24" | "feedID3") => (data: unknown) => {
+          const d = data as PesData;
+          (
+            feeder as unknown as Record<
+              typeof kind,
+              (buf: ArrayBuffer, pts: number, dts: number) => void
+            >
+          )[kind](
+            new Uint8Array(d.data).buffer,
+            (d.pts ?? d.nearest_pts ?? 0) / 1000,
+            (d.dts ?? d.nearest_pts ?? 0) / 1000,
+          );
+        };
+
+        player.on(mpegtsEvents.PES_PRIVATE_DATA_ARRIVED, feed("feedB24"));
+        player.on(mpegtsEvents.TIMED_ID3_METADATA_ARRIVED, feed("feedID3"));
+
+        player.attachMediaElement(videoRef.current!);
+        player.load();
+
+        // autoplay blocked — user interaction needed
+        ignoreRejection(player.play());
+      } catch (e) {
+        // 取り消し済みなら cleanup が破棄済み。ref は後続の effect のものかもしれず触らない。
         if (!destroyed) {
-          const detail = [errorType, errorDetail]
-            .filter((v): v is string => typeof v === "string" && v.length > 0)
-            .join(" / ");
+          // 作りかけの player と字幕を映像要素から外す。破棄で出る pause / waiting で
+          // 受信中表示が戻らないよう、先に listener を外す。
+          detachListeners();
+          teardown();
+          console.error("[useStreamPlayer] init failed", e);
+          const detail = e instanceof Error ? e.message : String(e);
           setError({
             description: t("watch.error.description"),
             code: detail ? t("watch.error.code", { detail }) : undefined,
@@ -180,56 +291,7 @@ export function useStreamPlayer(options: Options) {
           });
           setBuffering(false);
         }
-      });
-
-      // aribb24.js 字幕コントローラー初期化
-      const { Controller, MPEGTSFeeder, CanvasMainThreadRenderer } = aribb24Module;
-      const controller = new Controller() as unknown as Aribb24Controller;
-      const feeder = new MPEGTSFeeder();
-      const renderer = new CanvasMainThreadRenderer() as unknown as Aribb24Renderer;
-
-      controller.attachFeeder(feeder);
-      controller.attachRenderer(renderer);
-      controller.attachMedia(videoRef.current!, captionContainerRef.current!);
-
-      // 字幕表示状態を初期化
-      if (!options.captionVisible) {
-        controller.hide();
       }
-
-      // mpegts.js の字幕イベントを aribb24.js に流す
-      type PesData = {
-        data: ArrayLike<number>;
-        pts?: number;
-        dts?: number;
-        nearest_pts?: number;
-      };
-
-      const feed = (kind: "feedB24" | "feedID3") => (data: unknown) => {
-        const d = data as PesData;
-        (
-          feeder as unknown as Record<
-            typeof kind,
-            (buf: ArrayBuffer, pts: number, dts: number) => void
-          >
-        )[kind](
-          new Uint8Array(d.data).buffer,
-          (d.pts ?? d.nearest_pts ?? 0) / 1000,
-          (d.dts ?? d.nearest_pts ?? 0) / 1000,
-        );
-      };
-
-      player.on(mpegtsEvents.PES_PRIVATE_DATA_ARRIVED, feed("feedB24"));
-      player.on(mpegtsEvents.TIMED_ID3_METADATA_ARRIVED, feed("feedID3"));
-
-      player.attachMediaElement(videoRef.current!);
-      player.load();
-
-      // autoplay blocked — user interaction needed
-      ignoreRejection(player.play());
-
-      playerRef.current = player;
-      aribb24Ref.current = { controller, renderer };
     };
 
     init();
@@ -237,33 +299,8 @@ export function useStreamPlayer(options: Options) {
     return () => {
       destroyed = true;
 
-      video.removeEventListener("playing", handlePlaying);
-      video.removeEventListener("waiting", handleWaiting);
-      video.removeEventListener("pause", handlePause);
-
-      if (aribb24Ref.current) {
-        try {
-          aribb24Ref.current.controller.detachMedia();
-          aribb24Ref.current.controller.detachFeeder();
-          aribb24Ref.current.controller.detachRenderer(aribb24Ref.current.renderer);
-          aribb24Ref.current.renderer.destroy();
-        } catch {
-          // ignore cleanup errors
-        }
-        aribb24Ref.current = null;
-      }
-
-      if (playerRef.current) {
-        try {
-          playerRef.current.pause();
-          playerRef.current.unload();
-          playerRef.current.detachMediaElement();
-          playerRef.current.destroy();
-        } catch {
-          // ignore cleanup errors
-        }
-        playerRef.current = null;
-      }
+      detachListeners();
+      teardown();
     };
   }, [options.streamUrl, retryNonce]);
 

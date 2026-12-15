@@ -1,8 +1,12 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createRef } from "react";
 import { t } from "../../../locales/i18n.ts";
 import { ignoreRejection, useStreamPlayer } from "./useStreamPlayer.ts";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 type Handler = (...args: unknown[]) => void;
 
@@ -234,6 +238,126 @@ describe("useStreamPlayer", () => {
     const play = vi.spyOn(s.video, "play").mockResolvedValue(undefined);
     s.video.dispatchEvent(new Event("pause"));
     expect(play).not.toHaveBeenCalled();
+  });
+
+  it("ローダが reject したら再試行可能なエラーにし、retry で再度ローダを呼ぶ", async () => {
+    const s = setup();
+    const loadMpegts = vi.fn(async () => {
+      throw new Error("chunk load failed");
+    });
+    const { result } = renderHook(() => useStreamPlayer(s.options({ loadMpegts })));
+    await waitFor(() => expect(result.current.error).toBeDefined());
+    expect(result.current.error).toEqual({
+      description: t("watch.error.description"),
+      code: t("watch.error.code", { detail: "chunk load failed" }),
+      retryable: true,
+    });
+    expect(result.current.buffering).toBe(false);
+    expect(loadMpegts).toHaveBeenCalledTimes(1);
+
+    act(() => result.current.retry());
+    await waitFor(() => expect(loadMpegts).toHaveBeenCalledTimes(2));
+  });
+
+  it("初期化の途中で throw したら、その時点で破棄してエラーにし、unmount で増やさない", async () => {
+    const s = setup();
+    s.player.load.mockImplementation(() => {
+      throw new Error("load failed");
+    });
+    const { result, unmount } = renderHook(() => useStreamPlayer(s.options()));
+    await waitFor(() => expect(result.current.error).toBeDefined());
+    expect(result.current.error?.retryable).toBe(true);
+    expect(result.current.buffering).toBe(false);
+    expect(s.player.destroy).toHaveBeenCalledTimes(1);
+    expect(s.renderers[0].destroy).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(s.player.destroy).toHaveBeenCalledTimes(1);
+    expect(s.renderers[0].destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it("映像を付ける前に throw しても、pause が throw する player の destroy まで届く", async () => {
+    const s = setup();
+    s.player.pause.mockImplementation(() => {
+      throw new Error("no media element");
+    });
+    s.player.attachMediaElement.mockImplementation(() => {
+      throw new Error("attach failed");
+    });
+    const { result } = renderHook(() => useStreamPlayer(s.options()));
+    await waitFor(() => expect(result.current.error).toBeDefined());
+    expect(s.player.pause).toHaveBeenCalled();
+    expect(s.player.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it("取り消し済みの初期化が失敗しても、console.error を出さない", async () => {
+    const s = setup();
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    let fail: (e: Error) => void = () => {};
+    const gate = new Promise<never>((_, reject) => {
+      fail = reject;
+    });
+    const loadMpegts = () => gate;
+    const { unmount } = renderHook(() => useStreamPlayer(s.options({ loadMpegts })));
+    unmount();
+    fail(new Error("late"));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("初期化が失敗した後は、video の pause / waiting に反応しない", async () => {
+    const s = setup();
+    s.player.load.mockImplementation(() => {
+      throw new Error("load failed");
+    });
+    const { result } = renderHook(() => useStreamPlayer(s.options()));
+    await waitFor(() => expect(result.current.error).toBeDefined());
+    const play = vi.spyOn(s.video, "play").mockResolvedValue(undefined);
+
+    act(() => {
+      s.video.dispatchEvent(new Event("pause"));
+      s.video.dispatchEvent(new Event("waiting"));
+    });
+    expect(play).not.toHaveBeenCalled();
+    expect(result.current.buffering).toBe(false);
+  });
+
+  it("読み込み中に captionVisible を切り替えたら、最後の値で初期化する", async () => {
+    const s = setup();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const slowMpegts = async () => {
+      await gate;
+      return s.loadMpegts();
+    };
+    const { rerender } = renderHook(
+      ({ captionVisible }) =>
+        useStreamPlayer(s.options({ loadMpegts: slowMpegts, captionVisible })),
+      { initialProps: { captionVisible: true } },
+    );
+    rerender({ captionVisible: false });
+    release();
+    await waitFor(() => expect(s.player.play).toHaveBeenCalled());
+    expect(s.controllers[0].hide).toHaveBeenCalled();
+  });
+
+  it("streamUrl が undefined になったら、前のエラーと受信中を消す", async () => {
+    const s = setup();
+    const { result, rerender } = renderHook(
+      ({ streamUrl }) => useStreamPlayer(s.options({ streamUrl })),
+      { initialProps: { streamUrl: "/stream" as string | undefined } },
+    );
+    await waitFor(() => expect(s.player.play).toHaveBeenCalledTimes(1));
+    act(() => s.handlers.error("NetworkError", "Exception"));
+    expect(result.current.error).toBeDefined();
+
+    rerender({ streamUrl: undefined });
+    expect(result.current.error).toBeUndefined();
+    expect(result.current.buffering).toBe(false);
   });
 });
 
