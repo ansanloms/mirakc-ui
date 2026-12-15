@@ -1,26 +1,25 @@
-import { useMemo } from "react";
 import type { components } from "../../../lib/api/schema.d.ts";
-import { formatHm, formatMonthDayWeekday } from "../../../lib/datetime.ts";
-import { genreOf } from "../../../lib/genre.ts";
-import { extractProgramMarks } from "../../../lib/program-status.ts";
+import { airStateOf } from "../../../lib/program-status.ts";
 import { t } from "../../../locales/i18n.ts";
-import GenreTag from "../../atoms/GenreTag.tsx";
-import ProgramMarks from "../../atoms/ProgramMarks.tsx";
-import ProgramExtended from "../../molecules/Program/Extended.tsx";
+import ProgramDetailBody from "../../molecules/Program/DetailBody.tsx";
 import styles from "./InfoTab.module.css";
 
 type Program = components["schemas"]["MirakurunProgram"];
+type Service = components["schemas"]["MirakurunService"];
 
 type Props = {
   /** 視聴中の局の放送中の番組。無ければ「番組情報なし」を出す。 */
   program?: Program;
+
+  /** 視聴中の局。 */
+  service?: Service;
+
+  /** 現在時刻 (epoch ms)。「放送中」のバッジの判定に使う。component 内で時計を読まず、データ源が注入する。 */
+  now: number;
 };
 
-/** 視聴画面の「番組情報」タブ。番組名・日時と長さ・ジャンル・番組内容・詳細情報を常に出す。 */
-export default function InfoTab({ program }: Props) {
-  // program.name からステータス記号 ([字] 等) を抽出し、表示名から除去する。
-  const { name, marks } = useMemo(() => extractProgramMarks(program?.name), [program?.name]);
-
+/** 視聴画面の「番組情報」タブ。番組の詳細のパネルと同じ部品で描く (操作のボタンは出さない)。 */
+export default function InfoTab({ program, service, now }: Props) {
   if (!program) {
     return (
       <div className={styles.tab}>
@@ -29,33 +28,14 @@ export default function InfoTab({ program }: Props) {
     );
   }
 
-  const genre = genreOf(program);
-  const hasExtended = Object.keys(program.extended ?? {}).length > 0;
-  const durationMin = Math.round(program.duration / 60000);
-
   return (
     <div className={styles.tab}>
-      <h3 className={styles.title}>{name}</h3>
-      <ProgramMarks marks={marks} variant="title" />
-      <p className={styles.meta}>
-        {formatMonthDayWeekday(program.startAt)}{" "}
-        <span className={styles.mono}>
-          {formatHm(program.startAt)} – {formatHm(program.startAt + program.duration)}
-        </span>{" "}
-        ({t("program.duration", { min: durationMin })})
-      </p>
-      <div className={styles.tags}>
-        <GenreTag genreKey={genre.key} />
-      </div>
-      {program.description && <p className={styles.description}>{program.description}</p>}
-      {hasExtended && (
-        <section className={styles.section}>
-          <h4 className={styles.heading}>{t("watch.info.extended")}</h4>
-          <div className={styles.extended}>
-            <ProgramExtended program={program} />
-          </div>
-        </section>
-      )}
+      <ProgramDetailBody
+        program={program}
+        service={service}
+        airing={airStateOf(program, now) === "airing"}
+        genre
+      />
     </div>
   );
 }

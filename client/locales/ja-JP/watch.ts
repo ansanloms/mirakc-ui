@@ -24,10 +24,6 @@ export default {
     info: "番組情報",
   },
 
-  info: {
-    extended: "詳細情報",
-  },
-
   live: {
     status: {
       connected: "接続中　{{sources}}",

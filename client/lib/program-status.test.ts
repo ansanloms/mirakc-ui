@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { extractProgramMarks, MARK_DEFS, markLabel, markShort } from "./program-status.ts";
+import {
+  airStateOf,
+  extractProgramMarks,
+  MARK_DEFS,
+  markLabel,
+  markShort,
+} from "./program-status.ts";
 
 /** marks を読みやすく key 列で比較するヘルパ。 */
 function keys(name: string): string[] {
@@ -105,5 +111,16 @@ describe("文言 (locales)", () => {
     expect(markLabel("ji")).toBe("字幕放送");
     expect(markLabel("shin")).toBe("新番組");
     expect(markLabel("ppv")).toBe("ペイパービュー");
+  });
+});
+
+describe("airStateOf", () => {
+  const program = { startAt: 1000, duration: 500 };
+
+  it("開始前は upcoming、開始から終了の直前までは airing、終了時刻以降は ended", () => {
+    expect(airStateOf(program, 999)).toBe("upcoming");
+    expect(airStateOf(program, 1000)).toBe("airing");
+    expect(airStateOf(program, 1499)).toBe("airing");
+    expect(airStateOf(program, 1500)).toBe("ended");
   });
 });

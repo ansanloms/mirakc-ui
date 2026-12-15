@@ -111,7 +111,7 @@ export default function Watch(props: Props) {
             settingsLinkProps={props.settingsLinkProps}
           />
         )}
-        {props.tab === "info" && <InfoTab program={program} />}
+        {props.tab === "info" && <InfoTab program={program} service={service} now={props.now} />}
       </TabPanel>
     </div>
   );
