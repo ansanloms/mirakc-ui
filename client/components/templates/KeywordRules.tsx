@@ -12,8 +12,9 @@ import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
 import State from "../molecules/State.tsx";
-import Toast from "../molecules/Toast.tsx";
-import { ToastContext, useToast } from "../../hooks/use-toast.ts";
+import { ToastContext } from "../../hooks/use-toast.ts";
+import { useToastView } from "../../hooks/use-toast-view.tsx";
+import type { PageStatus } from "../../lib/page-status.ts";
 import styles from "./KeywordRules.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -26,7 +27,7 @@ const NO_PROGRAMS: Program[] = [];
 
 type Props = {
   /** 一覧の状態。loading は一覧の位置を骨組みに、error は取得失敗の表示にする。 */
-  status: "loading" | "error" | "ready";
+  status: PageStatus;
 
   /** error の「再試行」。 */
   onRetry: () => void;
@@ -73,7 +74,7 @@ type Props = {
  * で出す。
  */
 export default function KeywordRules(props: Props) {
-  const { toast, show } = useToast();
+  const { toast, show } = useToastView();
   const ready = props.status === "ready";
   const rules = props.rules ?? NO_RULES;
 
@@ -150,11 +151,7 @@ export default function KeywordRules(props: Props) {
               variant="error"
               title={t("keyword.loadFailed")}
               description={t("common.loadFailedDescription")}
-              action={
-                <Button icon="refresh-cw" onClick={props.onRetry}>
-                  {t("common.retry")}
-                </Button>
-              }
+              onRetry={props.onRetry}
             />
           )}
           {ready && rules.length === 0 && (
@@ -194,14 +191,7 @@ export default function KeywordRules(props: Props) {
 
       <ToastContext.Provider value={show}>{props.children}</ToastContext.Provider>
 
-      {toast !== null && (
-        <Toast
-          message={toast.message}
-          variant={toast.variant}
-          leaving={toast.leaving}
-          action={toast.action}
-        />
-      )}
+      {toast}
     </>
   );
 }

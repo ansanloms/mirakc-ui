@@ -35,6 +35,16 @@ export const Error: Story = {
   },
 };
 
+/** onRetry を渡すと、再試行のボタンを出す。 */
+export const ErrorWithRetry: Story = {
+  args: {
+    variant: "error",
+    title: "キーワード録画を取得できません",
+    description: "mirakc-ui のサーバに接続できているか確かめてください。",
+    onRetry: () => {},
+  },
+};
+
 /** 枠と地なし。親いっぱいに中央寄せする (番組表・視聴の空)。 */
 export const Bare: Story = {
   args: { card: false },

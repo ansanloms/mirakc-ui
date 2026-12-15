@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { ToastContext, useToast } from "../../hooks/use-toast.ts";
+import { ToastContext } from "../../hooks/use-toast.ts";
+import { useToastView } from "../../hooks/use-toast-view.tsx";
+import type { PageStatus } from "../../lib/page-status.ts";
 import { t } from "../../locales/i18n.ts";
-import Button from "../atoms/Button.tsx";
 import SectionTitle from "../atoms/SectionTitle.tsx";
 import Skeleton from "../atoms/Skeleton.tsx";
 import State from "../molecules/State.tsx";
-import Toast from "../molecules/Toast.tsx";
 import DisplaySection, { type DisplaySectionProps } from "../organisms/Settings/DisplaySection.tsx";
 import LiveCommentSection, {
   type LiveCommentSectionProps,
@@ -17,7 +17,7 @@ import styles from "./Settings.module.css";
 
 /** 節の取得の状態。ready のときだけ節の props を持つ。 */
 type SectionState<P> =
-  | { status: "loading" | "error"; onRetry: () => void }
+  | { status: Exclude<PageStatus, "ready">; onRetry: () => void }
   | ({ status: "ready"; onRetry: () => void } & P);
 
 type Props = {
@@ -35,7 +35,7 @@ type Props = {
 };
 
 type FrameProps = {
-  status: "loading" | "error" | "ready";
+  status: PageStatus;
   onRetry: () => void;
   /** 節の見出し。loading と error で出す。 */
   title: string;
@@ -71,11 +71,7 @@ function SectionFrame(props: FrameProps) {
         variant="error"
         title={props.errorTitle}
         description={props.errorDescription}
-        action={
-          <Button icon="refresh-cw" onClick={props.onRetry}>
-            {t("common.retry")}
-          </Button>
-        }
+        onRetry={props.onRetry}
       />
     </section>
   );
@@ -88,7 +84,7 @@ function SectionFrame(props: FrameProps) {
  * 節の結果のトーストは、ページで 1 つ持ってここで出す。
  */
 export default function Settings(props: Props) {
-  const { toast, show } = useToast();
+  const { toast, show } = useToastView();
   const { notification, liveComment } = props;
 
   return (
@@ -135,14 +131,7 @@ export default function Settings(props: Props) {
 
       <ToastContext.Provider value={show}>{props.children}</ToastContext.Provider>
 
-      {toast !== null && (
-        <Toast
-          message={toast.message}
-          variant={toast.variant}
-          leaving={toast.leaving}
-          action={toast.action}
-        />
-      )}
+      {toast}
     </>
   );
 }

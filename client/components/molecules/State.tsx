@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { t } from "../../locales/i18n.ts";
+import Button from "../atoms/Button.tsx";
 import Icon from "../atoms/Icon.tsx";
 import styles from "./State.module.css";
 
@@ -12,14 +14,14 @@ type Props = {
   /** 題の下の説明。 */
   description?: string;
 
-  /** 説明の下に置く操作 (「再試行」のボタン等)。 */
+  /** 説明の下に置く操作。 */
   action?: ReactNode;
+
+  /** 渡すと、説明の下に「再試行」のボタンを出す (action があればそちらを優先する)。 */
+  onRetry?: () => void;
 
   /** false なら枠と地を付けず、親いっぱいに中央寄せする。 */
   card?: boolean;
-
-  /** 配置調整用の追加クラス。 */
-  className?: string;
 };
 
 /** 空とエラーの表示。一覧や画面の中身の位置に置く。 */
@@ -29,12 +31,12 @@ export default function State({
   description,
   action,
   card = true,
-  className,
+  onRetry,
 }: Props) {
   return (
     <div
       role={variant === "error" ? "alert" : undefined}
-      className={`${styles.state} ${card ? styles.card : styles.bare} ${className ?? ""}`}
+      className={`${styles.state} ${card ? styles.card : styles.bare}`}
     >
       {variant === "error" && (
         <span className={styles.icon}>
@@ -43,7 +45,12 @@ export default function State({
       )}
       <h3 className={styles.title}>{title}</h3>
       {description !== undefined && <p className={styles.description}>{description}</p>}
-      {action}
+      {action ??
+        (onRetry && (
+          <Button icon="refresh-cw" onClick={onRetry}>
+            {t("common.retry")}
+          </Button>
+        ))}
     </div>
   );
 }

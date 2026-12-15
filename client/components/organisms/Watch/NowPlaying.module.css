@@ -37,20 +37,8 @@
   margin: 0;
   font-size: var(--font-size-heading);
   font-weight: 700;
-  line-height: 2.8rem;
+  line-height: var(--line-height-title);
   overflow-wrap: anywhere;
-}
-
-.bar {
-  height: 0.4rem;
-  overflow: hidden;
-  border-radius: var(--radius-1);
-  background-color: var(--color-surface-2);
-}
-
-.fill {
-  height: 100%;
-  background-color: var(--color-text-dim);
 }
 
 .description {
@@ -58,7 +46,7 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--font-size-body);
-  line-height: 2.4rem;
+  line-height: var(--line-height-body);
   color: var(--color-text-dim);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
