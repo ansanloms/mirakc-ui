@@ -2,19 +2,10 @@
 
 /* ---- ページ本体 ---- */
 .page {
-  flex: 1 1 auto;
-  overflow-y: auto;
+  composes: page from "../../assets/styles/page.module.css";
 }
 
 .pageInner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: 72rem;
+  composes: inner from "../../assets/styles/page.module.css";
   margin: 0 auto;
-  padding: var(--space-5) var(--space-6);
-
-  @media (--mobile) {
-    padding: var(--space-4);
-  }
 }

@@ -1,7 +1,5 @@
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  composes: section from "../../../assets/styles/page.module.css";
 }
 
 /* 一覧の下に「追加」と地域の既定値を並べる。収まらないときは折り返す。 */

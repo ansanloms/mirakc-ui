@@ -3,9 +3,9 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import type { components } from "../../lib/api/schema.d.ts";
 import { formatMonthDayWeekday, isSameZonedDay, zonedFromEpochMs } from "../../lib/datetime.ts";
 import type { DayGroup, ScheduleDayGroup, SearchFilter } from "../../lib/program-search.ts";
+import type { PageStatus } from "../../lib/page-status.ts";
 import { serviceOfProgram } from "../../lib/service.ts";
 import { t } from "../../locales/i18n.ts";
-import Button from "../atoms/Button.tsx";
 import { buttonClassName } from "../atoms/buttonClassName.ts";
 import Icon from "../atoms/Icon.tsx";
 import SectionTitle from "../atoms/SectionTitle.tsx";
@@ -23,7 +23,7 @@ type Schedule = components["schemas"]["WebRecordingSchedule"];
 
 type Props = {
   /** 結果の状態。loading は件数と一覧の位置を骨組みに、error は取得失敗の表示にする。 */
-  status: "loading" | "error" | "ready";
+  status: PageStatus;
 
   /** error の「再試行」。 */
   onRetry: () => void;
@@ -122,12 +122,8 @@ export default function Search(props: Props) {
       <State
         variant="error"
         title={t("search.loadFailed")}
-        description={t("recordings.loadFailedDescription")}
-        action={
-          <Button icon="refresh-cw" onClick={props.onRetry}>
-            {t("common.retry")}
-          </Button>
-        }
+        description={t("search.loadFailedDescription")}
+        onRetry={props.onRetry}
       />
     );
   } else if (reserved && reservedTotal === 0) {

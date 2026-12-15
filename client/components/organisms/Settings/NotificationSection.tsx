@@ -12,7 +12,7 @@ import type { NotificationSettings } from "../../../lib/api/notification-setting
 import SectionTitle from "../../atoms/SectionTitle.tsx";
 import DiscordCard from "../Notification/DiscordCard.tsx";
 import EventToggles from "../Notification/EventToggles.tsx";
-import type { OnToast } from "./toast.ts";
+import type { ShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./NotificationSection.module.css";
 
@@ -33,7 +33,7 @@ export type NotificationSectionProps = {
   onTestDiscord: (target: { webhookUrl: string }) => Promise<void>;
 
   /** 保存・テスト送信の結果をトーストで出す。 */
-  onToast: OnToast;
+  onToast: ShowToast;
 };
 
 /**

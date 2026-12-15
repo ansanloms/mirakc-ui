@@ -3,14 +3,14 @@ import type { components } from "../../lib/api/schema.d.ts";
 import { FINISHED_STATES, mergeFinished } from "../../lib/recording-schedules.ts";
 import { serviceOfProgram } from "../../lib/service.ts";
 import { t } from "../../locales/i18n.ts";
-import { useToast } from "../../hooks/use-toast.ts";
+import { useToastView } from "../../hooks/use-toast-view.tsx";
+import type { PageStatus } from "../../lib/page-status.ts";
 import Button from "../atoms/Button.tsx";
 import SectionTitle from "../atoms/SectionTitle.tsx";
 import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
 import State from "../molecules/State.tsx";
-import Toast from "../molecules/Toast.tsx";
 import RecordingsHead from "../organisms/Recordings/Head.tsx";
 import RecordingScheduleRow from "../organisms/Recordings/ScheduleRow.tsx";
 import styles from "./Recordings.module.css";
@@ -28,7 +28,7 @@ function canCancel(schedule: Schedule): boolean {
 
 type Props = {
   /** 一覧の状態。loading は一覧の位置を骨組みに、error は取得失敗の表示にする。 */
-  status: "loading" | "error" | "ready";
+  status: PageStatus;
 
   /** error の「再試行」。 */
   onRetry: () => void;
@@ -67,7 +67,7 @@ type Props = {
  * ダイアログを挟み、結果をトーストで出す。録画中の予約は取り消せない。
  */
 export default function Recordings(props: Props) {
-  const { toast, show } = useToast();
+  const { toast, show } = useToastView();
   const schedules = props.schedules ?? NO_SCHEDULES;
   const services = props.services ?? NO_SERVICES;
 
@@ -128,11 +128,7 @@ export default function Recordings(props: Props) {
               variant="error"
               title={t("recordings.loadFailed")}
               description={t("recordings.loadFailedDescription")}
-              action={
-                <Button icon="refresh-cw" onClick={props.onRetry}>
-                  {t("common.retry")}
-                </Button>
-              }
+              onRetry={props.onRetry}
             />
           )}
           {props.status === "ready" && upcoming.length === 0 && finished.length === 0 && (
@@ -176,14 +172,7 @@ export default function Recordings(props: Props) {
 
       {props.children}
 
-      {toast !== null && (
-        <Toast
-          message={toast.message}
-          variant={toast.variant}
-          leaving={toast.leaving}
-          action={toast.action}
-        />
-      )}
+      {toast}
     </div>
   );
 }
