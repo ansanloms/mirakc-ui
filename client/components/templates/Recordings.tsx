@@ -1,8 +1,9 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { FINISHED_STATES, mergeFinished } from "../../lib/recording-schedules.ts";
 import { serviceOfProgram } from "../../lib/service.ts";
 import { t } from "../../locales/i18n.ts";
+import { useConfirmAction } from "../../hooks/use-confirm-action.ts";
 import { useToastView } from "../../hooks/use-toast-view.tsx";
 import type { PageStatus } from "../../lib/page-status.ts";
 import Button from "../atoms/Button.tsx";
@@ -83,28 +84,13 @@ export default function Recordings(props: Props) {
     [schedules, props.history],
   );
 
-  // 取り消しの確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
-  const [removing, setRemoving] = useState<Schedule | null>(null);
-  const [removeOpen, setRemoveOpen] = useState(false);
-  const [removePending, setRemovePending] = useState(false);
-
-  const askCancel = (schedule: Schedule) => {
-    setRemoving(schedule);
-    setRemoveOpen(true);
-  };
-
-  // 結果はトーストで伝わるので、成功でも失敗でも確認は閉じる。
-  const cancel = (schedule: Schedule) => {
-    setRemovePending(true);
+  // 取り消しの確認。閉じる動き中も題を出せるよう対象は閉じても残し、結果はトーストで伝わるので成功でも失敗でも閉じる。
+  const cancellation = useConfirmAction((schedule: Schedule) =>
     props
       .onCancel(schedule)
       .then(() => show(t("recordings.toast.cancelled"), "success"))
-      .catch(() => show(t("recordings.toast.cancelFailed"), "error"))
-      .finally(() => {
-        setRemovePending(false);
-        setRemoveOpen(false);
-      });
-  };
+      .catch(() => show(t("recordings.toast.cancelFailed"), "error")),
+  );
 
   const renderRow = (schedule: Schedule) => (
     <RecordingScheduleRow
@@ -113,7 +99,7 @@ export default function Recordings(props: Props) {
       service={serviceOfProgram(services, schedule.program)}
       currentEpochMs={props.currentEpochMs}
       onSelect={() => props.onSelect(schedule)}
-      onCancel={canCancel(schedule) ? () => askCancel(schedule) : undefined}
+      onCancel={canCancel(schedule) ? () => cancellation.ask(schedule) : undefined}
     />
   );
 
@@ -158,16 +144,16 @@ export default function Recordings(props: Props) {
       </main>
 
       <ConfirmDialog
-        open={removeOpen}
+        open={cancellation.open}
         danger
-        pending={removePending}
+        pending={cancellation.pending}
         title={t("recordings.cancelDialog.title", {
-          name: removing?.program.name || t("recordings.noName"),
+          name: cancellation.target?.program.name || t("recordings.noName"),
         })}
         confirmLabel={t("recordings.cancel")}
         cancelLabel={t("common.cancel")}
-        onConfirm={() => removing && cancel(removing)}
-        onCancel={() => setRemoveOpen(false)}
+        onConfirm={cancellation.confirm}
+        onCancel={cancellation.close}
       />
 
       {props.children}

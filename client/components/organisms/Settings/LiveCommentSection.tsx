@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../../lib/service.ts";
 import Button from "../../atoms/Button.tsx";
@@ -8,6 +7,7 @@ import List from "../../molecules/List.tsx";
 import State from "../../molecules/State.tsx";
 import MappingCard from "../LiveComment/MappingCard.tsx";
 import DefaultsButton, { type DefaultRegionOption } from "../LiveComment/DefaultsButton.tsx";
+import { useConfirmAction } from "../../../hooks/use-confirm-action.ts";
 import type { ShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./LiveCommentSection.module.css";
@@ -114,27 +114,13 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
   };
 
   // 削除の確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
-  const [removing, setRemoving] = useState<LiveCommentMapping | null>(null);
-  const [removeOpen, setRemoveOpen] = useState(false);
-  const [removePending, setRemovePending] = useState(false);
-
-  const askRemove = (mapping: LiveCommentMapping) => {
-    setRemoving(mapping);
-    setRemoveOpen(true);
-  };
-
   // 結果はトーストで伝わるので、成功でも失敗でも確認は閉じる。
-  const remove = (mapping: LiveCommentMapping) => {
-    setRemovePending(true);
+  const removal = useConfirmAction((mapping: LiveCommentMapping) =>
     props
       .onRemove(mapping)
       .then(() => show(t("common.toast.removed"), "success"))
-      .catch(() => show(t("common.toast.removeFailed"), "error"))
-      .finally(() => {
-        setRemovePending(false);
-        setRemoveOpen(false);
-      });
-  };
+      .catch(() => show(t("common.toast.removeFailed"), "error")),
+  );
 
   // 表示は選局番号順。サービスが引けない行は末尾に置き、channel の昇順で並べる。
   // 数値混じり ("9" < "16") と BS ("BS15_0") を素直に並べるため numeric 比較を使う。
@@ -170,7 +156,7 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
               disabled={props.busy}
               onToggle={() => toggle(mapping)}
               onEdit={() => props.onEdit(mapping)}
-              onRemove={() => askRemove(mapping)}
+              onRemove={() => removal.ask(mapping)}
             />
           ))}
         </List>
@@ -190,16 +176,18 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
       </div>
 
       <ConfirmDialog
-        open={removeOpen}
+        open={removal.open}
         danger
-        pending={removePending}
+        pending={removal.pending}
         title={t("liveComment.removeDialog.title", {
-          channel: removing ? (channelOf(removing)?.name ?? removing.channel) : "",
+          channel: removal.target
+            ? (channelOf(removal.target)?.name ?? removal.target.channel)
+            : "",
         })}
         confirmLabel={t("liveComment.card.remove")}
         cancelLabel={t("common.cancel")}
-        onConfirm={() => removing && remove(removing)}
-        onCancel={() => setRemoveOpen(false)}
+        onConfirm={removal.confirm}
+        onCancel={removal.close}
       />
     </section>
   );
