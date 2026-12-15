@@ -2,10 +2,10 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { type ChannelType, channelTypeLabel, sortServices } from "../../lib/service.ts";
 import { startOfHourEpochMs } from "../../lib/datetime.ts";
+import type { PageStatus } from "../../lib/page-status.ts";
 import { t } from "../../locales/i18n.ts";
 import ProgramToolbar from "../organisms/Program/Toolbar.tsx";
 import ProgramTable from "../organisms/Program/Table.tsx";
-import Button from "../atoms/Button.tsx";
 import Skeleton from "../atoms/Skeleton.tsx";
 import State from "../molecules/State.tsx";
 import styles from "./Program.module.css";
@@ -26,7 +26,7 @@ const SKELETON_COLUMNS = [
 
 type Props = {
   /** 取得の状態。どの状態でもツールバーは出す。 */
-  status: "loading" | "error" | "ready";
+  status: PageStatus;
 
   /** 取得の失敗から再試行する (error で出す「再試行」)。 */
   onRetry: () => void;
@@ -139,11 +139,7 @@ export default function Program(props: Props) {
             card={false}
             title={t("program.error.title")}
             description={t("program.error.description")}
-            action={
-              <Button icon="refresh-cw" onClick={props.onRetry}>
-                {t("common.retry")}
-              </Button>
-            }
+            onRetry={props.onRetry}
           />
         ) : filteredServices.length === 0 ? (
           <State

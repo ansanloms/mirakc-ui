@@ -3,21 +3,16 @@ import { createApp } from "./app.ts";
 import type { MirakcProxyOptions } from "./routes/mirakc.ts";
 import { createNicoliveSource } from "./lib/comments/sources/nicolive.ts";
 import { createNxJikkyoSource } from "./lib/comments/sources/nx-jikkyo.ts";
-import type { CommentTarget } from "./lib/comments/types.ts";
-import type { LiveCommentSourceId } from "./lib/live-comment-settings.ts";
+import { createChannelIdResolver } from "./lib/live-comment-channel.ts";
 import { createKv } from "./store/kv.ts";
 import { createKeywordRuleStore } from "./store/keyword-rules.ts";
 import { createNotificationSettingsStore } from "./store/notification-settings.ts";
 import { createLiveCommentMappingStore } from "./store/live-comment-settings.ts";
-import { hasEnabledDestination, type NotificationEventKey } from "./lib/notification-settings.ts";
 import type { NotificationPayload } from "./lib/notification.ts";
 import { sendDiscord } from "./lib/discord.ts";
-import {
-  type RecordingEventKind,
-  recordingEventOf,
-  subscribeMirakcEvents,
-} from "./lib/mirakc-events.ts";
-import { notifyProgramEvent } from "./lib/program-notification.ts";
+import { recordingEventOf, subscribeMirakcEvents } from "./lib/mirakc-events.ts";
+import { createProgramEventNotifier } from "./lib/program-event-notifier.ts";
+import { keywordRecordingIntervalMinutesOf } from "./lib/keyword-recording-interval.ts";
 import { currentTimeZone } from "./lib/datetime.ts";
 import { type KeywordRecordingJob, startKeywordRecordingJob } from "./lib/keyword-recorder.ts";
 import { apiPortOf } from "./lib/api-port.ts";
@@ -44,92 +39,41 @@ const timeZone = currentTimeZone();
 // に生成されるため、ルートのフックからは nullable 経由で参照する。
 let recordingJob: KeywordRecordingJob | null = null;
 
-/**
- * 対応トグルが有効なとき、Discord へ送信する。
- * 設定は送信のたびに KV から読み直すため、保存後の反映に再起動は不要。
- * 送信に成功すれば true。
- */
-async function notifyIfEnabled(
-  key: NotificationEventKey,
-  notification: NotificationPayload,
-): Promise<boolean> {
-  const settings = await notificationSettingsStore.get();
-  if (!hasEnabledDestination(settings, key)) {
-    return false;
-  }
-  return sendDiscord({ webhookUrl: settings.discordWebhookUrl }, notification);
-}
+// 通知の組み立て。設定は送信のたびに KV から読み直すため、保存後の反映に再起動は不要。
+// apiUrl が無い (MIRAKC_URL 未設定) ときは通知しない。
+const notifier =
+  apiUrl === undefined
+    ? null
+    : createProgramEventNotifier({
+        apiUrl,
+        timeZone,
+        getSettings: () => notificationSettingsStore.get(),
+        sendDiscord,
+      });
 
 // --- API ---
 // mirakc プロキシ。予約の登録・削除 (UI からの手動操作) をフックで検知して
 // 通知につなげる (mirakc には対応する SSE イベントが無い)。
+// MIRAKC_URL が無ければプロキシは全リクエストを弾くので、フックは呼ばれない。
 const mirakcProxy: MirakcProxyOptions = {
   mirakcUrl,
-  hooks: {
-    onScheduleCreated: async (schedule) => {
-      try {
-        await notifyProgramEvent(
-          {
-            apiUrl: apiUrl!,
-            notify: (n) => notifyIfEnabled("onSchedule", n),
-            timeZone,
-          },
-          {
-            key: "scheduled",
-            programId: schedule.program.id,
-            program: schedule.program,
-          },
-        );
-      } catch (e) {
-        console.error("[main] schedule notification failed:", e);
-      }
-    },
-    onScheduleRemoved: async (programId) => {
-      try {
-        await notifyProgramEvent(
-          {
-            apiUrl: apiUrl!,
-            notify: (n) => notifyIfEnabled("onRemove", n),
-            timeZone,
-          },
-          { key: "unscheduled", programId },
-        );
-      } catch (e) {
-        console.error("[main] unschedule notification failed:", e);
-      }
-    },
-  },
+  hooks:
+    notifier === null
+      ? {}
+      : {
+          onScheduleCreated: notifier.onScheduleCreated,
+          onScheduleRemoved: notifier.onScheduleRemoved,
+        },
 };
 // 通知設定のテスト送信。
 const testNotification = (): NotificationPayload => ({
   title: t("notification.test.title"),
   message: t("notification.test.message"),
 });
-// 実況コメントの SSE 中継 (視聴画面の実況タブ)。取得元はプラッガブルで、
-// ニコ生 (本家ニコニコ実況、NDGR) と NX-Jikkyo を束ねる。各取得元のチャンネル
-// ID 解決は購読のたびに実況コメントの設定 (/settings) を KV から読むため、
-// 保存後の反映に再起動は不要。対象チャンネル (MirakurunChannel.channel) に一致する
-// 有効なエントリから取得元の channelId を引く。未登録なら null = 実況非対応
-// (組み込みフォールバックは廃止。デフォルトは設定画面の一括登録で KV へ入れる)。
-// 同一チャンネルが複数エントリに登録されていてもよく、取得元ごとに最初の有効な
-// 割り当てを使う (uniq 兼用)。
-const resolveChannelId =
-  (source: LiveCommentSourceId) =>
-  async (target: CommentTarget): Promise<string | null> => {
-    if (target.channel === undefined) {
-      return null;
-    }
-    for (const mapping of await liveCommentSettingsStore.list()) {
-      if (!mapping.enabled || mapping.channel !== target.channel) {
-        continue;
-      }
-      const assignment = mapping.assignments.find((a) => a.source === source);
-      if (assignment !== undefined) {
-        return assignment.channelId;
-      }
-    }
-    return null;
-  };
+// 実況コメントの SSE 中継 (視聴画面の実況タブ)。チャンネル ID は設定 (/settings) の対応付けから引く。
+const resolveChannelId = createChannelIdResolver({
+  listMappings: () => liveCommentSettingsStore.list(),
+});
 const app = createApp({
   mirakcProxy,
   keywordRules: keywordRuleStore,
@@ -154,28 +98,23 @@ const app = createApp({
 // キーワード自動録画と、mirakc の /events (SSE) 購読による録画開始/終了/
 // 失敗の通知。ジョブは EPG 更新 (epg.programs-updated) を主トリガにし、
 // 定期実行 (setInterval) は SSE が長期間切れた場合のフォールバック。
-if (mirakcUrl !== undefined && apiUrl !== undefined) {
+if (mirakcUrl !== undefined && apiUrl !== undefined && notifier !== null) {
   // キーワード自動録画ジョブ。予約の登録は通知設定に関係なく実行する。
-  const minutes = Number(process.env.KEYWORD_RECORDING_INTERVAL_MINUTES ?? "60");
-  const intervalMinutes = Number.isFinite(minutes) && minutes >= 1 ? minutes : 60;
+  const intervalMinutes = keywordRecordingIntervalMinutesOf(
+    process.env.KEYWORD_RECORDING_INTERVAL_MINUTES,
+  );
   recordingJob = startKeywordRecordingJob(
     {
       mirakcApiUrl: apiUrl,
       listRules: () => keywordRuleStore.list(),
-      notify: (n) => notifyIfEnabled("onSchedule", n),
+      notify: (n) => notifier.notifyIfEnabled("onSchedule", n),
       timeZone,
     },
     { intervalMs: intervalMinutes * 60_000 },
   );
   const job = recordingJob;
 
-  // 録画イベントの通知は設定トグル (開始/終了/失敗) で出し分ける。
-  // 通知が無効でも先に判定し、無駄な番組情報の取得をしない。
-  const TOGGLE_OF: Record<RecordingEventKind, NotificationEventKey> = {
-    started: "onStart",
-    stopped: "onEnd",
-    failed: "onFail",
-  };
+  // 録画イベントの通知の出し分けは notifier.onRecordingEvent が行う。
   subscribeMirakcEvents({
     eventsUrl: mirakcEventsUrlOf(mirakcUrl),
     onEvent: async (event) => {
@@ -191,21 +130,7 @@ if (mirakcUrl !== undefined && apiUrl !== undefined) {
       if (recording === null) {
         return;
       }
-      const key = TOGGLE_OF[recording.kind];
-      // 通知が無効 (トグル OFF か妥当な通知先なし) なら、無駄な番組情報の取得を
-      // 避けて早期 return する。
-      const settings = await notificationSettingsStore.get();
-      if (!hasEnabledDestination(settings, key)) {
-        return;
-      }
-      await notifyProgramEvent(
-        {
-          apiUrl,
-          notify: (n) => notifyIfEnabled(key, n),
-          timeZone,
-        },
-        { key: recording.kind, programId: recording.programId },
-      );
+      await notifier.onRecordingEvent(recording);
     },
   });
 } else {

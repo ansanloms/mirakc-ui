@@ -3,9 +3,9 @@ import { formatDayTimeRange } from "../../../lib/datetime.ts";
 import { failedReasonText } from "../../../lib/recording-schedules.ts";
 import { t } from "../../../locales/i18n.ts";
 import Button from "../../atoms/Button.tsx";
-import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import RecordingStatusBadge from "../../atoms/RecordingStatusBadge.tsx";
 import ListRow from "../../molecules/ListRow.tsx";
+import ProgramMeta from "../../molecules/ProgramMeta.tsx";
 import styles from "./ScheduleRow.module.css";
 
 type Schedule = components["schemas"]["WebRecordingSchedule"];
@@ -48,15 +48,7 @@ export default function ScheduleRow(props: Props) {
       title={program.name || t("recordings.noName")}
       caption={
         <>
-          <span className={styles.caption}>
-            {props.service && (
-              <span className={styles.service}>
-                <ChannelBadge service={props.service} size="xs" />
-                {props.service.name}
-              </span>
-            )}
-            <span className={styles.time}>{range}</span>
-          </span>
+          <ProgramMeta service={props.service}>{range}</ProgramMeta>
           {reason && <span className={styles.reason}>{reason}</span>}
         </>
       }

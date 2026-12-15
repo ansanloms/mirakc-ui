@@ -102,6 +102,7 @@ const manyRules = Array.from({ length: 12 }, (_, i) => ({
 
 /** 設定の 1 ページ (行が多い状態)。一覧は中身の枠の中でスクロールし、最後の行が下のナビに隠れない。 */
 export const KeywordRules: Story = {
+  args: { current: "recordings", title: "録画" },
   render: (args) => (
     <AppShell {...args}>
       <KeywordRulesTemplate
@@ -114,6 +115,7 @@ export const KeywordRules: Story = {
 
 /** トーストを出した状態。幅 390 では下のナビの上に出る。 */
 export const WithToast: Story = {
+  args: { current: "recordings", title: "録画" },
   render: (args) => (
     <AppShell {...args}>
       <KeywordRulesTemplate

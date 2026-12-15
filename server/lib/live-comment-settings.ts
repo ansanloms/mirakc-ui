@@ -9,7 +9,7 @@
  * 入力の検証 (型・必須・enum・channel の非空・取得元ごとのチャンネル ID 形式・
  * エントリ内の割り当て重複) は入力スキーマが担う。チャンネル単位の重複は
  * 検査しない。同一 channel を複数エントリに登録でき、どれを使うかはコメント
- * 解決側 (server/main.ts の resolveChannelId) が決める。
+ * 解決側 (server/lib/live-comment-channel.ts の createChannelIdResolver) が決める。
  *
  * 取得元 (source) ごとに ID 形式が違う:
  *   - nicolive  : ニコ生チャンネル ID "ch2646436" (watch URL 末尾)

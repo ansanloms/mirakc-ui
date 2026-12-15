@@ -1,10 +1,10 @@
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import type { ChannelGroup } from "../../../lib/service.ts";
 import { COMMENT_SOURCE_ORDER, commentSourceLabel } from "../../../lib/comment-source.ts";
-import IconButton from "../../atoms/IconButton.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import ListRow from "../../molecules/ListRow.tsx";
+import RowActions from "../../molecules/RowActions.tsx";
 import { t } from "../../../locales/i18n.ts";
 
 type Props = {
@@ -79,21 +79,13 @@ export default function MappingCard(props: Props) {
       title={channelName}
       caption={mappingCaption(mapping)}
       trailing={
-        <>
-          <IconButton
-            icon="pencil"
-            label={t("liveComment.card.edit")}
-            disabled={props.disabled}
-            onClick={props.onEdit}
-          />
-          <IconButton
-            icon="trash-2"
-            label={t("liveComment.card.remove")}
-            danger
-            disabled={props.disabled}
-            onClick={props.onRemove}
-          />
-        </>
+        <RowActions
+          editLabel={t("liveComment.card.edit")}
+          removeLabel={t("liveComment.card.remove")}
+          disabled={props.disabled}
+          onEdit={props.onEdit}
+          onRemove={props.onRemove}
+        />
       }
     />
   );
