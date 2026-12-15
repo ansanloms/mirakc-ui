@@ -27,7 +27,7 @@ describe("NowPlaying", () => {
       const { container, unmount } = render(
         <NowPlaying service={service} program={sampleProgram} now={now} />,
       );
-      const width = (container.querySelector("[aria-hidden] > div") as HTMLElement).style.width;
+      const width = (container.querySelector("[aria-hidden] > span") as HTMLElement).style.width;
       unmount();
       return width;
     };
@@ -44,7 +44,7 @@ describe("NowPlaying", () => {
         now={sampleProgram.startAt + 1000}
       />,
     );
-    expect((container.querySelector("[aria-hidden] > div") as HTMLElement).style.width).toBe("0%");
+    expect((container.querySelector("[aria-hidden] > span") as HTMLElement).style.width).toBe("0%");
   });
 
   it("記号は番組名の見出しの外に出す", () => {

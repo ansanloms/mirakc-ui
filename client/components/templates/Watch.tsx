@@ -20,18 +20,18 @@ type Service = components["schemas"]["MirakurunService"];
 type Program = components["schemas"]["MirakurunProgram"];
 type PlayerProps = ComponentProps<typeof WatchPlayer>;
 
-type Props = {
-  // player
-  streamUrl: PlayerProps["streamUrl"];
-  audioTrackIndex: PlayerProps["audioTrackIndex"];
-  onAudioTrackChange: PlayerProps["onAudioTrackChange"];
-  audios: PlayerProps["audios"];
-  quality: PlayerProps["quality"];
-  onQualityChange: PlayerProps["onQualityChange"];
-  captionVisible: PlayerProps["captionVisible"];
-  onCaptionToggle: PlayerProps["onCaptionToggle"];
-  serviceSelectedAt: PlayerProps["serviceSelectedAt"];
-
+type Props = Pick<
+  PlayerProps,
+  | "streamUrl"
+  | "audioTrackIndex"
+  | "onAudioTrackChange"
+  | "audios"
+  | "quality"
+  | "onQualityChange"
+  | "captionVisible"
+  | "onCaptionToggle"
+  | "serviceSelectedAt"
+> & {
   /** 視聴中の番組 / サービス。 */
   program?: Program;
   service?: Service;

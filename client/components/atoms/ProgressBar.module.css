@@ -1,0 +1,13 @@
+.bar {
+  display: block;
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: var(--radius-1);
+  background-color: var(--color-surface-2);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background-color: var(--color-text-dim);
+}

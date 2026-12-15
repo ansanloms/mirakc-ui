@@ -5,6 +5,7 @@ import { extractProgramMarks } from "../../../lib/program-status.ts";
 import { t } from "../../../locales/i18n.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import ProgramMarks from "../../atoms/ProgramMarks.tsx";
+import ProgressBar from "../../atoms/ProgressBar.tsx";
 import styles from "./NowPlaying.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -54,9 +55,7 @@ export default function NowPlaying({ service, program, now }: Props) {
       </div>
       <h2 className={styles.title}>{name}</h2>
       <ProgramMarks marks={marks} variant="title" />
-      <div className={styles.bar} aria-hidden="true">
-        <div className={styles.fill} style={{ width: `${progress * 100}%` }} />
-      </div>
+      <ProgressBar value={progress} />
       {program.description && <p className={styles.description}>{program.description}</p>}
     </div>
   );

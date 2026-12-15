@@ -3,6 +3,7 @@ import { formatHm } from "../../../lib/datetime.ts";
 import { genreOf } from "../../../lib/genre.ts";
 import { t } from "../../../locales/i18n.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
+import ProgressBar from "../../atoms/ProgressBar.tsx";
 import styles from "./ChannelRow.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -30,8 +31,6 @@ type Props = {
 
 /** 視聴画面の局の一覧の 1 行。局の印・局名・番組名・ジャンルと放送時間・進み具合の棒・次の番組を並べる。 */
 export default function ChannelRow(props: Props) {
-  const progress = Math.max(0, Math.min(1, props.progress));
-
   return (
     <button
       type="button"
@@ -52,9 +51,7 @@ export default function ChannelRow(props: Props) {
               {formatHm(props.program.startAt)}–
               {formatHm(props.program.startAt + props.program.duration)}
             </span>
-            <span className={styles.bar} aria-hidden="true">
-              <span className={styles.fill} style={{ width: `${progress * 100}%` }} />
-            </span>
+            <ProgressBar value={props.progress} />
             {props.nextProgram && (
               <span className={styles.next}>
                 {t("watch.select.next", { title: props.nextProgram.name ?? "" })}
