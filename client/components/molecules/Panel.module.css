@@ -17,7 +17,7 @@
   color: var(--color-text);
   box-shadow: var(--shadow-dialog);
   overflow: hidden;
-  transition: translate 0.18s ease;
+  transition: translate var(--duration-overlay) ease;
 
   &:focus {
     outline: none;
@@ -51,10 +51,10 @@
   overflow: hidden;
   opacity: 0;
   transition:
-    opacity 0.18s ease,
-    translate 0.18s ease,
-    overlay 0.18s ease allow-discrete,
-    display 0.18s ease allow-discrete;
+    opacity var(--duration-overlay) ease,
+    translate var(--duration-overlay) ease,
+    overlay var(--duration-overlay) ease allow-discrete,
+    display var(--duration-overlay) ease allow-discrete;
 
   &:modal {
     opacity: 1;
@@ -69,9 +69,9 @@
     opacity: 0;
     background-color: var(--color-scrim);
     transition:
-      opacity 0.18s ease,
-      overlay 0.18s ease allow-discrete,
-      display 0.18s ease allow-discrete;
+      opacity var(--duration-overlay) ease,
+      overlay var(--duration-overlay) ease allow-discrete,
+      display var(--duration-overlay) ease allow-discrete;
   }
 
   &:modal::backdrop {

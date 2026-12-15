@@ -61,7 +61,7 @@
     border-color: var(--color-video-line);
     color: var(--color-on-video);
     background-color: var(--color-video-scrim-strong);
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--glass-blur);
 
     @media (prefers-reduced-transparency: reduce) {
       background-color: var(--color-video-scrim-solid);
