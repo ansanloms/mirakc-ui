@@ -92,9 +92,28 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** canvas: Watch */
 export const Default: Story = {};
+
+/** canvas: WatchLive */
 export const Live: Story = { args: { tab: "live" } };
+
+/** 実況が未設定。この局に取得元の対応が無く、設定への案内を出す。canvas: WatchLiveEmpty */
+export const LiveUnconfigured: Story = {
+  args: { tab: "live", liveStatus: "unconfigured", liveSources: [], comments: [] },
+};
+
+/** 実況の接続が切れて再接続している。届いたコメントは残す。canvas: WatchLiveLost */
+export const LiveDisconnected: Story = {
+  args: { tab: "live", liveStatus: "disconnected" },
+};
+
+/** 実況に接続しているが、コメントが 0 件。canvas: WatchLiveQuiet */
+export const LiveQuiet: Story = { args: { tab: "live", comments: [] } };
+
+/** canvas: WatchInfo */
 export const Info: Story = { args: { tab: "info" } };
+
 export const InfoLongExtended: Story = {
   args: {
     tab: "info",

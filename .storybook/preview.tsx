@@ -13,6 +13,22 @@ const preview: Preview = {
       },
     },
     layout: "fullscreen",
+    // 設計の画面幅 (モバイル・タブレット・PC)。モバイル分岐の @custom-media に合わせた代表幅。
+    viewport: {
+      options: {
+        mobile: {
+          name: "Mobile (390)",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+        tablet: {
+          name: "Tablet (820)",
+          styles: { width: "820px", height: "1180px" },
+          type: "tablet",
+        },
+        pc: { name: "PC (1440)", styles: { width: "1440px", height: "900px" }, type: "desktop" },
+      },
+    },
   },
   globalTypes: {
     theme: {
