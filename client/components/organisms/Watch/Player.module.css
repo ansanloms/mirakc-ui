@@ -129,8 +129,7 @@
   z-index: var(--z-index-player-comments-toggle);
   width: 3.2rem;
   height: 7.6rem;
-  border: 1px solid var(--color-video-line);
-  border-right: 0;
+  border: 0;
   border-radius: var(--radius-3) 0 0 var(--radius-3);
   background: var(--color-video-glass);
   backdrop-filter: var(--glass-blur);
@@ -193,7 +192,6 @@
     position: absolute;
     inset: 0;
     z-index: var(--z-index-behind);
-    border: 1px solid var(--color-video-line);
     border-radius: inherit;
     background: var(--color-video-glass);
     backdrop-filter: var(--glass-blur);
