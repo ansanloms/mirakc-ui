@@ -4,267 +4,173 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  background: var(--color-bg);
-}
+  background: var(--color-surface);
 
-.grid {
-  display: grid;
-  position: relative;
-  width: max-content;
-  min-width: 100%;
+  /* 縦軸は時間に比例させる。1 時間の高さから 1 分の高さを出す。 */
+  --hour: 18rem;
+  --minute: calc(var(--hour) / 60);
+  --time-col: 4.8rem;
+  --head-height: 4.8rem;
+  --chip-height: 2rem;
+  --column-basis: 16rem;
 
-  /*
-   * サービス 1 列の幅。grid-template-columns 自体 (列数) は Table.tsx が services 数に
-   * 応じて組み立て、1 列の幅にこの変数を参照する。PC 既定を広めに取り、モバイル
-   * (640px 未満) では従来幅へ戻す。
-   */
-  --service-col: 24rem;
-}
-
-@media (--mobile) {
-  .grid {
-    --service-col: 17rem;
+  @media (--mobile) {
+    --column-basis: 14.8rem;
   }
 }
 
-/* 左上の角 (時刻列ヘッダ)。 */
-.cornerHead {
-  grid-row: 1 / 2;
-  grid-column: 1 / 2;
-  position: sticky;
-  top: 0;
-  left: 0;
-  z-index: var(--z-index-grid-corner);
-  display: grid;
-  place-items: center;
-  height: 6rem;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface-glass);
-  backdrop-filter: var(--glass-blur);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-text-faint);
+.inner {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
 }
 
-/* サービス見出し (列ヘッダ)。クリックで視聴へ。 */
-.serviceHeader {
-  grid-row: 1 / 2;
+/* 局の見出しの行。上に貼り付く。 */
+.head {
   position: sticky;
   top: 0;
   z-index: var(--z-index-grid-header);
   display: flex;
-  flex-direction: column;
+  flex: none;
+  height: var(--head-height);
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+/* 左上の角。見出しの行と時刻の列の両方に貼り付く。 */
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: var(--z-index-grid-corner);
+  flex: none;
+  width: var(--time-col);
+  background: var(--color-surface);
+}
+
+.serviceHeader {
+  display: flex;
+  flex: 1 0 var(--column-basis);
+  gap: var(--space-2);
   align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  height: 6rem;
-  padding: 0.8rem 0.4rem;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface-glass);
-  backdrop-filter: var(--glass-blur);
-  text-decoration: none;
+  min-width: 0;
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border-left: 1px solid var(--color-gridline);
+  background: var(--color-surface);
   color: inherit;
-  cursor: pointer;
+  text-decoration: none;
 
   &:hover {
     background: var(--color-surface-2);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  @media (--mobile) {
+    gap: var(--space-1);
+    padding: 0 0 0 var(--space-2);
+  }
 }
 
-/* 番号バッジとロゴを横に並べる (見出し全体の向きは縦のまま)。 */
-.serviceHeaderMark {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.serviceHeaderName {
-  font-size: 1.2rem;
+.serviceName {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
   font-weight: 600;
-  text-align: center;
-  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @media (--mobile) {
+    font-size: var(--font-size-caption);
+  }
 }
 
-/* 時刻列。 */
-.timeCell {
-  grid-column: 1 / 2;
+.serviceIcon {
+  display: flex;
+  flex: none;
+  color: var(--color-accent-ink);
+}
+
+.body {
+  position: relative;
+  display: flex;
+}
+
+/* 時刻の列。左に貼り付く。 */
+.times {
   position: sticky;
   left: 0;
   z-index: var(--z-index-grid-time);
-  border-right: 1px solid var(--color-border);
-  border-top: 1px solid var(--color-gridline);
-  background: var(--color-surface-glass);
-  backdrop-filter: var(--glass-blur);
+  flex: none;
+  width: var(--time-col);
+  height: calc(var(--hour) * var(--hours));
+  background: var(--color-surface);
 }
 
-.timeNum {
-  position: sticky;
-  top: 6rem;
-  display: block;
-  padding: 0.4rem 0;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: 1.6rem;
+.hour {
+  position: absolute;
+  right: 0;
+  left: 0;
+  padding-top: 0.4rem;
   color: var(--color-text-dim);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-subheading);
+  text-align: center;
 }
 
-/* 番組ブロック (塗り + 左バー)。 */
-.programCell {
+.column {
   position: relative;
-  margin: 0;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid transparent;
-
-  /* 同ジャンルの番組が縦に続くと塗りが繋がって 1 本に見えるため、境界を薄く見せる。 */
-  border-color: color-mix(in srgb, currentcolor 18%, transparent);
-  border-left: 4px solid transparent;
-  border-radius: 0.4rem;
-
-  /*
-   * overflow: hidden ではなく clip。hidden はスクロールコンテナを生成し、
-   * 中の .programContent の sticky が外側 (.scroll) 基準で効かなくなる。
-   * clip はスクロールコンテナを作らずクリップだけ行うため、sticky 追従を保ちつつ
-   * 短い番組の内容はみ出しを抑えられる。
-   */
-  overflow: clip;
-  cursor: pointer;
-  transition:
-    box-shadow 0.12s,
-    filter 0.12s;
-
-  &:hover {
-    box-shadow: var(--shadow-overlay);
-    z-index: var(--z-index-grid-cell-hover);
-  }
-
-  &[data-mark="scheduled"],
-  &[data-mark="tracking"] {
-    box-shadow: inset 0 0 0 2px var(--color-ok);
-  }
-
-  &[data-mark="recording"] {
-    box-shadow: inset 0 0 0 2px var(--color-now);
-  }
-
-  &[data-mark="rescheduling"],
-  &[data-mark="failed"] {
-    box-shadow: inset 0 0 0 2px var(--color-warn);
-  }
-
-  &[data-mark="finished"] {
-    box-shadow: inset 0 0 0 2px var(--color-accent);
-  }
+  flex: 1 0 var(--column-basis);
+  min-width: 0;
+  height: calc(var(--hour) * var(--hours));
+  border-left: 1px solid var(--color-gridline);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--hour) - 1px),
+    var(--color-gridline) calc(var(--hour) - 1px),
+    var(--color-gridline) var(--hour)
+  );
 }
 
-/*
- * セル内容。長尺番組をスクロールしてもタイトルが見えるよう sticky で追従させる。
- * top は sticky なヘッダ行 (.serviceHeader / .timeNum, 高さ 6rem) の直下に合わせる。
- * 親 .programCell は overflow: clip (スクロールコンテナを作らない) なので、ここの
- * sticky は外側 .scroll を基準に効く。
- */
-.programContent {
-  position: sticky;
-  top: 6rem;
+/* 番組の枠。左右は 2px 内側。高さは番組の長さに比例し、1 分の高さの値が揃う。 */
+.slot {
+  position: absolute;
+  right: 2px;
+  left: 2px;
 }
 
-/* ジャンル (塗り = fill, 左バー = strong, 文字 = ink)。 */
-.genreNews {
-  background: var(--color-genre-news-fill);
-  border-left-color: var(--color-genre-news-strong);
-  color: var(--color-genre-news-ink);
-}
-
-.genreSports {
-  background: var(--color-genre-sports-fill);
-  border-left-color: var(--color-genre-sports-strong);
-  color: var(--color-genre-sports-ink);
-}
-
-.genreWideshow {
-  background: var(--color-genre-wideshow-fill);
-  border-left-color: var(--color-genre-wideshow-strong);
-  color: var(--color-genre-wideshow-ink);
-}
-
-.genreDrama {
-  background: var(--color-genre-drama-fill);
-  border-left-color: var(--color-genre-drama-strong);
-  color: var(--color-genre-drama-ink);
-}
-
-.genreMusic {
-  background: var(--color-genre-music-fill);
-  border-left-color: var(--color-genre-music-strong);
-  color: var(--color-genre-music-ink);
-}
-
-.genreVariety {
-  background: var(--color-genre-variety-fill);
-  border-left-color: var(--color-genre-variety-strong);
-  color: var(--color-genre-variety-ink);
-}
-
-.genreMovie {
-  background: var(--color-genre-movie-fill);
-  border-left-color: var(--color-genre-movie-strong);
-  color: var(--color-genre-movie-ink);
-}
-
-.genreAnime {
-  background: var(--color-genre-anime-fill);
-  border-left-color: var(--color-genre-anime-strong);
-  color: var(--color-genre-anime-ink);
-}
-
-.genreDocumentary {
-  background: var(--color-genre-documentary-fill);
-  border-left-color: var(--color-genre-documentary-strong);
-  color: var(--color-genre-documentary-ink);
-}
-
-.genrePerformance {
-  background: var(--color-genre-performance-fill);
-  border-left-color: var(--color-genre-performance-strong);
-  color: var(--color-genre-performance-ink);
-}
-
-.genreEducation {
-  background: var(--color-genre-education-fill);
-  border-left-color: var(--color-genre-education-strong);
-  color: var(--color-genre-education-ink);
-}
-
-.genreWelfare {
-  background: var(--color-genre-welfare-fill);
-  border-left-color: var(--color-genre-welfare-strong);
-  color: var(--color-genre-welfare-ink);
-}
-
-.genreOther {
-  background: var(--color-genre-other-fill);
-  border-left-color: var(--color-genre-other-strong);
-  color: var(--color-genre-other-ink);
-}
-
-/* 現在時刻ライン。 */
 .nowLine {
-  height: 0;
-  border-top: 2px solid var(--color-now);
-  align-self: start;
+  position: absolute;
+  right: 0;
+  left: 0;
   z-index: var(--z-index-grid-now-line);
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-now);
   pointer-events: none;
 }
 
 .nowChip {
-  align-self: start;
-  z-index: var(--z-index-grid-now-chip);
-  margin-top: -0.8rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--color-on-now);
+  position: absolute;
+  right: 0;
+  left: 0;
+
+  /* 縦の中心を線に合わせ、本体の上端と下端の外には出さない。--now は線の位置。 */
+  top: clamp(
+    0rem,
+    calc(var(--now) - var(--chip-height) / 2),
+    calc(var(--hour) * var(--hours) - var(--chip-height))
+  );
+  height: var(--chip-height);
+  border-radius: var(--radius-1);
   background: var(--color-now);
-  padding: 0;
+  color: var(--color-on-now);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-caption);
+  line-height: var(--chip-height);
+  text-align: center;
 }
