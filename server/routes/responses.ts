@@ -119,3 +119,6 @@ export const crudResponses = <L extends SchemaOf, C extends SchemaOf, U extends 
 
 // handler の 404 応答。crudResponses の 404 と同じ `{ error }` を返す。
 export const notFoundJson = (c: Context, error: string) => c.json({ error }, 404);
+
+export const plainText = (status: number, message: string) =>
+  new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });

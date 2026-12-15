@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
 import { streamSSE } from "hono/streaming";
 import { errorResponse } from "./responses.ts";
+import { parseServiceId, serviceIdParam } from "./service-id.ts";
 import { responseGetCommentsServicesIdStreamSchema } from "../lib/schemas/comments.ts";
 import type { CommentSource, CommentTarget, SourceComment } from "../lib/comments/types.ts";
 
@@ -60,24 +61,15 @@ export function createCommentsRoutes(deps: CommentsRouteDeps) {
       description:
         "指定したサービスの実況コメントを Server-Sent Events で中継する。\n\n取得元 (ニコ生/NX-Jikkyo) のコメントサーバーは CORS によりブラウザから直結できないため、アプリサーバが購読して中継する。取得元のチャンネル ID は設定 (`/live-comment-settings`) と組み込み対照表から解決する。接続が切れると購読を停止する。",
       tags: ["comments"],
-      parameters: [
-        {
-          in: "path",
-          name: "id",
-          required: true,
-          description: "mirakc の複合サービス id。",
-          schema: { type: "string" },
-          example: "3273601024",
-        },
-      ],
+      parameters: [serviceIdParam],
       responses: getResponses,
     }),
     async (c) => {
       if (deps.mirakcApiUrl === undefined) {
         return c.json({ error: "MIRAKC_URL is not set" }, 503);
       }
-      const id = Number(c.req.param("id"));
-      if (!Number.isSafeInteger(id)) {
+      const id = parseServiceId(c.req.param("id"));
+      if (id === null) {
         return c.json({ error: "invalid service id" }, 400);
       }
 
