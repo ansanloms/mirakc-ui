@@ -12,10 +12,10 @@
   --time-col: 4.8rem;
   --head-height: 4.8rem;
   --chip-height: 2rem;
-  --column-basis: 16rem;
+  --column-basis: 24rem;
 
   @media (--mobile) {
-    --column-basis: 14.8rem;
+    --column-basis: 16.8rem;
   }
 }
 
@@ -50,9 +50,10 @@
 
 .serviceHeader {
   display: flex;
-  flex: 1 0 var(--column-basis);
+  flex: none;
   gap: var(--space-2);
   align-items: center;
+  width: var(--column-basis);
   min-width: 0;
   padding: 0 var(--space-1) 0 var(--space-2);
   border-left: 1px solid var(--color-gridline);

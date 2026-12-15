@@ -37,6 +37,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** 局が 1 つのとき。列は画面の幅に伸びず、右は空く。 */
+export const SingleService: Story = {
+  args: {
+    services: demoServices.slice(0, 1),
+    programs: demoPrograms.filter((program) => program.serviceId === demoServices[0].serviceId),
+    recordingSchedules: [],
+  },
+};
+
 /** 現在が表の範囲に無いときは、現在の線とチップを出さない。 */
 export const NoNow: Story = {
   args: { currentDate: zonedFromEpochMs(toMs + 60 * 60 * 1000) },
