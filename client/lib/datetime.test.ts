@@ -5,7 +5,6 @@ import {
   formatH,
   formatHm,
   formatMd,
-  formatMdHm,
   formatMdZoned,
   formatMonthDayWeekday,
   formatWeekday,
@@ -40,10 +39,6 @@ describe("datetime (epoch ms 入力)", () => {
 
   it("formatMd は M/d", () => {
     expect(formatMd(ms)).toMatch(/^\d{1,2}\/\d{1,2}$/);
-  });
-
-  it("formatMdHm は M/d H:mm", () => {
-    expect(formatMdHm(ms)).toMatch(/^\d{1,2}\/\d{1,2} \d{1,2}:\d{2}$/);
   });
 
   it("formatWeekday はロケールの曜日短縮名（Intl と一致）", () => {

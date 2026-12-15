@@ -59,12 +59,6 @@ export function formatMd(epochMs: number): string {
   return md(zonedFromEpochMs(epochMs));
 }
 
-/** "M/d H:mm"。 */
-export function formatMdHm(epochMs: number): string {
-  const z = zonedFromEpochMs(epochMs);
-  return `${md(z)} ${hm(z)}`;
-}
-
 /** "yyyyMMddHHmmss"（録画ファイル名などの連結タイムスタンプ）。 */
 export function formatYmdHms(epochMs: number): string {
   const z = zonedFromEpochMs(epochMs);

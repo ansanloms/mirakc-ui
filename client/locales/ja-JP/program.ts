@@ -91,7 +91,6 @@ export default {
     nextDay: "次の日",
     today: "今日",
     pickDate: "日付を選ぶ",
-    theme: "テーマ切替",
   },
 
   detail: {

@@ -73,7 +73,7 @@ export const sampleServices: Service[] = [
  * sampleServices をチャンネル単位に束ねた `/channels` 相当のフィクスチャ。
  * `channel` がキーワード録画ルールの保存値 (MirakurunChannel.channel)。
  */
-export const sampleChannels: Channel[] = [
+const sampleChannels: Channel[] = [
   {
     channel: "27",
     name: "NHK総合",
@@ -603,7 +603,7 @@ const demoLineup: {
  * デモ番組表を組む。グリッド原点 (base の正時) の 2 時間前を全体の起点にし、局ごとに
  * `startOffsetMin` で開始をずらして可変尺の番組を背中合わせに連ねる。
  */
-export function buildDemoPrograms(base = DEMO_BASE_MS): Program[] {
+function buildDemoPrograms(base = DEMO_BASE_MS): Program[] {
   const origin = startOfHourEpochMs(base) - 2 * HOUR;
   const programs: Program[] = [];
   for (const { service, startOffsetMin, slots } of demoLineup) {
