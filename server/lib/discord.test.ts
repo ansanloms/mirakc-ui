@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sendDiscord } from "./discord.ts";
+import { fakeFetch, fetchRejecting } from "../test-helpers.ts";
 
 type Captured = { url: string; body: unknown };
 
 function capture(status = 204) {
   const requests: Captured[] = [];
-  const fetchFn = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchFn = fakeFetch((input, init) => {
     requests.push({
       url: String(input),
       body: JSON.parse(String(init?.body)),
     });
     return Promise.resolve(new Response(status === 204 ? null : "ok", { status }));
-  }) as typeof fetch;
+  });
   return { requests, fetchFn };
 }
 
@@ -89,7 +90,7 @@ test("sendDiscord: 失敗 (非 2xx / 例外) は false を返し throw しない
     false,
   );
 
-  const throwing = (() => Promise.reject(new Error("down"))) as typeof fetch;
+  const throwing = fetchRejecting(new Error("down"));
   assert.deepStrictEqual(
     await sendDiscord({ webhookUrl: WEBHOOK }, { title: "t", message: "m" }, throwing),
     false,

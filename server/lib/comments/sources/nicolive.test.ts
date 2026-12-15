@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { SourceComment } from "../types.ts";
 import { createNicoliveSource, parseEmbeddedData, type WatchSessionSocket } from "./nicolive.ts";
 import { chatMessageOf, lengthDelimitedOf, nextEntryOf, segmentEntryOf } from "../ndgr-fixtures.ts";
+import { fakeFetch, fetchResolving } from "../../../test-helpers.ts";
 
 function escapeHtmlAttr(value: string): string {
   return value
@@ -123,7 +124,7 @@ test("createNicoliveSource: watch ページ → 視聴セッション → NDGR �
   const sockets: FakeWatchSocket[] = [];
   const requested: string[] = [];
 
-  const fetchFn = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchFn = fakeFetch((input, init) => {
     const url = String(input);
     requested.push(url);
     if (url === "https://live.nicovideo.jp/watch/ch2646436") {
@@ -173,7 +174,7 @@ test("createNicoliveSource: watch ページ → 視聴セッション → NDGR �
       );
     }
     return Promise.resolve(new Response("not found", { status: 404 }));
-  }) as typeof fetch;
+  });
 
   const source = createNicoliveSource({
     resolveChannelId: () => "ch2646436",
@@ -232,7 +233,7 @@ test("createNicoliveSource: 放送休止中 (ON_AIR 以外) はコメントを�
     site: { relive: { webSocketUrl: "" } },
     program: { status: "ENDED" },
   });
-  const fetchFn = (() => Promise.resolve(new Response(watchHtml, { status: 200 }))) as typeof fetch;
+  const fetchFn = fetchResolving(watchHtml, 200);
 
   const source = createNicoliveSource({
     resolveChannelId: () => "ch2646436",
@@ -266,7 +267,7 @@ test("createNicoliveSource: 注入した resolveChannelId でチャンネルを�
       // 設定ストア参照を模した非同期解決。null = 実況非対応
       return Promise.resolve(target.id === 1 ? "ch999" : null);
     },
-    fetchFn: (() => Promise.resolve(new Response("x", { status: 404 }))) as typeof fetch,
+    fetchFn: fetchResolving("x", 404),
     createWebSocket: () => {
       throw new Error("not reached");
     },

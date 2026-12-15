@@ -4,8 +4,9 @@ import {
   createNotificationSettingsStore,
   type NotificationSettingsStore,
 } from "./notification-settings.ts";
-import { createKv, type Kv } from "./kv.ts";
+import type { Kv } from "./kv.ts";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "../lib/notification-settings.ts";
+import { withMemoryKv } from "../test-helpers.ts";
 
 const settingsOf = (overrides: Partial<typeof DEFAULT_NOTIFICATION_SETTINGS> = {}) => ({
   ...DEFAULT_NOTIFICATION_SETTINGS,
@@ -13,12 +14,7 @@ const settingsOf = (overrides: Partial<typeof DEFAULT_NOTIFICATION_SETTINGS> = {
 });
 
 async function withStore(fn: (store: NotificationSettingsStore, kv: Kv) => Promise<void>) {
-  const kv = createKv(":memory:");
-  try {
-    await fn(createNotificationSettingsStore(kv), kv);
-  } finally {
-    await kv.close();
-  }
+  await withMemoryKv((kv) => fn(createNotificationSettingsStore(kv), kv));
 }
 
 test("get: 未保存なら既定値を返す", async () => {
@@ -75,8 +71,7 @@ test("get: url/token 付きでトグル追加前の旧形状の保存値は、ur
 });
 
 test("複数 store が同じ Kv を共有できる", async () => {
-  const kv = createKv(":memory:");
-  try {
+  await withMemoryKv(async (kv) => {
     const a = createNotificationSettingsStore(kv);
     const b = createNotificationSettingsStore(kv);
     await a.set(
@@ -86,7 +81,5 @@ test("複数 store が同じ Kv を共有できる", async () => {
       (await b.get()).discordWebhookUrl,
       "https://discord.com/api/webhooks/1/x",
     );
-  } finally {
-    await kv.close();
-  }
+  });
 });

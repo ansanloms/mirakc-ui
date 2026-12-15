@@ -6,6 +6,7 @@ import {
 } from "./notification-settings.ts";
 import type { NotificationPayload } from "./notification.ts";
 import { createProgramEventNotifier } from "./program-event-notifier.ts";
+import { fakeFetch, fetchResolving } from "../test-helpers.ts";
 
 const webhookUrl = "https://discord.com/api/webhooks/123/abc";
 
@@ -14,10 +15,10 @@ function setup(initial: Partial<NotificationSettings>) {
   const sent: { webhookUrl: string; notification: NotificationPayload }[] = [];
   const fetched: string[] = [];
   let reads = 0;
-  const fetchFn = ((input: RequestInfo | URL) => {
+  const fetchFn = fakeFetch((input) => {
     fetched.push(String(input));
     return Promise.resolve(new Response("not found", { status: 404 }));
-  }) as typeof fetch;
+  });
   const notifier = createProgramEventNotifier({
     apiUrl: "http://mirakc/api",
     timeZone: "Asia/Tokyo",
@@ -79,7 +80,7 @@ test("onScheduleCreated / onScheduleRemoved: 失敗は握ってログに出す",
     timeZone: "Asia/Tokyo",
     getSettings: () => Promise.reject(new Error("kv down")),
     sendDiscord: () => Promise.resolve(true),
-    fetchFn: (() => Promise.resolve(new Response("", { status: 404 }))) as typeof fetch,
+    fetchFn: fetchResolving("", 404),
   });
   await notifier.onScheduleCreated({ program: { id: 1 } });
   await notifier.onScheduleRemoved(1);
@@ -125,7 +126,7 @@ test("onRecordingEvent: 送信の失敗は握らず呼び出し元へ返す", as
         discordWebhookUrl: webhookUrl,
       }),
     sendDiscord: () => Promise.reject(new Error("send failed")),
-    fetchFn: (() => Promise.resolve(new Response("", { status: 404 }))) as typeof fetch,
+    fetchFn: fetchResolving("", 404),
   });
   await assert.rejects(notifier.onRecordingEvent({ kind: "started", programId: 1 }), {
     message: "send failed",

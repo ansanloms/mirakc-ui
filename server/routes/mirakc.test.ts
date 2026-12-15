@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createMirakcProxy } from "./mirakc.ts";
+import { fakeFetch } from "../test-helpers.ts";
 
 type Captured = { url: string; method: string };
 
@@ -8,12 +9,12 @@ function fakeUpstream(
   respond: (url: string, method: string) => Response = () => Response.json({ ok: true }),
 ) {
   const requests: Captured[] = [];
-  const fetchFn = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchFn = fakeFetch((input, init) => {
     const url = String(input);
     const method = init?.method ?? "GET";
     requests.push({ url, method });
     return Promise.resolve(respond(url, method));
-  }) as typeof fetch;
+  });
   return { requests, fetchFn };
 }
 

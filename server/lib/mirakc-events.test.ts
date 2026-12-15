@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseSseStream, recordingEventOf, subscribeMirakcEvents } from "./mirakc-events.ts";
+import { fakeFetch } from "../test-helpers.ts";
 
 function streamOf(chunks: string[]): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
@@ -84,7 +85,7 @@ test("recordingEventOf: 録画開始/終了/失敗イベントのみ kind 付き
 test("subscribeMirakcEvents: イベントを購読し stop で再接続を止める", async () => {
   let connections = 0;
   const received: string[] = [];
-  const fetchFn = ((input: RequestInfo | URL) => {
+  const fetchFn = fakeFetch((input) => {
     assert.deepStrictEqual(String(input), "http://mirakc:40772/events");
     connections++;
     return Promise.resolve(
@@ -92,7 +93,7 @@ test("subscribeMirakcEvents: イベントを購読し stop で再接続を止め
         headers: { "content-type": "text/event-stream" },
       }),
     );
-  }) as typeof fetch;
+  });
 
   let resolveFirst: () => void;
   const firstEvent = new Promise<void>((resolve) => {
