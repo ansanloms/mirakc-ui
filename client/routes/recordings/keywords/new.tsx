@@ -4,16 +4,24 @@ import { useMemo } from "react";
 import { $api } from "../../../lib/api/client.ts";
 import { addKeywordRule, type KeywordRuleInput } from "../../../lib/api/keyword-rules.ts";
 import { buildUpcoming } from "../../../lib/keyword-preview.ts";
+import { parseSearchText } from "../../../lib/program-search.ts";
 import { buildChannelGroups } from "../../../lib/service.ts";
 import { useNow } from "../../../hooks/use-now.ts";
 import RuleFormModal from "../../../components/organisms/KeywordRules/RuleFormModal.tsx";
 
+/** ?keyword=<キーワード> キーワードの欄の初期値。検索のページから開くときに渡す。 */
+type NewKeywordSearch = { keyword?: string };
+
 export const Route = createFileRoute("/recordings/keywords/new")({
+  validateSearch: (search: Record<string, unknown>): NewKeywordSearch => ({
+    keyword: parseSearchText(search.keyword),
+  }),
   component: NewKeywordRuleModal,
 });
 
-/** キーワードルールの新規登録モーダル。閉じる = 一覧へ戻る。 */
+/** キーワードルールの新規登録モーダル。閉じる = 一覧へ戻る (開いた元には戻らない)。 */
 function NewKeywordRuleModal() {
+  const { keyword } = Route.useSearch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -45,6 +53,7 @@ function NewKeywordRuleModal() {
   return (
     <RuleFormModal
       open
+      defaultKeyword={keyword}
       channels={channelGroups}
       upcoming={upcoming}
       busy={add.isPending}

@@ -1,12 +1,17 @@
 export default {
   title: "番組検索",
-  placeholder: "番組名で検索",
-  cancel: "キャンセル",
-  filter: {
-    all: "全て",
-    reserved: "録画予約",
+  label: "番組を検索",
+  back: "番組表へ戻る",
+  today: "今日",
+  prompt: {
+    title: "番組名を入力して検索します",
+    description: "今後 7 日の番組表から探します。",
   },
-  emptyPrompt: "キーワードを入力して番組を検索",
-  emptyHint: "番組表から検索します",
-  noResults: "該当する番組がありません",
+  loadFailed: "検索結果を取得できません",
+  noResults: {
+    title: "「{{query}}」に一致する番組はありません",
+    description: "今後 7 日の番組表を探しました。",
+  },
+  summary: "「{{query}}」に一致する番組 {{num}} 件 (今後 7 日)",
+  addKeyword: "「{{query}}」をキーワード録画にする",
 };

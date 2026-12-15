@@ -44,6 +44,26 @@ describe("RuleFormModal", () => {
     expect(screen.getByText(t("keyword.modal.preview.noKeyword"))).toBeTruthy();
   });
 
+  it("新規: defaultKeyword を欄に入れ、プレビューを出し、保存できる", () => {
+    setup({ defaultKeyword: "ニュース" });
+    expect(keywordInput().value).toBe("ニュース");
+    expect(screen.getByText(t("keyword.modal.preview.count", { count: 2 }))).toBeTruthy();
+    expect(saveButton().disabled).toBe(false);
+  });
+
+  it("編集: initial があれば defaultKeyword は使わない", () => {
+    const initial: KeywordRule = {
+      id: "a",
+      keyword: "ドラマ",
+      channels: [],
+      genres: [],
+      enabled: true,
+      createdAt: 0,
+    };
+    setup({ initial, defaultKeyword: "ニュース" });
+    expect(keywordInput().value).toBe("ドラマ");
+  });
+
   it("キーワード入力で一致プレビューが出る", () => {
     setup();
     fireEvent.change(keywordInput(), { target: { value: "ニュース" } });

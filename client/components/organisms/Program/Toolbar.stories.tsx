@@ -11,7 +11,6 @@ const meta = {
     channelType: "GR",
     onChangeDate: () => {},
     onChangeChannelType: () => {},
-    onOpenSearch: () => {},
   },
 } satisfies Meta<typeof ProgramToolbar>;
 

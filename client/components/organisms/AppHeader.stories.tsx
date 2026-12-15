@@ -29,3 +29,26 @@ export const Settings: Story = { args: { current: "settings", title: "設定" } 
 
 /** どの入口にも当たらない画面。 */
 export const None: Story = { args: { current: null, title: "mirakc-ui" } };
+
+/** 検索のページ以外。設定の左に、検索のページへのリンクが出る (モバイルではアイコンだけ)。 */
+export const SearchLink: Story = {
+  args: { search: { query: undefined, onQueryChange: () => {} } },
+};
+
+/** 検索のページ。設定の左に検索欄が出る。モバイルでは画面の名前の代わりに、戻るリンクと検索欄が並ぶ。 */
+export const SearchFieldEmpty: Story = {
+  args: {
+    current: "program",
+    title: "番組検索",
+    search: { query: "", onQueryChange: () => {} },
+  },
+};
+
+/** 検索のページで、検索語が入っている。 */
+export const SearchFieldWithQuery: Story = {
+  args: {
+    current: "program",
+    title: "番組検索",
+    search: { query: "ニュース", onQueryChange: () => {} },
+  },
+};

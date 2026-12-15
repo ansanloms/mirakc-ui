@@ -105,7 +105,7 @@ function matches(event: KeyboardEvent, parsed: Parsed): boolean {
 }
 
 /** イベント発生元が入力系要素（テキスト入力中とみなす）か。 */
-function isEditableTarget(target: EventTarget | null): boolean {
+export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false;
   }
@@ -158,68 +158,24 @@ export function useHotkey(
   }, [binding, enabled, preventDefault, allowInInput, isMac]);
 }
 
-/** 単一キーを表示用に整形する（英字は大文字化、名前付きキーは短縮表記）。 */
-function displayKey(key: string): string {
-  const named: Record<string, string> = {
-    escape: "Esc",
-    enter: "Enter",
-    " ": "Space",
-    space: "Space",
-    tab: "Tab",
-    backspace: "⌫",
-    delete: "Del",
-    arrowup: "↑",
-    arrowdown: "↓",
-    arrowleft: "←",
-    arrowright: "→",
-  };
-  if (named[key]) {
-    return named[key];
+/**
+ * 検索のホットキーを処理してよいか。次のときは処理しない (入力中の内容を消さないため)。
+ * - 開いた `<dialog>` が文書にある
+ * - 検索欄以外の入力できる要素にフォーカスがある
+ */
+export function shouldHandleSearchHotkey(
+  doc: Pick<Document, "querySelector">,
+  active: Element | null,
+  searchInput: Element | null,
+): boolean {
+  if (doc.querySelector("dialog[open]") !== null) {
+    return false;
   }
-  if (key.length === 1) {
-    return key.toUpperCase();
+  if (active !== null && active !== searchInput && isEditableTarget(active)) {
+    return false;
   }
-  return key.charAt(0).toUpperCase() + key.slice(1);
+  return true;
 }
 
-/**
- * binding をプラットフォームに応じた表示文字列へ整形する。
- *
- * Mac は記号を区切りなしで連結（例: `⌘K` / `⌃⇧K`）、それ以外は単語を `+` で連結
- * （例: `Ctrl+K` / `Ctrl+Shift+K`）。`useHotkey` と同じ binding を渡せば、リスナと
- * 画面表示（`<kbd>`）が単一ソースから導出され表記がずれない。
- */
-export function formatHotkey(binding: string, isMac: boolean = detectMac()): string {
-  const parsed = parseHotkey(binding, isMac);
-  const parts: string[] = [];
-  if (isMac) {
-    if (parsed.ctrl) {
-      parts.push("⌃");
-    }
-    if (parsed.alt) {
-      parts.push("⌥");
-    }
-    if (parsed.shift) {
-      parts.push("⇧");
-    }
-    if (parsed.meta) {
-      parts.push("⌘");
-    }
-    parts.push(displayKey(parsed.key));
-    return parts.join("");
-  }
-  if (parsed.ctrl) {
-    parts.push("Ctrl");
-  }
-  if (parsed.alt) {
-    parts.push("Alt");
-  }
-  if (parsed.shift) {
-    parts.push("Shift");
-  }
-  if (parsed.meta) {
-    parts.push("Win");
-  }
-  parts.push(displayKey(parsed.key));
-  return parts.join("+");
-}
+/** 検索へ移って検索欄にフォーカスするショートカット。`mod` は Mac=⌘ / それ以外=Ctrl に解決する。 */
+export const SEARCH_HOTKEY = "mod+k";

@@ -68,11 +68,16 @@ export const Program: Story = {
         channelType="GR"
         onChangeChannelType={() => {}}
         onSelectProgram={() => {}}
-        onOpenSearch={() => {}}
       />
     </AppShell>
   ),
 };
+
+const renderWatch: Story["render"] = (args) => (
+  <AppShell {...args}>
+    <WatchTemplate {...(watchMeta.args as ComponentProps<typeof WatchTemplate>)} />
+  </AppShell>
+);
 
 /** 視聴を載せた骨組み。幅 390 で中身が縦にスクロールでき、下のナビが中身を隠さない。 */
 export const Watch: Story = {
@@ -116,4 +121,20 @@ export const WithToast: Story = {
       <Toast message="保存しました" variant="success" />
     </AppShell>
   ),
+};
+
+/** 検索のページ以外の画面に、検索のリンクが付いたヘッダ。 */
+export const WithSearchLink: Story = {
+  args: { current: "watch", title: "視聴", search: { query: undefined, onQueryChange: () => {} } },
+  render: renderWatch,
+};
+
+/** 検索のページのヘッダ。幅 390 で戻る・検索欄・設定が 1 行に収まる。 */
+export const WithSearchField: Story = {
+  args: {
+    current: "program",
+    title: "番組検索",
+    search: { query: "ニュース", onQueryChange: () => {} },
+  },
+  render: renderWatch,
 };

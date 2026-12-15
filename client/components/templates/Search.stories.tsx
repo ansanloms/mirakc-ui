@@ -1,0 +1,106 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import SearchTemplate from "./Search.tsx";
+import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
+import { buildUpcoming } from "../../lib/keyword-preview.ts";
+import { groupByDay } from "../../lib/program-search.ts";
+import { buildRecordingSchedules, sampleServices } from "../../lib/fixtures.ts";
+import { nowEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
+import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
+
+const now = nowEpochMs();
+const schedules = buildRecordingSchedules(now);
+// 検索そのものは route の仕事。ここでは、日をまたぐ 5 件の結果を渡す。
+const found = buildUpcoming(
+  schedules.map((s) => s.program),
+  sampleServices,
+  now,
+).map((u) => u.program);
+const groups = groupByDay(found, now);
+
+const meta = {
+  title: "templates/Search",
+  component: SearchTemplate,
+  parameters: { layout: "fullscreen" },
+  decorators: [withContentFrame, withRouter],
+  args: {
+    status: "ready",
+    onRetry: () => {},
+    query: "ニュース",
+    groups,
+    services: sampleServices,
+    schedules,
+    currentEpochMs: now,
+    onSelect: () => {},
+    keywordLinkProps: { to: "/recordings/keywords/new", search: { keyword: "ニュース" } },
+  },
+} satisfies Meta<typeof SearchTemplate>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+/** 結果あり。日ごとの節に分かれ、予約がある番組には状態のバッジが付く。末尾にキーワード録画へのリンクが出る。 */
+export const Default: Story = {};
+
+/** 検索語が空。結果の代わりに、入力を促す表示を出す。 */
+export const Prompt: Story = { args: { query: "", groups: [] } };
+
+/** 一致する番組が無い。同じ検索語でキーワード録画にするリンクを出す。 */
+export const NoResults: Story = { args: { query: "存在しない番組", groups: [] } };
+
+/** 取得中。 */
+export const Loading: Story = { args: { status: "loading", groups: [] } };
+
+/** 取得に失敗した。 */
+export const LoadFailed: Story = { args: { status: "error", groups: [] } };
+
+/** 検索語が長い。件数の行とリンクが折り返す。 */
+export const LongQuery: Story = {
+  args: {
+    query:
+      "【新】連続ドラマ「よあけの街で君を待つ」第12話 最終回スペシャル 拡大 90 分 ～ 二人が選んだ未来 ～",
+  },
+};
+
+/** 検索語が長く、一致が無い。 */
+export const LongQueryNoResults: Story = { args: { ...LongQuery.args, groups: [] } };
+
+/** 番組詳細のパネルを開いた状態 (幅 1440)。結果の右端に付く。 */
+export const PanelOpen: Story = {
+  render: (args) => (
+    <SearchTemplate {...args}>
+      <ProgramDetailPanel
+        open
+        modal={false}
+        program={schedules[0].program}
+        service={sampleServices[0]}
+        recordingSchedule={schedules[0]}
+        addRecordingSchedule={() => {}}
+        removeRecordingSchedule={() => {}}
+        loading={false}
+        currentDate={zonedFromEpochMs(now)}
+        onClose={() => {}}
+      />
+    </SearchTemplate>
+  ),
+};
+
+/** 番組詳細のシートを開いた状態 (幅 800・390)。下に付き、幕が出る。 */
+export const SheetOpen: Story = {
+  render: (args) => (
+    <SearchTemplate {...args}>
+      <ProgramDetailPanel
+        open
+        modal
+        program={schedules[0].program}
+        service={sampleServices[0]}
+        recordingSchedule={schedules[0]}
+        addRecordingSchedule={() => {}}
+        removeRecordingSchedule={() => {}}
+        loading={false}
+        currentDate={zonedFromEpochMs(now)}
+        onClose={() => {}}
+      />
+    </SearchTemplate>
+  ),
+};

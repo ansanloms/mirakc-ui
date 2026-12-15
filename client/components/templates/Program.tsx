@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { type ChannelType, channelTypeLabel, sortServices } from "../../lib/service.ts";
 import { startOfHourEpochMs } from "../../lib/datetime.ts";
-import { useHotkey } from "../../hooks/use-hotkey.ts";
 import { t } from "../../locales/i18n.ts";
 import ProgramToolbar from "../organisms/Program/Toolbar.tsx";
 import ProgramTable from "../organisms/Program/Table.tsx";
-import { SEARCH_HOTKEY } from "../molecules/Program/SearchTrigger.tsx";
 import State from "../molecules/State.tsx";
 import styles from "./Program.module.css";
 
@@ -42,23 +40,16 @@ type Props = {
   /** 番組を選択する (詳細へ遷移する)。 */
   onSelectProgram: (program: Program) => void;
 
-  /** 検索モーダルへ遷移する。 */
-  onOpenSearch: () => void;
-
-  /** 重なり (詳細のパネル・検索) 用のスロット (子ルートの Outlet を流し込む)。表と同じ枠に入る。 */
+  /** 重なり (詳細のパネル) 用のスロット。表と同じ枠に入る。 */
   children?: ReactNode;
 };
 
 /**
- * 番組表ページ。ツールバー・凡例・グリッドを束ねる。各重なり (詳細・検索) は
- * 子ルートが描画し、`children` (Outlet) としてこの上に重なる。
+ * 番組表ページ。ツールバー・凡例・グリッドを束ねる。重なり (詳細) は
+ * route が描画し、`children` としてこの上に重なる。
  */
 export default function Program(props: Props) {
   const channelType = props.channelType;
-
-  // Ctrl/⌘+K で検索モーダルへ。preventDefault でブラウザ既定（Chrome の Ctrl+K =
-  // アドレスバー検索）を奪い返す。SearchTrigger が表示するバッジと同じ binding を使う。
-  useHotkey(SEARCH_HOTKEY, props.onOpenSearch);
 
   // targetDate の「時」の先頭を起点に 24 時間分。
   const displayFromMs = startOfHourEpochMs(props.targetDate.epochMilliseconds);
@@ -75,7 +66,6 @@ export default function Program(props: Props) {
         onChangeDate={props.setTargetDate}
         channelType={channelType}
         onChangeChannelType={props.onChangeChannelType}
-        onOpenSearch={props.onOpenSearch}
       />
       <div className={styles.stage}>
         {filteredServices.length === 0 ? (

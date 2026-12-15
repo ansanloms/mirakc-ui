@@ -33,6 +33,9 @@ type Props = {
   /** 編集対象。未指定なら新規登録。 */
   initial?: KeywordRule;
 
+  /** キーワードの初期値。編集対象が無い (新規登録の) ときだけ使う。 */
+  defaultKeyword?: string;
+
   /** チャンネル選択肢にするチャンネル一覧。 */
   channels: ChannelGroup[];
 
@@ -98,7 +101,7 @@ export default function RuleFormModal(props: Props) {
 
   const form = useForm({
     defaultValues: {
-      keyword: initial?.keyword ?? "",
+      keyword: initial?.keyword ?? props.defaultKeyword ?? "",
       // API 上は TZ 付き日時だが UI は日付ピッカーのため日付部分だけを保持する。
       from: dateOf(initial?.from),
       to: dateOf(initial?.to),

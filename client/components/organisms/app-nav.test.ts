@@ -5,7 +5,7 @@ describe("resolveCurrent", () => {
   it.each([
     ["/program/GR", "program"],
     ["/program/GR/123", "program"],
-    ["/program/GR/search", "program"],
+    ["/search", "program"],
     ["/watch", "watch"],
     ["/watch/123", "watch"],
     ["/settings", "settings"],
@@ -15,6 +15,7 @@ describe("resolveCurrent", () => {
     ["/", null],
     ["/unknown", null],
     ["/programs", null],
+    ["/searches", null],
   ])("%s は %s", (pathname, expected) => {
     expect(resolveCurrent(pathname)).toBe(expected);
   });

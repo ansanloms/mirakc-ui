@@ -19,7 +19,7 @@ import ProgramTemplate from "../../components/templates/Program.tsx";
 type Program = components["schemas"]["MirakurunProgram"];
 
 /**
- * ?d=<epoch ms> 日付、?program=<番組の id> 番組詳細。子ルート (検索) にも継承される。
+ * ?d=<epoch ms> 日付、?program=<番組の id> 番組詳細。
  */
 type ProgramSearch = { d?: number; program?: number };
 
@@ -50,8 +50,8 @@ export const Route = createFileRoute("/program/$channelType")({
 });
 
 /**
- * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、検索モーダルは子ルートが
- * `<Outlet/>` として、番組詳細は ?program= を受けた `ProgramDetail` として、この上に重なる。
+ * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、番組詳細は ?program= を受けた
+ * `ProgramDetail` として、この上に重なる。
  */
 function ProgramLayout() {
   const { channelType: rawChannelType } = Route.useParams();
@@ -72,7 +72,7 @@ function ProgramLayout() {
 
   const { services, programs, recordingSchedules } = useProgramQueries();
 
-  // 日付変更は ?d= を更新する。レイアウトのパスへ戻す (詳細・検索は閉じる)。
+  // 日付変更は ?d= を更新する。レイアウトのパスへ戻す (詳細は閉じる)。
   const handleSetTargetDate = (date: Temporal.ZonedDateTime) => {
     navigate({
       to: "/program/$channelType",
@@ -81,7 +81,7 @@ function ProgramLayout() {
     });
   };
 
-  // channel type 切替はパスを変える (詳細・検索は閉じる)。
+  // channel type 切替はパスを変える (詳細は閉じる)。
   const handleChangeChannelType = (next: ChannelType) => {
     navigate({
       to: "/program/$channelType",
@@ -99,15 +99,6 @@ function ProgramLayout() {
       to: "/program/$channelType",
       params: { channelType: nextChannelType },
       search: (prev) => ({ ...prev, program: program.id }),
-    });
-  };
-
-  // 検索モーダル (子ルート) へ。詳細は閉じる (重ねない)。
-  const handleOpenSearch = () => {
-    navigate({
-      to: "/program/$channelType/search",
-      params: { channelType },
-      search: (prev) => ({ ...prev, program: undefined }),
     });
   };
 
@@ -135,7 +126,6 @@ function ProgramLayout() {
       channelType={channelType}
       onChangeChannelType={handleChangeChannelType}
       onSelectProgram={handleSelectProgram}
-      onOpenSearch={handleOpenSearch}
     >
       <Outlet />
       <ProgramDetail programId={program} onClose={handleCloseDetail} />
