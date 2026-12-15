@@ -65,3 +65,54 @@ test("requestPostNotificationSettingsTestDiscordSchema: webhookUrl を trim し�
   assert.ok(!bad.success);
   assert.equal(issueMessage(bad.issues), `webhookUrl: ${DISCORD_WEBHOOK_URL_INVALID_MESSAGE}`);
 });
+
+test("requestPutNotificationSettingsSchema: 未指定のトグルは false になる", () => {
+  const result = v.safeParse(requestPutNotificationSettingsSchema, {
+    discordWebhookUrl: ` ${url} `,
+    onStart: true,
+    onEnd: false,
+  });
+  assert.ok(result.success);
+  assert.deepEqual(result.output, {
+    discordWebhookUrl: url,
+    onSchedule: false,
+    onStart: true,
+    onEnd: false,
+    onFail: false,
+    onRemove: false,
+  });
+});
+
+test("requestPutNotificationSettingsSchema: どのイベントでも有効なら URL 必須", () => {
+  for (const key of ["onSchedule", "onStart", "onEnd", "onFail", "onRemove"]) {
+    const result = v.safeParse(requestPutNotificationSettingsSchema, {
+      discordWebhookUrl: "",
+      [key]: true,
+    });
+    assert.ok(!result.success, key);
+    assert.equal(
+      issueMessage(result.issues),
+      `discordWebhookUrl: ${DISCORD_WEBHOOK_URL_REQUIRED_MESSAGE}`,
+      key,
+    );
+  }
+});
+
+test("requestPutNotificationSettingsSchema: url / token を含む入力は検証エラー", () => {
+  for (const value of [
+    { url: "https://example.com/x", token: "" },
+    { discordWebhookUrl: "", token: "tk" },
+  ]) {
+    assert.ok(!v.safeParse(requestPutNotificationSettingsSchema, value).success);
+  }
+});
+
+test("requestPutNotificationSettingsSchema: 不正な型は検証エラー", () => {
+  const invalid: unknown[] = [null, { discordWebhookUrl: 1 }, { onStart: "yes" }, { onFail: 1 }];
+  for (const value of invalid) {
+    assert.ok(
+      !v.safeParse(requestPutNotificationSettingsSchema, value).success,
+      JSON.stringify(value),
+    );
+  }
+});

@@ -7,13 +7,7 @@
  * server/store/keyword-rules.ts (SQLite) が担う。
  */
 import * as v from "valibot";
-import { issueMessage } from "./schemas/common.ts";
-import {
-  keywordRuleInputSchema,
-  keywordRuleSchema,
-  storedKeywordRuleSchema,
-  toInstant,
-} from "./schemas/keyword-rules.ts";
+import { keywordRuleSchema, storedKeywordRuleSchema, toInstant } from "./schemas/keyword-rules.ts";
 
 /**
  * キーワード自動録画のルール。schemas/keyword-rules.ts の valibot スキーマを
@@ -60,18 +54,6 @@ export function isKeywordRule(value: unknown): value is KeywordRule {
     }
   }
   return true;
-}
-
-export type ParseResult = { ok: true; input: KeywordRuleInput } | { ok: false; error: string };
-
-/** API 入力を入力スキーマ (schemas/keyword-rules.ts) で検証する。keyword は trim 済みになる。 */
-export function parseKeywordRuleInput(value: unknown): ParseResult {
-  const parsed = v.safeParse(keywordRuleInputSchema, value);
-  if (!parsed.success) {
-    return { ok: false, error: issueMessage(parsed.issues) };
-  }
-  const { keyword, from, to, channels, genres, enabled } = parsed.output;
-  return { ok: true, input: { keyword, from, to, channels, genres, enabled } };
 }
 
 /**
