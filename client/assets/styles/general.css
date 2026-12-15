@@ -52,21 +52,6 @@ select {
   outline-offset: 2px;
 }
 
-@keyframes fadein {
-  0% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 1;
-  }
-}
-
-.fadein {
-  opacity: 1;
-  animation: fadein 0.25s ease-in;
-}
-
 @keyframes spin {
   from {
     transform: rotate(0deg);
