@@ -49,20 +49,6 @@ export default {
       },
     },
     {
-      // 古い部品の一覧。部品を作り直す PR で、一覧から外す。
-      files: [
-        "client/components/atoms/ChannelBadge.module.css",
-        "client/components/atoms/ProgramMarks.module.css",
-        "client/components/molecules/Loading.module.css",
-      ],
-      rules: {
-        "scale-unlimited/declaration-strict-value": null,
-        "function-disallowed-list": null,
-        "color-no-hex": null,
-        "color-named": null,
-      },
-    },
-    {
       files: ["**/*.module.css"],
       rules: {
         "selector-class-pattern": [

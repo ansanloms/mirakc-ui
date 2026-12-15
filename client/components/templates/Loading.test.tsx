@@ -12,4 +12,9 @@ describe("LoadingTemplate", () => {
     render(<LoadingTemplate label="番組表を読み込んでいます" />);
     expect(screen.getByText("番組表を読み込んでいます")).toBeTruthy();
   });
+
+  it("読み込みの状態 (status) として描画される", () => {
+    render(<LoadingTemplate label="番組表を読み込んでいます" />);
+    expect(screen.getByRole("status")).toBeTruthy();
+  });
 });
