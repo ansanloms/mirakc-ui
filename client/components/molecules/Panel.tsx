@@ -37,13 +37,17 @@ type Props = {
   skipMotion?: () => boolean;
 };
 
-/** パネルが滑り出る長さ (ms)。`Panel.module.css` の `.panel` の transition (0.18s) と揃える。 */
-const CLOSE_MS = 180;
+/**
+ * 閉じる動きの長さ (ms)。`Panel.module.css` の `.panel` と `.sheet`、`Dialog.module.css` の `.dialog` の
+ * transition (0.18s) と揃える。`Dialog` の `onClosed` もこの長さを待つ。
+ */
+export const CLOSE_MS = 180;
 
 /** 終わりのイベントが届かない場合に備えた、タイマーの余裕 (ms)。 */
-const CLOSE_MARGIN_MS = 70;
+export const CLOSE_MARGIN_MS = 70;
 
-function defaultSkipMotion() {
+/** 開閉を動かさない環境か。`Dialog` も既定の判定として使う。 */
+export function defaultSkipMotion() {
   return (
     typeof window === "undefined" ||
     typeof window.matchMedia !== "function" ||
@@ -55,7 +59,7 @@ function defaultSkipMotion() {
  * 詳細を出す部品。広い画面は親 (`position: relative`) の右端に重なるパネルで、背後を操作できる。
  * 本体の側は `:has(> [data-panel])` で右を空ける。閉じ始めた時点で戻すなら `:not([data-closing])` を
  * 付け (検索・録画)、パネルが外れるまで保つなら付けない (番組表)。
- * 狭い画面は画面の下から出るシートで、native `<dialog>` に任せてモーダルになる。
+ * 狭い画面は右から出る全高のパネルで幕がつき、native `<dialog>` に任せてモーダルになる。
  * 切り替えは画面幅で決まるので、呼び出し側が `modal` で渡す。
  */
 export default function Panel(props: Props) {
@@ -83,7 +87,14 @@ export default function Panel(props: Props) {
 function Sheet(props: Props & { children: ReactNode }) {
   const dialog = useModalDialog({ open: props.open, onClose: props.onClose });
   return (
-    <dialog ref={dialog.ref} className={styles.sheet} aria-label={props.label} {...dialog.handlers}>
+    <dialog
+      ref={dialog.ref}
+      className={styles.sheet}
+      aria-label={props.label}
+      // 閉じる動きの間は描画が残るので、操作を受けないようにする。
+      inert={props.open ? undefined : true}
+      {...dialog.handlers}
+    >
       <div className={styles.frame}>{props.children}</div>
     </dialog>
   );

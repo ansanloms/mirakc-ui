@@ -38,7 +38,7 @@ export const LongBody: Story = {
   },
 };
 
-/** 狭い画面のシート。下に付き、幕が出る。 */
+/** 狭い画面のシート。右端に付く全高のパネルで、幕が出る。 */
 export const Sheet: Story = { args: { modal: true } };
 
 /** シートで本体が長い。 */

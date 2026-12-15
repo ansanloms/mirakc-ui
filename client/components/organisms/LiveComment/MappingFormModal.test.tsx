@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import MappingFormModal from "./MappingFormModal.tsx";
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
@@ -200,5 +200,18 @@ describe("MappingFormModal", () => {
     const { props } = setup();
     fireEvent.click(screen.getByText(t("liveComment.modal.cancel")));
     expect(props.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("閉じる動きが終わったことを onClosed へ通す", () => {
+    vi.useFakeTimers();
+    try {
+      const onClosed = vi.fn();
+      const { rerender, props } = setup({ onClosed });
+      rerender(<MappingFormModal {...props} open={false} />);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

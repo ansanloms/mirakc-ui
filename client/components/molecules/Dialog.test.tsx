@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import Dialog from "./Dialog.tsx";
 
 describe("Dialog", () => {
@@ -46,6 +46,29 @@ describe("Dialog", () => {
       </Dialog>,
     );
     expect(dialog.open).toBe(false);
+  });
+
+  it("閉じている間だけ inert で、開き直すと外れて開く", () => {
+    const { rerender } = render(
+      <Dialog open title="題" onClose={() => {}}>
+        <p>本体</p>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    expect(dialog.hasAttribute("inert")).toBe(false);
+    rerender(
+      <Dialog open={false} title="題" onClose={() => {}}>
+        <p>本体</p>
+      </Dialog>,
+    );
+    expect(dialog.hasAttribute("inert")).toBe(true);
+    rerender(
+      <Dialog open title="題" onClose={() => {}}>
+        <p>本体</p>
+      </Dialog>,
+    );
+    expect(dialog.hasAttribute("inert")).toBe(false);
+    expect(dialog.open).toBe(true);
   });
 
   it("閉じるボタンで onClose が 1 回呼ばれる", () => {
@@ -200,5 +223,92 @@ describe("Dialog", () => {
       </Dialog>,
     );
     expect(container.querySelector("form")).toBeNull();
+  });
+
+  describe("onClosed", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const moving = () => false;
+    const make = (open: boolean, onClosed: () => void, skipMotion = moving) => (
+      <Dialog open={open} title="題" onClose={() => {}} onClosed={onClosed} skipMotion={skipMotion}>
+        <p>本体</p>
+      </Dialog>
+    );
+
+    it("動かす環境では、dialog 自身の transitionend で 1 回呼ぶ", () => {
+      const onClosed = vi.fn();
+      const { rerender } = render(make(true, onClosed));
+      const dialog = screen.getByRole("dialog", { hidden: true });
+      rerender(make(false, onClosed));
+      expect(onClosed).not.toHaveBeenCalled();
+      fireEvent.transitionEnd(screen.getByText("本体"));
+      expect(onClosed).not.toHaveBeenCalled();
+      fireEvent.transitionEnd(dialog);
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    });
+
+    it("transitionend が来なければ、タイマーで 1 回呼ぶ", () => {
+      vi.useFakeTimers();
+      const onClosed = vi.fn();
+      const { rerender } = render(make(true, onClosed));
+      rerender(make(false, onClosed));
+      act(() => vi.advanceTimersByTime(100));
+      expect(onClosed).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(200));
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    });
+
+    it("transitionend とタイマーの両方が来ても 1 回", () => {
+      vi.useFakeTimers();
+      const onClosed = vi.fn();
+      const { rerender } = render(make(true, onClosed));
+      const dialog = screen.getByRole("dialog", { hidden: true });
+      rerender(make(false, onClosed));
+      fireEvent.transitionEnd(dialog);
+      act(() => vi.advanceTimersByTime(1000));
+      fireEvent.transitionEnd(dialog);
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    });
+
+    it("動かさない環境では、閉じた直後に呼ぶ", () => {
+      const onClosed = vi.fn();
+      const { rerender } = render(make(true, onClosed, () => true));
+      expect(onClosed).not.toHaveBeenCalled();
+      rerender(make(false, onClosed, () => true));
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    });
+
+    it("最初から閉じていても呼ばない", () => {
+      vi.useFakeTimers();
+      const onClosed = vi.fn();
+      render(make(false, onClosed, () => true));
+      render(make(false, onClosed));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onClosed).not.toHaveBeenCalled();
+    });
+
+    it("閉じる途中で開き直すと呼ばない", () => {
+      vi.useFakeTimers();
+      const onClosed = vi.fn();
+      const { rerender } = render(make(true, onClosed));
+      const dialog = screen.getByRole("dialog", { hidden: true });
+      rerender(make(false, onClosed));
+      rerender(make(true, onClosed));
+      fireEvent.transitionEnd(dialog);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onClosed).not.toHaveBeenCalled();
+    });
+
+    it("閉じる途中で unmount すると呼ばない", () => {
+      vi.useFakeTimers();
+      const onClosed = vi.fn();
+      const { rerender, unmount } = render(make(true, onClosed));
+      rerender(make(false, onClosed));
+      unmount();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onClosed).not.toHaveBeenCalled();
+    });
   });
 });

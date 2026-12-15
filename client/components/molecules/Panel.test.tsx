@@ -248,6 +248,17 @@ describe("Panel (シート)", () => {
     rerender(<Panel {...props} open={false} />);
     expect(container.querySelector("dialog")?.open).toBe(false);
   });
+
+  it("シートは閉じている間だけ inert で、開き直すと外れて開く", () => {
+    const { container, rerender, props } = setup({ modal: true });
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog.hasAttribute("inert")).toBe(false);
+    rerender(<Panel {...props} open={false} />);
+    expect(dialog.hasAttribute("inert")).toBe(true);
+    rerender(<Panel {...props} open />);
+    expect(dialog.hasAttribute("inert")).toBe(false);
+    expect(dialog.open).toBe(true);
+  });
 });
 
 describe("Panel (閉じる動き)", () => {

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
@@ -38,7 +38,9 @@ function NewKeywordRuleModal() {
     [channels.data, services.data],
   );
 
-  const close = () => navigate({ to: "/recordings/keywords" });
+  // 閉じる = open を false にして fade させ、終わってから一覧へ戻る。
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
 
   const add = useMutation({
     mutationFn: (input: KeywordRuleInput) => addKeywordRule(input),
@@ -57,7 +59,7 @@ function NewKeywordRuleModal() {
 
   return (
     <RuleFormModal
-      open
+      open={open}
       defaultKeyword={keyword}
       channels={channelGroups}
       upcoming={upcoming}
@@ -65,6 +67,7 @@ function NewKeywordRuleModal() {
       error={add.isError ? t("common.toast.addFailed") : undefined}
       onSave={(input) => add.mutate(input)}
       onClose={close}
+      onClosed={() => navigate({ to: "/recordings/keywords" })}
     />
   );
 }

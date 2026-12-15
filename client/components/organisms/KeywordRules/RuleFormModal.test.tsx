@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import RuleFormModal from "./RuleFormModal.tsx";
 import type { KeywordRule } from "../../../lib/api/keyword-rules.ts";
 import { buildUpcoming } from "../../../lib/keyword-preview.ts";
@@ -245,5 +245,18 @@ describe("RuleFormModal", () => {
     fireEvent.click(screen.getByRole("button", { name: t("keyword.modal.clear") }));
     expect((screen.getByLabelText(t("keyword.modal.from")) as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText(t("keyword.modal.to")) as HTMLInputElement).value).toBe("");
+  });
+
+  it("閉じる動きが終わったことを onClosed へ通す", () => {
+    vi.useFakeTimers();
+    try {
+      const onClosed = vi.fn();
+      const { rerender, props } = setup({ onClosed });
+      rerender(<RuleFormModal {...props} open={false} />);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

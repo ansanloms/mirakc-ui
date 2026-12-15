@@ -51,6 +51,9 @@ type Props = {
 
   /** モーダルを閉じる。 */
   onClose: () => void;
+
+  /** 閉じる動きが終わったとき。`Dialog` の `onClosed` へ通す。 */
+  onClosed?: () => void;
 };
 
 /**
@@ -153,6 +156,7 @@ export default function MappingFormModal(props: Props) {
     <Dialog
       open={props.open}
       onClose={props.onClose}
+      onClosed={props.onClosed}
       title={initial ? t("liveComment.modal.titleEdit") : t("liveComment.modal.titleNew")}
       form={{
         onSubmit: (event) => {

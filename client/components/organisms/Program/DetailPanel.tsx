@@ -58,7 +58,7 @@ type Props = {
   currentDate: Temporal.ZonedDateTime;
 };
 
-/** 番組詳細。広い画面は右端のパネル、狭い画面は下からのシート。 */
+/** 番組詳細。広い画面は右端のパネル、狭い画面は右からの全高のパネル (幕つき)。 */
 export default function ProgramDetailPanel(props: Props) {
   const { program } = props;
   // program.name からステータス記号 ([字] 等) を抽出し、表示名から除去する。

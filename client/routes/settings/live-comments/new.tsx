@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
@@ -29,7 +29,9 @@ function NewLiveCommentMappingModal() {
     [channels.data, services.data],
   );
 
-  const close = () => navigate({ to: "/settings" });
+  // 閉じる = open を false にして fade させ、終わってから設定のページへ戻る。
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
 
   const add = useMutation({
     mutationFn: (input: LiveCommentMappingInput) => addLiveCommentMapping(input),
@@ -43,12 +45,13 @@ function NewLiveCommentMappingModal() {
 
   return (
     <MappingFormModal
-      open
+      open={open}
       channels={channelGroups}
       busy={add.isPending}
       error={add.isError ? t("common.toast.addFailed") : undefined}
       onSave={(input) => add.mutate(input)}
       onClose={close}
+      onClosed={() => navigate({ to: "/settings" })}
     />
   );
 }

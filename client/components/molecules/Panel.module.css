@@ -36,32 +36,35 @@
   }
 }
 
-/* シート。画面の下に付く。 */
+/* シート。右端に付く全高のパネルで、幕がつく。開閉は右からの滑りで、幕は fade。 */
 .sheet {
-  width: 100%;
+  /* close() の後は :modal から外れ、UA の位置指定が効かなくなる。閉じる滑りの間も同じ位置に留める。 */
+  position: fixed;
+  z-index: var(--z-index-dialog);
+  inset: 0;
+  width: var(--panel-width);
   max-width: 100%;
-  max-height: 90dvh;
-  margin: auto auto 0;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
   padding: 0;
   border: none;
-  border-radius: var(--radius-4) var(--radius-4) 0 0;
+  border-left: 1px solid var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-dialog);
   overflow: hidden;
-  opacity: 0;
+  translate: 100% 0;
   transition:
-    opacity 0.18s ease,
     translate 0.18s ease,
     overlay 0.18s ease allow-discrete,
     display 0.18s ease allow-discrete;
 
   &:modal {
-    opacity: 1;
+    translate: none;
 
     @starting-style {
-      opacity: 0;
-      translate: 0 100%;
+      translate: 100% 0;
     }
   }
 

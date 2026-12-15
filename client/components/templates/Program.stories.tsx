@@ -120,7 +120,7 @@ export const PanelOpen: Story = {
   ),
 };
 
-/** 番組詳細のシートを開いた状態 (幅 800・390)。下に付き、幕が出る。 */
+/** 番組詳細のシートを開いた状態 (幅 800・390)。右端に付く全高のパネルで、幕が出る。 */
 export const SheetOpen: Story = {
   args: { programs: samplePrograms },
   render: (args) => (

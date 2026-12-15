@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
@@ -41,12 +41,22 @@ function EditKeywordRuleModal() {
 
   const rule = (rules.data ?? []).find((r) => r.id === ruleId);
 
-  const close = () => navigate({ to: "/recordings/keywords" });
+  const leave = () => navigate({ to: "/recordings/keywords" });
 
-  // 読み込み完了後も対象が無い (削除済み等) なら一覧へ戻す。
+  // 閉じる = open を false にして fade させ、終わってから一覧へ戻る。
+  // 同じ route のまま別の ruleId へ移ったときは、開き直す。
+  const [open, setOpen] = useState(true);
+  const [prevRuleId, setPrevRuleId] = useState(ruleId);
+  if (ruleId !== prevRuleId) {
+    setPrevRuleId(ruleId);
+    setOpen(true);
+  }
+  const close = () => setOpen(false);
+
+  // 読み込み完了後も対象が無い (削除済み等) なら、動かさず一覧へ戻す。
   useEffect(() => {
     if (!rules.isPending && rule === undefined) {
-      close();
+      leave();
     }
   }, [rules.isPending, rule]);
 
@@ -71,7 +81,7 @@ function EditKeywordRuleModal() {
 
   return (
     <RuleFormModal
-      open
+      open={open}
       initial={rule}
       channels={channelGroups}
       upcoming={upcoming}
@@ -79,6 +89,7 @@ function EditKeywordRuleModal() {
       error={update.isError ? t("common.toast.saveFailed") : undefined}
       onSave={(input) => update.mutate(input)}
       onClose={close}
+      onClosed={leave}
     />
   );
 }

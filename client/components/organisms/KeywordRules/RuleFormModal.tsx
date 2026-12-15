@@ -52,6 +52,9 @@ type Props = {
 
   /** モーダルを閉じる。 */
   onClose: () => void;
+
+  /** 閉じる動きが終わったとき。`Dialog` の `onClosed` へ通す。 */
+  onClosed?: () => void;
 };
 
 const PREVIEW_LIMIT = 5;
@@ -125,6 +128,7 @@ export default function RuleFormModal(props: Props) {
     <Dialog
       open={props.open}
       onClose={props.onClose}
+      onClosed={props.onClosed}
       title={initial ? t("keyword.modal.titleEdit") : t("keyword.modal.titleNew")}
       form={{
         onSubmit: (event) => {
