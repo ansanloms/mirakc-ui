@@ -72,6 +72,20 @@ type Props = {
    * テスト時はフェイクに差し替える。
    */
   loadAribb24?: () => Promise<typeof import("aribb24.js")>;
+
+  /**
+   * 全画面にしたあとで画面の向きを横に固定する。既定は Screen Orientation API。
+   * 未対応の環境 (iOS Safari 等) では何もしない。テスト時は差し替える。
+   */
+  lockOrientation?: () => Promise<void>;
+};
+
+const defaultLockOrientation = async (): Promise<void> => {
+  const orientation = typeof screen === "undefined" ? undefined : screen.orientation;
+  if (typeof orientation?.lock !== "function") {
+    return;
+  }
+  await orientation.lock("landscape");
 };
 
 export default function WatchPlayer(props: Props) {
@@ -188,7 +202,12 @@ export default function WatchPlayer(props: Props) {
     if (document.fullscreenElement) {
       ignoreRejection(document.exitFullscreen());
     } else {
-      ignoreRejection(el.requestFullscreen());
+      // lock() は全画面であることが前提条件。全画面を抜ければ向きの固定は自動で解ける。
+      const lockOrientation = props.lockOrientation ?? defaultLockOrientation;
+      const entering = el.requestFullscreen?.();
+      if (entering && typeof entering.then === "function") {
+        ignoreRejection(entering.then(() => lockOrientation()));
+      }
     }
   };
 

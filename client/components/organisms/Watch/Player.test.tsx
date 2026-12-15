@@ -254,6 +254,49 @@ describe("WatchPlayer", () => {
     expect(playSpy).toHaveBeenCalled();
   });
 
+  describe("全画面", () => {
+    // jsdom に requestFullscreen は無いので、プレイヤーの枠に stub を当てる。
+    const setup = (
+      requestFullscreen: () => Promise<void>,
+      lockOrientation: () => Promise<void>,
+    ) => {
+      const { container } = render(<WatchPlayer {...baseProps({ lockOrientation })} />);
+      const player = container.querySelector(`.${styles.player}`) as HTMLElement;
+      player.requestFullscreen = requestFullscreen;
+      fireEvent.click(screen.getByRole("button", { name: t("watch.player.fullscreen") }));
+    };
+
+    it("全画面にしたあとで向きの固定を呼ぶ", async () => {
+      const calls: string[] = [];
+      const requestFullscreen = vi.fn(async () => {
+        calls.push("fullscreen");
+      });
+      const lockOrientation = vi.fn(async () => {
+        calls.push("lock");
+      });
+      setup(requestFullscreen, lockOrientation);
+      await waitFor(() => expect(lockOrientation).toHaveBeenCalledTimes(1));
+      expect(calls).toEqual(["fullscreen", "lock"]);
+    });
+
+    it("向きの固定が失敗しても例外にしない", async () => {
+      const lockOrientation = vi.fn(() => Promise.reject(new Error("NotSupportedError")));
+      setup(async () => {}, lockOrientation);
+      await waitFor(() => expect(lockOrientation).toHaveBeenCalledTimes(1));
+      // 未処理の reject が残れば Vitest が実行エラーとして拾うので、1 tick 進めるだけでよい。
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    it("全画面にできなければ向きを固定しない", async () => {
+      const requestFullscreen = vi.fn(() => Promise.reject(new Error("TypeError")));
+      const lockOrientation = vi.fn(async () => {});
+      setup(requestFullscreen, lockOrientation);
+      await waitFor(() => expect(requestFullscreen).toHaveBeenCalledTimes(1));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(lockOrientation).not.toHaveBeenCalled();
+    });
+  });
+
   describe("controls の自動非表示", () => {
     afterEach(() => {
       vi.useRealTimers();
