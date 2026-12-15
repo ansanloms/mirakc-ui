@@ -100,6 +100,11 @@ export const Loading: Story = {
   args: { loading: true, service: undefined, program: undefined, channels: [] },
 };
 
+/** 局の一覧の取得に失敗。エラーと再試行を、視聴ページの中央に出す。 */
+export const Error: Story = {
+  args: { error: true, onRetry: () => {}, service: undefined, program: undefined, channels: [] },
+};
+
 /** canvas: WatchLive */
 export const Live: Story = { args: { tab: "live" } };
 

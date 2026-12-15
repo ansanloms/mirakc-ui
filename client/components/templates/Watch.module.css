@@ -53,6 +53,18 @@
   }
 }
 
+/* 局の一覧の取得に失敗。視聴ページの高さいっぱいに State を中央寄せする。 */
+.error {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: var(--space-5);
+
+  @media (--mobile) {
+    padding: var(--space-3);
+  }
+}
+
 /* 読み込み中。映像の枠は Player と同じ 16:9・角丸。 */
 .loadingPlayer {
   flex: none;

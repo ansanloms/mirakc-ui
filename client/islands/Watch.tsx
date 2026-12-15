@@ -3,6 +3,7 @@ import type { components } from "../lib/api/schema.d.ts";
 import { $api } from "../lib/api/client.ts";
 import { useLiveComments } from "../hooks/use-live-comments.ts";
 import { useNow } from "../hooks/use-now.ts";
+import { refetchFailed } from "../lib/query-status.ts";
 import { type ChannelType, DEFAULT_CHANNEL_TYPE } from "../lib/service.ts";
 import { airingChannels, findAiring } from "../lib/watch-channels.ts";
 import WatchTemplate from "../components/templates/Watch.tsx";
@@ -78,6 +79,8 @@ export default function Watch(props: Props) {
   return (
     <WatchTemplate
       loading={services.isPending}
+      error={services.isError && services.data === undefined}
+      onRetry={() => refetchFailed([services])}
       streamUrl={streamUrl}
       audioTrackIndex={props.audioTrackIndex}
       onAudioTrackChange={props.onAudioTrackChange}

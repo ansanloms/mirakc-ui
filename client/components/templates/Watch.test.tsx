@@ -65,6 +65,18 @@ describe("Watch template", () => {
     expect(screen.getByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
   });
 
+  it("error ならエラーと再試行を出し、再試行で onRetry が呼ばれる。プレイヤーとタブは描かない", async () => {
+    const onRetry = vi.fn();
+    setup({ error: true, onRetry, channels: [] });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(t("watch.loadFailed"));
+    expect(alert.textContent).toContain(t("common.loadFailedDescription"));
+    fireEvent.click(screen.getByRole("button", { name: t("common.retry") }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: t("watch.tab.select") })).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("loading の間もタブを押すと onChangeTab が呼ばれる", async () => {
     const { onChangeTab } = setup({ loading: true, channels: [] });
     fireEvent.click(await screen.findByRole("button", { name: t("watch.tab.live") }));

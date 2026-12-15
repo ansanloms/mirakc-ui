@@ -15,6 +15,7 @@ import LiveCommentTab from "../organisms/Watch/LiveCommentTab.tsx";
 import InfoTab from "../organisms/Watch/InfoTab.tsx";
 import NowPlaying from "../organisms/Watch/NowPlaying.tsx";
 import Skeleton from "../atoms/Skeleton.tsx";
+import State from "../molecules/State.tsx";
 import { t } from "../../locales/i18n.ts";
 import styles from "./Watch.module.css";
 
@@ -39,6 +40,11 @@ type Props = Pick<
 > & {
   /** 局の一覧を取得中。true の間は、映像・番組情報・右パネルの位置を骨組みにする。 */
   loading?: boolean;
+
+  /** 局の一覧の取得に失敗した。true の間は、プレイヤーとタブの代わりにエラーを出す (loading より優先)。 */
+  error?: boolean;
+  /** エラーの再試行。 */
+  onRetry?: () => void;
 
   /** 視聴中の番組 / サービス。 */
   program?: Program;
@@ -72,6 +78,20 @@ type Props = Pick<
 /** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(3 タブ)。 */
 export default function Watch(props: Props) {
   const { program, service } = props;
+
+  if (props.error) {
+    return (
+      <div className={styles.error}>
+        <State
+          variant="error"
+          card={false}
+          title={t("watch.loadFailed")}
+          description={t("common.loadFailedDescription")}
+          onRetry={props.onRetry}
+        />
+      </div>
+    );
+  }
 
   if (props.loading) {
     return (
