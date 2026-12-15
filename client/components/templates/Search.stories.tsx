@@ -2,8 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import SearchTemplate from "./Search.tsx";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
 import { buildUpcoming } from "../../lib/keyword-preview.ts";
-import { groupByDay, searchPrograms } from "../../lib/program-search.ts";
 import {
+  groupByDay,
+  groupSchedulesByDay,
+  searchPrograms,
+  searchReserved,
+} from "../../lib/program-search.ts";
+import {
+  buildRecordingHistory,
   buildRecordingSchedules,
   DEMO_BASE_MS,
   demoPrograms,
@@ -23,6 +29,8 @@ const found = buildUpcoming(
   now,
 ).map((u) => u.program);
 const groups = groupByDay(found, now);
+const reservedAll = searchReserved(schedules, buildRecordingHistory(now), "");
+const reservedNews = searchReserved(schedules, undefined, "ニュース");
 
 const meta = {
   title: "templates/Search",
@@ -33,7 +41,12 @@ const meta = {
     status: "ready",
     onRetry: () => {},
     query: "ニュース",
+    filter: "all",
+    onFilterChange: () => {},
+    allCount: found.length,
+    reservedCount: reservedNews.length,
     groups,
+    reservedGroups: groupSchedulesByDay(reservedNews),
     services: sampleServices,
     schedules,
     currentEpochMs: now,
@@ -54,6 +67,37 @@ export const Prompt: Story = { args: { query: "", groups: [] } };
 
 /** 一致する番組が無い。同じ検索語でキーワード録画にするリンクを出す。 */
 export const NoResults: Story = { args: { query: "存在しない番組", groups: [] } };
+
+/** 「録画予約」。検索語が空で、全部の状態の予約 (履歴を含む) を開始の新しい順に並べる。「すべて」の件数は出さない。 */
+export const Reserved: Story = {
+  args: {
+    filter: "reserved",
+    query: "",
+    reservedCount: reservedAll.length,
+    groups: [],
+    reservedGroups: groupSchedulesByDay(reservedAll),
+  },
+  render: (args) => <SearchTemplate {...args} allCount={undefined} />,
+};
+
+/** 「録画予約」を検索語で絞った結果。 */
+export const ReservedFiltered: Story = { args: { filter: "reserved" } };
+
+/** 「録画予約」で一致する予約が無い。 */
+export const ReservedNoResults: Story = {
+  args: { filter: "reserved", query: "存在しない番組", reservedCount: 0, reservedGroups: [] },
+};
+
+/** 「録画予約」で、予約がひとつも無い (検索語なし)。 */
+export const ReservedEmpty: Story = {
+  args: {
+    filter: "reserved",
+    query: "",
+    reservedCount: 0,
+    reservedGroups: [],
+  },
+  render: (args) => <SearchTemplate {...args} allCount={undefined} />,
+};
 
 /** 取得中。 */
 export const Loading: Story = { args: { status: "loading", groups: [] } };
