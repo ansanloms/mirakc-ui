@@ -122,3 +122,14 @@ export function extractProgramMarks(name?: string | null): {
 
   return { name: displayName, marks };
 }
+
+/** 放送状態。upcoming = 未開始 / airing = 放送中 / ended = 終了。 */
+export type AirState = "upcoming" | "airing" | "ended";
+
+/** 時刻 `now` (epoch ms) での番組の放送状態を返す。 */
+export function airStateOf(program: { startAt: number; duration: number }, now: number): AirState {
+  if (now < program.startAt) {
+    return "upcoming";
+  }
+  return now < program.startAt + program.duration ? "airing" : "ended";
+}

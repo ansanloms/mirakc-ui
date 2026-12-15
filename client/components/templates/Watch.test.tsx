@@ -67,7 +67,8 @@ describe("Watch template", () => {
 
   it("info タブでは放送中の番組の情報を出す", async () => {
     setup({ tab: "info", service: sampleServices[0], program: samplePrograms[0] });
-    expect(await screen.findByRole("heading", { level: 3 })).toBeTruthy();
+    // NowPlaying と番組情報タブの番組名の h2 が 1 つずつ。
+    expect(await screen.findAllByRole("heading", { level: 2 })).toHaveLength(2);
   });
 
   it("info タブで番組が無ければ「番組情報なし」を出す", async () => {
