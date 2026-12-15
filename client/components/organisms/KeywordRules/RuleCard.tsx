@@ -1,9 +1,9 @@
 import type { KeywordRule } from "../../../lib/api/keyword-rules.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../../lib/service.ts";
 import { genreByLv1, genreLabel } from "../../../lib/genre.ts";
-import IconButton from "../../atoms/IconButton.tsx";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ListRow from "../../molecules/ListRow.tsx";
+import RowActions from "../../molecules/RowActions.tsx";
 import { t } from "../../../locales/i18n.ts";
 
 type Props = {
@@ -116,21 +116,13 @@ export default function RuleCard(props: Props) {
       title={rule.keyword}
       caption={ruleCaption(rule, props.channels, props.matchCount)}
       trailing={
-        <>
-          <IconButton
-            icon="pencil"
-            label={t("keyword.card.edit")}
-            disabled={props.disabled}
-            onClick={props.onEdit}
-          />
-          <IconButton
-            icon="trash-2"
-            label={t("keyword.card.remove")}
-            danger
-            disabled={props.disabled}
-            onClick={props.onRemove}
-          />
-        </>
+        <RowActions
+          editLabel={t("keyword.card.edit")}
+          removeLabel={t("keyword.card.remove")}
+          disabled={props.disabled}
+          onEdit={props.onEdit}
+          onRemove={props.onRemove}
+        />
       }
     />
   );
