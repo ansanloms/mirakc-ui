@@ -54,6 +54,11 @@ type MenuGroupedProps = {
 
 type Props = MenuCommonProps & (MenuSingleProps | MenuGroupedProps);
 
+// 小窓 (別の window) で生まれたノードは、メインの `Node` の instanceof が偽になる。
+function isNode(target: EventTarget | null): target is Node {
+  return target !== null && typeof (target as Node).nodeType === "number";
+}
+
 /**
  * 1 つを選ぶメニュー。位置は親 (position: relative) の下で、モバイルでは画面の下のシート。
  * `groups` を渡すと節に分けて並べ、選ぶと閉じる。開閉の state は持たない。
@@ -89,9 +94,11 @@ export default function Menu(props: Props) {
       return;
     }
     closedRef.current = false;
+    // Document Picture-in-Picture の小窓では、グローバルの document に付けたリスナへ操作が届かない。
+    const doc = groupRef.current?.ownerDocument ?? document;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target;
-      if (!(target instanceof Node)) {
+      if (!isNode(target)) {
         return;
       }
       // 幕は click で閉じる。押した瞬間に閉じると、指を離したときの click が下の要素へ抜ける。
@@ -109,10 +116,10 @@ export default function Menu(props: Props) {
       if (e.key !== "Escape" || e.defaultPrevented) {
         return;
       }
-      const active = document.activeElement;
+      const active = doc.activeElement;
       if (
         active !== null &&
-        active !== document.body &&
+        active !== doc.body &&
         !groupRef.current?.contains(active) &&
         !anchorRef.current?.contains(active)
       ) {
@@ -122,11 +129,11 @@ export default function Menu(props: Props) {
       requestCloseRef.current();
       anchorRef.current?.focus();
     };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    doc.addEventListener("pointerdown", onPointerDown);
+    doc.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      doc.removeEventListener("pointerdown", onPointerDown);
+      doc.removeEventListener("keydown", onKeyDown);
     };
   }, [open, anchorRef]);
 
@@ -149,7 +156,9 @@ export default function Menu(props: Props) {
     }
     e.preventDefault();
     const items = Array.from(groupRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    const current = items.indexOf(
+      (groupRef.current?.ownerDocument ?? document).activeElement as HTMLButtonElement,
+    );
     let next: number;
     if (e.key === "Home") {
       next = 0;
@@ -164,7 +173,7 @@ export default function Menu(props: Props) {
   // Tab でメニューの外へ出たら閉じる。relatedTarget が null のときは外側の pointerdown が扱う。
   const onGroupFocusOut = (e: FocusEvent<HTMLDivElement>) => {
     const next = e.relatedTarget;
-    if (!(next instanceof Node)) {
+    if (!isNode(next)) {
       return;
     }
     if (groupRef.current?.contains(next) || anchorRef.current?.contains(next)) {
