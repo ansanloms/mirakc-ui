@@ -8,7 +8,7 @@ import List from "../../molecules/List.tsx";
 import State from "../../molecules/State.tsx";
 import MappingCard from "../LiveComment/MappingCard.tsx";
 import DefaultsButton, { type DefaultRegionOption } from "../LiveComment/DefaultsButton.tsx";
-import type { OnToast } from "./toast.ts";
+import type { ShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./LiveCommentSection.module.css";
 
@@ -54,7 +54,7 @@ export type LiveCommentSectionProps = {
   onRemove: (mapping: LiveCommentMapping) => Promise<void>;
 
   /** 切り替え・削除の結果をトーストで出す。 */
-  onToast: OnToast;
+  onToast: ShowToast;
 };
 
 /**

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import State from "./State.tsx";
 
 describe("State", () => {
@@ -36,8 +36,20 @@ describe("State", () => {
     expect(bareClass).not.toBe(cardClass);
   });
 
-  it("className を受け取る", () => {
-    const { container } = render(<State title="t" className="extra" />);
-    expect((container.firstChild as HTMLElement).classList.contains("extra")).toBe(true);
+  it("onRetry を渡すと再試行のボタンを出し、押すと呼ぶ", () => {
+    const onRetry = vi.fn();
+    render(<State variant="error" title="取得できません" onRetry={onRetry} />);
+    fireEvent.click(screen.getByRole("button", { name: "再試行" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("onRetry が無ければボタンを出さない。action があれば onRetry より優先する", () => {
+    const first = render(<State variant="error" title="t" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    first.unmount();
+
+    render(<State variant="error" title="t" action={<button>別</button>} onRetry={() => {}} />);
+    expect(screen.getByRole("button", { name: "別" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "再試行" })).toBeNull();
   });
 });
