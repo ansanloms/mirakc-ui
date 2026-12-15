@@ -128,6 +128,9 @@ export const InfoLongExtended: Story = {
 };
 export const InfoNoProgram: Story = { args: { tab: "info", program: undefined } };
 
+/** タブレット幅 (820)。1 列で、映像と番組情報の下にタブのパネルを置く。canvas: WatchTb */
+export const Tablet: Story = { globals: { viewport: { value: "tablet" } } };
+
 /** README スクリーンショット用 (選局タブ・架空の局/番組のみ)。 */
 export const Demo: Story = {
   args: {

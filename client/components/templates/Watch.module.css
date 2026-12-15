@@ -9,6 +9,17 @@
   padding: 2rem;
   overflow: hidden;
 
+  /* タブレット (モバイルを含む。下のモバイルが上書きする)。
+     1 列にし、映像と番組情報の下にタブのパネルを置く。パネルは残りの高さを埋め、中でスクロールする。
+     低い画面では映像と番組情報で高さを使い切るので、パネルに最低の高さを持たせ、足りない分はページがスクロールする。 */
+  @media (--tablet) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(32rem, 1fr);
+    overflow-y: auto;
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
   /* モバイル */
   @media (--mobile) {
     grid-template-columns: 1fr;
@@ -25,6 +36,11 @@
   flex-direction: column;
   gap: var(--space-4);
   overflow-y: auto;
+
+  /* タブレット。行の高さを内容で決め、映像を縮めない。 */
+  @media (--tablet) {
+    overflow: visible;
+  }
 
   /* モバイル */
   @media (--mobile) {
