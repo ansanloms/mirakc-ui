@@ -30,7 +30,7 @@ export default function NowPlaying({ service, program, now }: Props) {
     return (
       <div className={styles.box}>
         <div className={styles.head}>
-          <ChannelBadge service={service} size="xs" />
+          <ChannelBadge service={service} size="md" />
           <span className={styles.caption}>{service.name}</span>
         </div>
         <p className={styles.empty}>{t("watch.noProgram")}</p>
@@ -43,7 +43,7 @@ export default function NowPlaying({ service, program, now }: Props) {
   return (
     <div className={styles.box}>
       <div className={styles.head}>
-        <ChannelBadge service={service} size="xs" />
+        <ChannelBadge service={service} size="md" />
         <span className={styles.caption}>
           {service.name}
           {"　"}
@@ -52,10 +52,8 @@ export default function NowPlaying({ service, program, now }: Props) {
           </span>
         </span>
       </div>
-      <h2 className={styles.title}>
-        {name}
-        <ProgramMarks marks={marks} variant="title" />
-      </h2>
+      <h2 className={styles.title}>{name}</h2>
+      <ProgramMarks marks={marks} variant="title" />
       <div className={styles.bar} aria-hidden="true">
         <div className={styles.fill} style={{ width: `${progress * 100}%` }} />
       </div>

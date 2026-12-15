@@ -81,6 +81,11 @@ export const Recorded: Story = {
   args: { program: ended, recordingSchedule: sampleSchedules[1] },
 };
 
+/** 記号 (字幕放送など) を持つ番組。番組名の下の段に出る。 */
+export const WithMarks: Story = {
+  args: { program: { ...upcoming, name: "[新][字][デ][SS]" + upcoming.name } },
+};
+
 /** 更新中。操作のボタンを無効にして回るアイコンを出す。 */
 export const Loading: Story = { args: { loading: true } };
 

@@ -30,6 +30,11 @@ export const Default: Story = {};
 /** 番組情報が無い局。押せない。 */
 export const NoProgram: Story = { args: { program: undefined } };
 
+/** 記号 (字幕放送など) を持つ番組。番組名の下の段に出る。 */
+export const WithMarks: Story = {
+  args: { program: { ...sampleProgram, name: "[新][字][デ][SS]" + sampleProgram.name } },
+};
+
 export const LongTitle: Story = {
   args: {
     program: {

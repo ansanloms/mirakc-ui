@@ -1,8 +1,9 @@
 .title {
-  margin: 0;
+  /* 頭との間を 16px にする。Panel 本体の上余白は 12px。 */
+  margin: var(--space-1) 0 0;
   font-size: var(--font-size-heading);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 2.8rem;
   text-wrap: balance;
 }
 
@@ -22,18 +23,12 @@
 }
 
 .mono {
-  font-family: var(--font-family-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .action {
   width: 100%;
-}
-
-.recDot {
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 50%;
-  background-color: currentcolor;
 }
 
 .description {
@@ -58,11 +53,13 @@
 
   & dt {
     color: var(--color-text-dim);
+    font-size: var(--font-size-body);
     font-weight: 400;
   }
 
   & dd {
     margin: 0;
+    font-size: var(--font-size-body);
     overflow-wrap: anywhere;
   }
 }

@@ -35,10 +35,8 @@ export default function InfoTab({ program }: Props) {
 
   return (
     <div className={styles.tab}>
-      <h3 className={styles.title}>
-        {name}
-        <ProgramMarks marks={marks} variant="title" />
-      </h3>
+      <h3 className={styles.title}>{name}</h3>
+      <ProgramMarks marks={marks} variant="title" />
       <p className={styles.meta}>
         {formatMonthDayWeekday(program.startAt)}{" "}
         <span className={styles.mono}>

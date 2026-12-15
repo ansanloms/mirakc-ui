@@ -46,4 +46,11 @@ describe("InfoTab", () => {
     expect(screen.getByText(t("watch.noProgram"))).toBeTruthy();
     expect(screen.queryByRole("heading")).toBeNull();
   });
+
+  it("記号は番組名の見出しの外に出す", () => {
+    render(<InfoTab program={{ ...withExtended, name: "[字][デ]" + sampleProgram.name }} />);
+    const heading = screen.getByRole("heading", { level: 3 });
+    expect(heading.contains(screen.getByText("字幕放送"))).toBe(false);
+    expect(heading.textContent).not.toContain("字幕放送");
+  });
 });
