@@ -79,7 +79,6 @@ export default function Watch(props: Props) {
           serviceSelectedAt={props.serviceSelectedAt}
           service={service}
           comments={props.comments}
-          sources={props.liveSources}
         />
         {service && <NowPlaying service={service} program={program} now={props.now} />}
       </main>

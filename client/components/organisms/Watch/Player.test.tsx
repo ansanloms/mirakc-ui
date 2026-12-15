@@ -4,6 +4,7 @@ import WatchPlayer from "./Player.tsx";
 import styles from "./Player.module.css";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
+import { commentSourceTag } from "../../../lib/comment-source.ts";
 
 // Player.tsx は `import("mpegts.js")` (esm.sh URL) / `import("aribb24.js")` (npm)
 // を動的 import する。mpegts.js は vitest.config.ts の test.alias でローカル
@@ -180,6 +181,12 @@ describe("WatchPlayer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: t("watch.live.overlayHide") }));
     expect(overlay.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("取得元が 1 つでも映像上のコメントに取得元ラベルを出す", () => {
+    const nicoliveOnly = sampleLiveComments.filter((c) => c.source === "nicolive");
+    render(<WatchPlayer {...baseProps({ comments: nicoliveOnly })} />);
+    expect(screen.getAllByText(commentSourceTag("nicolive")).length).toBe(nicoliveOnly.length);
   });
 
   it("読み込み中は「映像を準備しています」を出し、局名の受信中表示は出さない", () => {
