@@ -189,4 +189,12 @@ describe("ProgramDetailPanel", () => {
     expect(sheet.container.querySelector("dialog")).not.toBeNull();
     expect(sheet.container.querySelector("aside")).toBeNull();
   });
+
+  it("記号は番組名の見出しの外に出す", async () => {
+    setup({ program: { ...program, name: "[字][デ]" + program.name } });
+    const heading = await screen.findByRole("heading", { level: 2 });
+    const mark = screen.getByText("字幕放送");
+    expect(heading.contains(mark)).toBe(false);
+    expect(heading.textContent).not.toContain("字幕放送");
+  });
 });

@@ -32,7 +32,8 @@
 }
 
 .mono {
-  font-family: var(--font-family-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .description {

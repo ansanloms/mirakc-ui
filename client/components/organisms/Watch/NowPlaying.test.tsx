@@ -46,4 +46,12 @@ describe("NowPlaying", () => {
     );
     expect((container.querySelector("[aria-hidden] > div") as HTMLElement).style.width).toBe("0%");
   });
+
+  it("記号は番組名の見出しの外に出す", () => {
+    const marked = { ...sampleProgram, name: "[字][デ]" + sampleProgram.name };
+    render(<NowPlaying service={service} program={marked} now={sampleProgram.startAt} />);
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading.contains(screen.getByText("字幕放送"))).toBe(false);
+    expect(heading.textContent).not.toContain("字幕放送");
+  });
 });

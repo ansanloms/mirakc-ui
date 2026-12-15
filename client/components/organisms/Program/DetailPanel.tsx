@@ -118,15 +118,12 @@ export default function ProgramDetailPanel(props: Props) {
     >
       {program && genre && (
         <>
-          <h2 className={styles.title}>
-            {programName}
-            <ProgramMarks marks={marks} variant="title" />
-          </h2>
+          <h2 className={styles.title}>{programName}</h2>
 
           <div className={styles.meta}>
             {props.service && (
               <div className={styles.metaRow}>
-                <ChannelBadge service={props.service} size="sm" />
+                <ChannelBadge service={props.service} size="md" />
                 <span>{props.service.name}</span>
               </div>
             )}
@@ -142,6 +139,7 @@ export default function ProgramDetailPanel(props: Props) {
                 <Badge variant="recording">{t("program.detail.airing")}</Badge>
               )}
             </div>
+            <ProgramMarks marks={marks} variant="title" />
           </div>
 
           {watchService ? (
@@ -177,7 +175,7 @@ export default function ProgramDetailPanel(props: Props) {
                 {props.loading ? (
                   <Icon name="loader-circle" size={16} spin />
                 ) : (
-                  <span className={styles.recDot} />
+                  <Icon name="circle-dot" size={16} />
                 )}
                 {t("program.detail.reserve")}
               </Button>
