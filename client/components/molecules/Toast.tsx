@@ -1,19 +1,12 @@
+import type { ToastState } from "../../hooks/use-toast.ts";
 import Icon from "../atoms/Icon.tsx";
 import styles from "./Toast.module.css";
 
-type Props = {
-  /** 表示するメッセージ。 */
-  message: string;
-
-  /** 成功 / 失敗の見た目。失敗は role=alert、成功は role=status。 */
-  variant: "success" | "error";
-
-  /** 退場アニメーションを再生する (アンマウントは呼び出し側が行う)。 */
-  leaving?: boolean;
-
-  /** メッセージの右に置く操作 (「再試行」等)。 */
-  action?: { label: string; onClick: () => void };
-};
+/**
+ * 形は `ToastState` と同じ。variant が成功なら role=status、失敗なら role=alert。
+ * leaving は退場アニメーションの再生で、アンマウントは呼び出し側が行う。
+ */
+type Props = Omit<ToastState, "leaving"> & { leaving?: boolean };
 
 /**
  * 画面下部のトースト。登場・退場アニメーション付き。表示の自動消去
