@@ -295,7 +295,6 @@
      コントロールを受信中 / エラーのオーバーレイより前面に置く。全画面中に
      受信中 / エラーになっても全画面解除ボタンを操作できるようにするため。
      実況コメントオーバーレイは UI より背面に置く。 */
-  --z-index-player-stage: 0; /* ジャンルグラデ背景 (映像背面) */
   --z-index-player-video: 1; /* video 要素 */
   --z-index-player-caption: 2; /* 字幕 canvas オーバーレイ */
   --z-index-player-comments: 3; /* 実況コメントオーバーレイ (UI より背面) */

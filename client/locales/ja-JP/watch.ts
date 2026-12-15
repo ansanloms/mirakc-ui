@@ -6,8 +6,7 @@ export default {
   selectService: "チャンネルを選択してください",
 
   buffering: {
-    receiving: "{{name}} を受信中",
-    receivingUnknown: "受信中",
+    label: "映像を準備しています",
   },
 
   empty: {
@@ -74,7 +73,7 @@ export default {
     exitFullscreen: "フルスクリーン解除",
   },
   error: {
-    title: "受信エラーが発生しました",
+    title: "映像を再生できません",
     description: "番組の信号を受信できませんでした。アンテナの接続状況や受信環境をご確認ください。",
     code: "エラーコード: {{detail}}",
     retry: "再試行",

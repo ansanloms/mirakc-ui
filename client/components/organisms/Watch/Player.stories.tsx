@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import WatchPlayer from "./Player.tsx";
-import { sampleLiveComments, sampleProgram, sampleServices } from "../../../lib/fixtures.ts";
+import { sampleLiveComments, sampleServices } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
 
 // 実ストリームの代わりに、canvas の縞模様を <video> へ流す偽の mpegts.js / aribb24.js。
@@ -95,7 +95,6 @@ const meta = {
     captionVisible: true,
     onCaptionToggle: () => {},
     serviceSelectedAt: 0,
-    program: sampleProgram,
     service: sampleServices[1],
   },
 } satisfies Meta<typeof WatchPlayer>;
@@ -106,11 +105,11 @@ type Story = StoryObj<typeof meta>;
 
 /** ストリーム未選択時のプレースホルダ。 */
 export const Placeholder: Story = {
-  args: { program: undefined, service: undefined },
+  args: { service: undefined },
 };
 
 /**
- * ジャンルグラデの stage + クローム (ホバー/フォーカスで表示)。
+ * 単色の背景 + クローム (ホバー/フォーカスで表示)。
  * streamUrl はダミーのため実映像は出ない。
  */
 export const Live: Story = {
@@ -138,12 +137,81 @@ const withPicture = {
   ],
 };
 
-/** 受信中の表示 (スピナーと文字)。読み込みが終わらないローダーで止める。 */
+/** 読み込み中の表示 (スピナーと文字)。読み込みが終わらないローダーで止める。 */
 export const Buffering: Story = {
   args: {
     streamUrl: "https://example.invalid/stream.ts",
     loadMpegts: loadNever as never,
     loadAribb24: loadNever as never,
+  },
+};
+
+// mpegts.js の ERROR を 1 回流す偽ローダー。detail が無ければコードの無いエラーになる。
+const loadErrorMpegts = (detail?: [string, string]) => async () => {
+  const player = {
+    on: (event: string, handler: (type?: string, detail?: string) => void) => {
+      if (event === "error") {
+        setTimeout(() => handler(detail?.[0], detail?.[1]), 0);
+      }
+    },
+    load: () => {},
+    play: () => {},
+    pause: () => {},
+    unload: () => {},
+    destroy: () => {},
+    detachMediaElement: () => {},
+    attachMediaElement: () => {},
+  };
+  return {
+    default: { isSupported: () => true, Events: { ERROR: "error" }, createPlayer: () => player },
+  } as unknown as typeof import("mpegts.js");
+};
+
+/** 再生エラー (コードあり)。題・説明・コード・「再試行」が縦に並ぶ。 */
+export const ErrorWithCode: Story = {
+  args: {
+    streamUrl: "https://example.invalid/stream.ts",
+    loadMpegts: loadErrorMpegts(["NetworkError", "Exception"]),
+    loadAribb24: loadFakeAribb24,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByRole("alert")).toHaveTextContent(
+      "NetworkError / Exception",
+    );
+  },
+};
+
+/** 再生エラー (コードなし)。 */
+export const ErrorWithoutCode: Story = {
+  args: {
+    streamUrl: "https://example.invalid/stream.ts",
+    loadMpegts: loadErrorMpegts(),
+    loadAribb24: loadFakeAribb24,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("button", { name: t("watch.error.retry") }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** 再試行できないエラー (MSE 非対応)。題と説明だけで、「再試行」は出ない。 */
+export const ErrorNotRetryable: Story = {
+  args: {
+    streamUrl: "https://example.invalid/stream.ts",
+    loadMpegts: async () =>
+      ({
+        default: { isSupported: () => false, Events: {}, createPlayer: () => ({}) },
+      }) as unknown as typeof import("mpegts.js"),
+    loadAribb24: loadFakeAribb24,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByRole("alert")).toHaveTextContent(
+      t("watch.error.mseNotSupported"),
+    );
+    await expect(
+      within(canvasElement).queryByRole("button", { name: t("watch.error.retry") }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -189,5 +257,19 @@ export const CommentsToggle: Story = {
     await userEvent.tab();
     await userEvent.tab();
     await expect(toggle).toHaveFocus();
+  },
+};
+
+/** 実況コメントのオーバーレイを開いた状態。背面は縞模様の映像。 */
+export const CommentsOpen: Story = {
+  args: { ...withPicture, comments: sampleLiveComments },
+  play: async ({ canvasElement }) => {
+    revealControls(canvasElement);
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: t("watch.live.overlayShow") }),
+    );
+    await expect(
+      within(canvasElement).getByRole("button", { name: t("watch.live.overlayHide") }),
+    ).toBeInTheDocument();
   },
 };

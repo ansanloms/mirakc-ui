@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { components } from "../../../lib/api/schema.d.ts";
-import { genreOf, genreVars } from "../../../lib/genre.ts";
 import type { LiveComment } from "../../../lib/live-comment.ts";
 import type { CommentSourceId } from "../../../../server/lib/comments/types.ts";
 import { t } from "../../../locales/i18n.ts";
 import Icon from "../../atoms/Icon.tsx";
 import Menu from "../../molecules/Menu.tsx";
-import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import CommentFeed from "./CommentFeed.tsx";
 import styles from "./Player.module.css";
 import { qualities, type Quality } from "../../../../server/lib/quality.ts";
@@ -53,10 +51,7 @@ type Props = {
    */
   serviceSelectedAt: number;
 
-  /** 視聴中の番組 (stage の表示に使う)。 */
-  program?: components["schemas"]["MirakurunProgram"];
-
-  /** 視聴中のサービス (stage の ch バッジに使う)。 */
+  /** 視聴中のサービス (選択済みかの判定に使う)。 */
   service?: components["schemas"]["MirakurunService"];
 
   /**
@@ -109,8 +104,6 @@ type Aribb24Renderer = {
 
 /** プレイヤーのエラー表示情報。 */
 type PlayerError = {
-  /** 見出し。 */
-  title: string;
   /** 案内文。 */
   description?: string;
   /** エラーコード等の詳細 (モノスペース表示)。 */
@@ -272,7 +265,7 @@ export default function WatchPlayer(props: Props) {
       const mpegts = mpegtsModule.default;
 
       if (!mpegts.isSupported()) {
-        setError({ title: t("watch.error.mseNotSupported"), retryable: false });
+        setError({ description: t("watch.error.mseNotSupported"), retryable: false });
         setBuffering(false);
         return;
       }
@@ -300,7 +293,6 @@ export default function WatchPlayer(props: Props) {
             .filter((v): v is string => typeof v === "string" && v.length > 0)
             .join(" / ");
           setError({
-            title: t("watch.error.title"),
             description: t("watch.error.description"),
             code: detail ? t("watch.error.code", { detail }) : undefined,
             retryable: true,
@@ -544,12 +536,6 @@ export default function WatchPlayer(props: Props) {
   }
 
   const sliderValue = muted ? 0 : volume;
-  const genre = props.program ? genreOf(props.program) : undefined;
-  const stageBg = genre
-    ? `radial-gradient(120% 120% at 50% 30%, color-mix(in oklab, ${
-        genreVars(genre.key).strong
-      } 42%, #05070b) 0%, #05070b 72%)`
-    : "#05070b";
 
   const audioLabel = (index: number): string => {
     const a = props.audios[index];
@@ -571,7 +557,6 @@ export default function WatchPlayer(props: Props) {
         onPointerLeave={handlePlayerPointerLeave}
         tabIndex={0}
       >
-        <div className={styles.stage} style={{ background: stageBg }} />
         <video
           ref={videoRef}
           className={styles.video}
@@ -611,40 +596,24 @@ export default function WatchPlayer(props: Props) {
         )}
 
         {buffering && !error && (
-          <div className={styles.buffering}>
-            <div className={styles.bufInner}>
-              <div className={styles.bufSpinner} />
-              <div className={styles.bufLabel}>
-                {props.service && <ChannelBadge service={props.service} size="sm" />}
-                {props.service
-                  ? t("watch.buffering.receiving", { name: props.service.name })
-                  : t("watch.buffering.receivingUnknown")}
-                <span className={styles.bufDots}>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </div>
-            </div>
+          <div className={styles.buffering} role="status">
+            <div className={styles.bufSpinner} />
+            <span>{t("watch.buffering.label")}</span>
           </div>
         )}
 
         {error && (
           <div className={styles.playerError} role="alert">
-            <div className={styles.errInner}>
-              <span className={styles.errIc}>
-                <Icon name="triangle-alert" size={32} />
-              </span>
-              <h3 className={styles.errTitle}>{error.title}</h3>
-              {error.description && <p className={styles.errText}>{error.description}</p>}
-              {error.code && <span className={styles.errCode}>{error.code}</span>}
-              {error.retryable && (
-                <button type="button" className={styles.errRetry} onClick={handleRetry}>
-                  <Icon name="refresh-cw" size={18} />
-                  {t("watch.error.retry")}
-                </button>
-              )}
-            </div>
+            <Icon name="triangle-alert" size={32} />
+            <b className={styles.errTitle}>{t("watch.error.title")}</b>
+            {error.description && <span className={styles.errText}>{error.description}</span>}
+            {error.code && <span className={styles.errCode}>{error.code}</span>}
+            {error.retryable && (
+              <button type="button" className={styles.errRetry} onClick={handleRetry}>
+                <Icon name="refresh-cw" size={16} />
+                {t("watch.error.retry")}
+              </button>
+            )}
           </div>
         )}
 

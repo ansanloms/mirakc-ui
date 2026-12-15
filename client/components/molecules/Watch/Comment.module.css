@@ -43,29 +43,29 @@
     overflow-wrap: anywhere;
   }
 
-  /* 映像上のオーバーレイ表示 (白文字 + 影)。次の PR でプレイヤーと一緒に作り直す */
+  /* 映像上のオーバーレイ表示 (白文字 + 影) */
   &.onVideo {
-    column-gap: 0.8rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 0.8rem;
-    font-size: 1.6rem;
+    column-gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-2);
+    font-size: var(--font-size-subheading);
 
     &.me {
-      background: rgb(255 255 255 / 13%);
+      background: color-mix(in srgb, var(--color-on-video) 13%, transparent);
     }
 
     .time {
       font-family: inherit;
-      color: rgb(255 255 255 / 50%);
+      color: color-mix(in srgb, var(--color-on-video) 50%, transparent);
     }
 
     /* 取得元ごとの色 (--source-color をインラインで注入) */
     .videoSource {
       display: inline-block;
-      margin-right: 0.4rem;
-      padding: 0 0.4rem;
-      border-radius: 0.4rem;
-      font-size: 0.9rem;
+      margin-right: var(--space-1);
+      padding: 0 var(--space-1);
+      border-radius: var(--radius-1);
+      font-size: var(--font-size-caption);
       font-weight: 800;
       letter-spacing: 0.03rem;
       line-height: 1.6;
@@ -75,14 +75,14 @@
     }
 
     .name {
-      font-size: 1.2rem;
+      font-size: var(--font-size-caption);
       filter: brightness(1.35) saturate(0.92);
-      text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+      text-shadow: 0 1px 3px color-mix(in srgb, var(--color-video-bg) 60%, transparent);
     }
 
     .text {
-      color: #fff;
-      text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
+      color: var(--color-on-video);
+      text-shadow: 0 1px 4px color-mix(in srgb, var(--color-video-bg) 70%, transparent);
     }
   }
 }
