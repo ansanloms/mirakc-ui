@@ -70,6 +70,9 @@ export default {
     volume: "音量",
     fullscreen: "フルスクリーン",
     exitFullscreen: "フルスクリーン解除",
+    pip: "ピクチャーインピクチャー",
+    exitPip: "タブに戻す",
+    pipActive: "ピクチャーインピクチャーで再生中",
   },
   error: {
     title: "映像を再生できません",

@@ -5,6 +5,11 @@
   flex-direction: column;
 }
 
+/* PiP では小窓の body へ移る。通常時は slot の中で .player の寸法を保つ。 */
+.host {
+  display: block;
+}
+
 .player {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -17,6 +22,16 @@
   --comments-width: min(34rem, 40%);
 
   &:fullscreen {
+    border-radius: 0;
+
+    --comments-width: min(38rem, 46%);
+  }
+
+  /* Picture-in-Picture の小窓いっぱいに広げる。 */
+  &.pip {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
     border-radius: 0;
 
     --comments-width: min(38rem, 46%);
@@ -366,6 +381,7 @@
   }
 }
 
+.pipNotice,
 .placeholder {
   aspect-ratio: 16 / 9;
   display: grid;
@@ -378,4 +394,9 @@
   @media (--mobile) {
     border-radius: 0;
   }
+}
+
+.pipNotice {
+  justify-items: center;
+  gap: var(--space-3);
 }

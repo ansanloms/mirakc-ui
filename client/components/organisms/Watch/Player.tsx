@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import { createPortal } from "react-dom";
 import type { components } from "../../../lib/api/schema.d.ts";
 import type { LiveComment } from "../../../lib/live-comment.ts";
 import { t } from "../../../locales/i18n.ts";
@@ -8,6 +9,11 @@ import Menu from "../../molecules/Menu.tsx";
 import CommentFeed from "./CommentFeed.tsx";
 import styles from "./Player.module.css";
 import { useAutoHideControls } from "./useAutoHideControls.ts";
+import {
+  getDocumentPictureInPicture,
+  usePictureInPicture,
+  type DocumentPictureInPictureLike,
+} from "./usePictureInPicture.ts";
 import { ignoreRejection, useStreamPlayer } from "./useStreamPlayer.ts";
 import { qualities, type Quality } from "../../../../server/lib/quality.ts";
 
@@ -78,6 +84,12 @@ type Props = {
    * 未対応の環境 (iOS Safari 等) では何もしない。テスト時は差し替える。
    */
   lockOrientation?: () => Promise<void>;
+
+  /**
+   * Document Picture-in-Picture API。既定はブラウザの `documentPictureInPicture`。
+   * null (未対応) なら PiP ボタンを出さない。テスト時は差し替える。
+   */
+  documentPictureInPicture?: DocumentPictureInPictureLike | null;
 };
 
 const defaultLockOrientation = async (): Promise<void> => {
@@ -104,6 +116,55 @@ export default function WatchPlayer(props: Props) {
   // 音声 / 画質のポップメニュー。
   const [menuOpen, setMenuOpen] = useState(false);
   const menuAnchorRef = useRef<HTMLButtonElement>(null);
+
+  // .player は portal で host に描き、PiP ではこの host ごと小窓へ移す。
+  // React の木は変わらないので、<video> と再生ライブラリの接続は張り直さない。
+  const [host] = useState(() => {
+    const el = document.createElement("div");
+    el.className = styles.host;
+    return el;
+  });
+  const hostRef = useRef(host);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const showPlaceholder = !props.streamUrl && !props.service;
+
+  const pip = usePictureInPicture({
+    api:
+      props.documentPictureInPicture === undefined
+        ? getDocumentPictureInPicture()
+        : props.documentPictureInPicture,
+    hostRef,
+    slotRef,
+    getSize: () => {
+      const rect = playerContainerRef.current?.getBoundingClientRect();
+      return {
+        width: Math.round(rect?.width || 640),
+        height: Math.round(rect?.height || 360),
+      };
+    },
+  });
+
+  // host を slot へ置く。PiP 中は小窓にあるので触らない。
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (slot && !pip.active && host.parentNode !== slot) {
+      slot.append(host);
+    }
+  });
+
+  // Menu は開いている間、その時点の document にリスナを付ける。host が別 document へ
+  // 移ると取り残されるので、出入りのたびに閉じる。
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pip.active]);
+
+  // ストリームが無くなって slot が消えるときは小窓も閉じる。
+  const { active: pipActive, exit: exitPip } = pip;
+  useEffect(() => {
+    if (showPlaceholder && pipActive) {
+      exitPip();
+    }
+  }, [showPlaceholder, pipActive, exitPip]);
 
   // React state → video element 同期 (一方向)
   useEffect(() => {
@@ -211,9 +272,20 @@ export default function WatchPlayer(props: Props) {
     }
   };
 
+  const handleTogglePip = () => {
+    if (pip.active) {
+      pip.exit();
+      return;
+    }
+    if (document.fullscreenElement) {
+      ignoreRejection(document.exitFullscreen());
+    }
+    void pip.enter();
+  };
+
   // 「チャンネルを選択してください」はストリームも選択中サービスも無いときだけ出す。
   // サービス選択済み (= streamUrl がまだ無いだけ) のときはプレイヤー面を見せる。
-  if (!props.streamUrl && !props.service) {
+  if (showPlaceholder) {
     return (
       <div className={styles.placeholder}>
         <p>{t("watch.selectService")}</p>
@@ -234,155 +306,164 @@ export default function WatchPlayer(props: Props) {
   };
   const audioOptions = props.audios.length > 0 ? props.audios.map((_, i) => i) : [0];
 
-  return (
-    <div className={styles.container}>
-      <div
-        ref={playerContainerRef}
-        className={`${styles.player} ${controlsVisible ? styles.controlsVisible : ""}`}
-        onPointerMove={revealControls}
-        onPointerLeave={handlePlayerPointerLeave}
-        tabIndex={0}
-      >
-        <video
-          ref={videoRef}
-          className={styles.video}
-          autoPlay
-          muted
-          disablePictureInPicture
-          onPointerDown={handleVideoPointerDown}
-        />
-        <div ref={captionContainerRef} className={styles.captionContainer} />
+  const player = (
+    <div
+      ref={playerContainerRef}
+      className={`${styles.player} ${controlsVisible ? styles.controlsVisible : ""} ${
+        pip.active ? styles.pip : ""
+      }`}
+      onPointerMove={revealControls}
+      onPointerLeave={handlePlayerPointerLeave}
+      tabIndex={0}
+    >
+      <video
+        ref={videoRef}
+        className={styles.video}
+        autoPlay
+        muted
+        disablePictureInPicture
+        onPointerDown={handleVideoPointerDown}
+      />
+      <div ref={captionContainerRef} className={styles.captionContainer} />
 
-        {props.comments !== undefined && (
-          <>
-            <div
-              className={`${styles.comments} ${commentsOpen ? styles.commentsOpen : ""}`}
-              aria-hidden={!commentsOpen}
-            >
-              <CommentFeed comments={props.comments} onVideo showSource />
-            </div>
+      {props.comments !== undefined && (
+        <>
+          <div
+            className={`${styles.comments} ${commentsOpen ? styles.commentsOpen : ""}`}
+            aria-hidden={!commentsOpen}
+          >
+            <CommentFeed comments={props.comments} onVideo showSource />
+          </div>
+          <button
+            type="button"
+            className={`${styles.commentsToggle} ${commentsOpen ? styles.commentsToggleOpen : ""}`}
+            onClick={() => setCommentsOpen((prev) => !prev)}
+            aria-label={commentsOpen ? t("watch.live.overlayHide") : t("watch.live.overlayShow")}
+            title={t("watch.tab.live")}
+          >
+            <span className={styles.commentsToggleIcon}>
+              <Icon name="chevron-right" size={20} />
+            </span>
+          </button>
+        </>
+      )}
+
+      {buffering && !error && (
+        <div className={styles.buffering} role="status">
+          <div className={styles.bufSpinner} />
+          <span>{t("watch.buffering.label")}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className={styles.playerError} role="alert">
+          <Icon name="triangle-alert" size={32} />
+          <b className={styles.errTitle}>{t("watch.error.title")}</b>
+          {error.description && <span className={styles.errText}>{error.description}</span>}
+          {error.code && <span className={styles.errCode}>{error.code}</span>}
+          {error.retryable && (
+            <button type="button" className={styles.errRetry} onClick={handleRetry}>
+              <Icon name="refresh-cw" size={16} />
+              {t("watch.error.retry")}
+            </button>
+          )}
+        </div>
+      )}
+
+      <div
+        className={styles.controls}
+        onPointerEnter={handleControlsPointerEnter}
+        onPointerLeave={handleControlsPointerLeave}
+      >
+        <div className={styles.ctrlRow}>
+          <div className={`${styles.group} ${styles.volumeGroup}`}>
             <button
               type="button"
-              className={`${styles.commentsToggle} ${
-                commentsOpen ? styles.commentsToggleOpen : ""
-              }`}
-              onClick={() => setCommentsOpen((prev) => !prev)}
-              aria-label={commentsOpen ? t("watch.live.overlayHide") : t("watch.live.overlayShow")}
-              title={t("watch.tab.live")}
+              className={styles.cbtn}
+              onClick={handleToggleMute}
+              aria-label={muted ? t("watch.player.unmute") : t("watch.player.mute")}
             >
-              <span className={styles.commentsToggleIcon}>
-                <Icon name="chevron-right" size={20} />
-              </span>
+              <Icon name={sliderValue === 0 ? "volume-x" : "volume-2"} size={22} />
             </button>
-          </>
-        )}
-
-        {buffering && !error && (
-          <div className={styles.buffering} role="status">
-            <div className={styles.bufSpinner} />
-            <span>{t("watch.buffering.label")}</span>
+            <input
+              type="range"
+              className={styles.volumeSlider}
+              min={0}
+              max={1}
+              step={0.01}
+              value={sliderValue}
+              onChange={handleVolumeInput}
+              aria-label={t("watch.player.volume")}
+            />
           </div>
-        )}
 
-        {error && (
-          <div className={styles.playerError} role="alert">
-            <Icon name="triangle-alert" size={32} />
-            <b className={styles.errTitle}>{t("watch.error.title")}</b>
-            {error.description && <span className={styles.errText}>{error.description}</span>}
-            {error.code && <span className={styles.errCode}>{error.code}</span>}
-            {error.retryable && (
-              <button type="button" className={styles.errRetry} onClick={handleRetry}>
-                <Icon name="refresh-cw" size={16} />
-                {t("watch.error.retry")}
-              </button>
-            )}
-          </div>
-        )}
+          <span className={styles.spacer} />
 
-        <div
-          className={styles.controls}
-          onPointerEnter={handleControlsPointerEnter}
-          onPointerLeave={handleControlsPointerLeave}
-        >
-          <div className={styles.ctrlRow}>
-            <div className={`${styles.group} ${styles.volumeGroup}`}>
+          <div className={styles.group}>
+            <button
+              type="button"
+              className={`${styles.cbtn} ${styles.cc} ${props.captionVisible ? styles.ccOn : ""}`}
+              onClick={props.onCaptionToggle}
+              aria-label={props.captionVisible ? t("watch.caption.hide") : t("watch.caption.show")}
+              aria-pressed={props.captionVisible}
+            >
+              <Icon name="captions" size={24} />
+            </button>
+
+            <div className={styles.menuWrap}>
               <button
+                ref={menuAnchorRef}
                 type="button"
-                className={styles.cbtn}
-                onClick={handleToggleMute}
-                aria-label={muted ? t("watch.player.unmute") : t("watch.player.mute")}
+                className={`${styles.cbtn} ${styles.txt}`}
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={t("watch.settings.label")}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
               >
-                <Icon name={sliderValue === 0 ? "volume-x" : "volume-2"} size={22} />
+                <Icon name="sliders-horizontal" size={22} />
+                {props.quality}
               </button>
-              <input
-                type="range"
-                className={styles.volumeSlider}
-                min={0}
-                max={1}
-                step={0.01}
-                value={sliderValue}
-                onChange={handleVolumeInput}
-                aria-label={t("watch.player.volume")}
+              <Menu
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+                label={t("watch.settings.label")}
+                placement="top"
+                align="end"
+                tone="video"
+                anchorRef={menuAnchorRef}
+                groups={[
+                  {
+                    label: t("watch.quality.label"),
+                    // qualities は低い順。メニューは高い順 (canvas と同じ) に並べる。
+                    options: [...qualities].reverse().map((q) => ({ value: q, label: q })),
+                    value: props.quality,
+                    onSelect: (value) => props.onQualityChange(value as Quality),
+                  },
+                  {
+                    label: t("watch.audio.label"),
+                    options: audioOptions.map((i) => ({
+                      value: String(i),
+                      label: audioLabel(i),
+                    })),
+                    value: String(props.audioTrackIndex),
+                    onSelect: (value) => props.onAudioTrackChange(Number(value)),
+                  },
+                ]}
               />
             </div>
 
-            <span className={styles.spacer} />
-
-            <div className={styles.group}>
+            {pip.supported && (
               <button
                 type="button"
-                className={`${styles.cbtn} ${styles.cc} ${props.captionVisible ? styles.ccOn : ""}`}
-                onClick={props.onCaptionToggle}
-                aria-label={
-                  props.captionVisible ? t("watch.caption.hide") : t("watch.caption.show")
-                }
-                aria-pressed={props.captionVisible}
+                className={styles.cbtn}
+                onClick={handleTogglePip}
+                aria-label={pip.active ? t("watch.player.exitPip") : t("watch.player.pip")}
               >
-                <Icon name="captions" size={24} />
+                <Icon name="picture-in-picture-2" size={22} />
               </button>
+            )}
 
-              <div className={styles.menuWrap}>
-                <button
-                  ref={menuAnchorRef}
-                  type="button"
-                  className={`${styles.cbtn} ${styles.txt}`}
-                  onClick={() => setMenuOpen((v) => !v)}
-                  aria-label={t("watch.settings.label")}
-                  aria-haspopup="menu"
-                  aria-expanded={menuOpen}
-                >
-                  <Icon name="sliders-horizontal" size={22} />
-                  {props.quality}
-                </button>
-                <Menu
-                  open={menuOpen}
-                  onClose={() => setMenuOpen(false)}
-                  label={t("watch.settings.label")}
-                  placement="top"
-                  align="end"
-                  tone="video"
-                  anchorRef={menuAnchorRef}
-                  groups={[
-                    {
-                      label: t("watch.quality.label"),
-                      // qualities は低い順。メニューは高い順 (canvas と同じ) に並べる。
-                      options: [...qualities].reverse().map((q) => ({ value: q, label: q })),
-                      value: props.quality,
-                      onSelect: (value) => props.onQualityChange(value as Quality),
-                    },
-                    {
-                      label: t("watch.audio.label"),
-                      options: audioOptions.map((i) => ({
-                        value: String(i),
-                        label: audioLabel(i),
-                      })),
-                      value: String(props.audioTrackIndex),
-                      onSelect: (value) => props.onAudioTrackChange(Number(value)),
-                    },
-                  ]}
-                />
-              </div>
-
+            {!pip.active && (
               <button
                 type="button"
                 className={styles.cbtn}
@@ -393,10 +474,25 @@ export default function WatchPlayer(props: Props) {
               >
                 <Icon name={isFullscreen ? "minimize" : "maximize"} size={22} />
               </button>
-            </div>
+            )}
           </div>
         </div>
       </div>
+    </div>
+  );
+
+  return (
+    <div className={styles.container}>
+      <div ref={slotRef} />
+      {pip.active && (
+        <div className={styles.pipNotice}>
+          <p>{t("watch.player.pipActive")}</p>
+          <button type="button" className={styles.errRetry} onClick={pip.exit}>
+            {t("watch.player.exitPip")}
+          </button>
+        </div>
+      )}
+      {createPortal(player, host)}
     </div>
   );
 }

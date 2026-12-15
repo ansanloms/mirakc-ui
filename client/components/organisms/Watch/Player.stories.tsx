@@ -116,6 +116,11 @@ export const Live: Story = {
   args: { streamUrl: "https://example.invalid/stream.ts" },
 };
 
+/** Picture-in-Picture 未対応の環境。PiP ボタンが出ない。 */
+export const WithoutPictureInPicture: Story = {
+  args: { streamUrl: "https://example.invalid/stream.ts", documentPictureInPicture: null },
+};
+
 /**
  * 実況コメントオーバーレイ付き。右端の開閉タブ (ホバーで表示) でコメントが
  * スライドインする。
