@@ -2,8 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import SearchTemplate from "./Search.tsx";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
 import { buildUpcoming } from "../../lib/keyword-preview.ts";
-import { groupByDay } from "../../lib/program-search.ts";
-import { buildRecordingSchedules, sampleServices } from "../../lib/fixtures.ts";
+import { groupByDay, searchPrograms } from "../../lib/program-search.ts";
+import {
+  buildRecordingSchedules,
+  DEMO_BASE_MS,
+  demoPrograms,
+  demoSchedules,
+  demoServices,
+  sampleServices,
+} from "../../lib/fixtures.ts";
 import { nowEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 
@@ -103,4 +110,22 @@ export const SheetOpen: Story = {
       />
     </SearchTemplate>
   ),
+};
+
+/**
+ * README スクリーンショット用 (架空の局・番組のみ)。固定基準時刻に揃えて、開いた時刻に依らず
+ * 常に同じ結果・同じ日の見出しになるようにする。
+ */
+export const Demo: Story = {
+  args: {
+    query: "ナイト",
+    services: demoServices,
+    schedules: demoSchedules,
+    currentEpochMs: DEMO_BASE_MS,
+    keywordLinkProps: { to: "/recordings/keywords/new", search: { keyword: "ナイト" } },
+    groups: groupByDay(
+      searchPrograms(buildUpcoming(demoPrograms, demoServices, DEMO_BASE_MS), "ナイト"),
+      DEMO_BASE_MS,
+    ),
+  },
 };
