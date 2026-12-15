@@ -68,9 +68,6 @@ export default {
         "client/components/organisms/Watch/Player.module.css",
         "client/components/organisms/Watch/TabPanel.module.css",
         "client/components/templates/KeywordRules.module.css",
-        "client/components/templates/LiveCommentSettings.module.css",
-        "client/components/templates/Notification.module.css",
-        "client/components/templates/Settings.module.css",
         "client/components/templates/Watch.module.css",
       ],
       rules: {

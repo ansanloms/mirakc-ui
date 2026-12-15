@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import LiveCommentSettingsTemplate from "./LiveCommentSettings.tsx";
-import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
-import { sampleChannelGroups } from "../../lib/fixtures.ts";
-import { renderWithRouter } from "../../lib/test-router.tsx";
-import { t } from "../../locales/i18n.ts";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import LiveCommentSection from "./LiveCommentSection.tsx";
+import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
+import { sampleChannelGroups } from "../../../lib/fixtures.ts";
+import { t } from "../../../locales/i18n.ts";
 
 function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapping {
   return {
@@ -17,10 +16,8 @@ function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapp
   };
 }
 
-async function setup(override: Partial<Parameters<typeof LiveCommentSettingsTemplate>[0]> = {}) {
+function setup(override: Partial<Parameters<typeof LiveCommentSection>[0]> = {}) {
   const props = {
-    status: "ready" as const,
-    onRetry: vi.fn(),
     // 選局番号順 (NHK総合 → Eテレ) で並ぶので、index 基準のアサートが崩れないようこの順で渡す。
     mappings: [
       mappingOf({ id: "b", channel: "27", enabled: false }),
@@ -33,27 +30,26 @@ async function setup(override: Partial<Parameters<typeof LiveCommentSettingsTemp
     onEdit: vi.fn(),
     onToggle: vi.fn(() => Promise.resolve()),
     onRemove: vi.fn(() => Promise.resolve()),
+    onToast: vi.fn(),
     ...override,
   };
-  const view = renderWithRouter(<LiveCommentSettingsTemplate {...props} />);
-  await screen.findByRole("link", { name: t("settings.title") });
-  return { ...view, props };
+  return { ...render(<LiveCommentSection {...props} />), props };
 }
 
-describe("LiveCommentSettings template", () => {
-  it("ヘッダに登録数・有効数の集計を出す", async () => {
-    await setup();
-    expect(screen.getByText(t("liveComment.head.summary", { total: 2, enabled: 1 }))).toBeTruthy();
+describe("LiveCommentSection", () => {
+  it("節の見出しを出す", () => {
+    setup();
+    expect(screen.getByRole("heading", { name: t("liveComment.title"), level: 2 })).toBeTruthy();
   });
 
-  it("各割り当てのカードを描画する (channel 名で解決)", async () => {
-    await setup();
+  it("各割り当てのカードを描画する (channel 名で解決)", () => {
+    setup();
     expect(screen.getByText("NHK総合")).toBeTruthy();
     expect(screen.getByText("Eテレ")).toBeTruthy();
   });
 
-  it("選局番号順で表示する", async () => {
-    await setup({
+  it("選局番号順で表示する", () => {
+    setup({
       mappings: [
         mappingOf({ id: "c", channel: "24" }), // テレビ朝日 (5)
         mappingOf({ id: "a", channel: "26" }), // Eテレ (2)
@@ -69,8 +65,8 @@ describe("LiveCommentSettings template", () => {
     ).toBeTruthy();
   });
 
-  it("サービスが引けない行は末尾に channel の昇順で置く", async () => {
-    await setup({
+  it("サービスが引けない行は末尾に channel の昇順で置く", () => {
+    setup({
       mappings: [
         mappingOf({ id: "x", channel: "99" }),
         mappingOf({ id: "y", channel: "98" }),
@@ -84,63 +80,53 @@ describe("LiveCommentSettings template", () => {
     expect(items[2].textContent).toContain("99");
   });
 
-  it("割り当てが無ければ空状態を出し、ヘッダの追加ボタンで onAdd が発火する", async () => {
-    const { props } = await setup({ mappings: [] });
+  it("割り当てが無ければ空状態を出し、追加ボタンで onAdd が発火する", () => {
+    const { props } = setup({ mappings: [] });
     expect(screen.getByText(t("liveComment.empty.title"))).toBeTruthy();
-    // 空の表示の中には追加ボタンを置かない (ヘッダの 1 つだけ)。
+    expect(screen.getByText(t("liveComment.empty.description"))).toBeTruthy();
+    // 空の表示の中には追加ボタンを置かない (一覧の下の 1 つだけ)。
     expect(screen.getAllByText(t("liveComment.add"))).toHaveLength(1);
     fireEvent.click(screen.getByText(t("liveComment.add")));
     expect(props.onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("空のときも地域の既定値の登録を出す", async () => {
-    await setup({ mappings: [] });
+  it("空のときも地域の既定値の登録を出す", () => {
+    setup({ mappings: [] });
     expect(screen.getByText(t("liveComment.defaults.button"))).toBeTruthy();
   });
 
-  it("loading は見出しを出して一覧を骨組みにし、追加ボタンと集計は出さない", async () => {
-    await setup({ status: "loading", mappings: undefined, channels: undefined });
-    expect(screen.getAllByText(t("liveComment.head.title")).length).toBeGreaterThan(0);
-    expect(screen.getByRole("status", { name: t("common.loading") })).toBeTruthy();
-    expect(screen.queryByText(t("liveComment.add"))).toBeNull();
-    expect(screen.queryByText(t("liveComment.empty.title"))).toBeNull();
+  it("地域の選択肢が無ければ既定値の登録を出さない", () => {
+    setup({ regions: [] });
+    expect(screen.queryByText(t("liveComment.defaults.button"))).toBeNull();
   });
 
-  it("error は取得失敗を出し、再試行で onRetry が発火する (空の表示は出さない)", async () => {
-    const { props } = await setup({ status: "error", mappings: undefined, channels: undefined });
-    expect(screen.getByRole("alert").textContent).toContain(t("liveComment.loadFailed"));
-    expect(screen.queryByText(t("liveComment.empty.title"))).toBeNull();
-    expect(screen.queryByText(t("liveComment.add"))).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: t("common.retry") }));
-    expect(props.onRetry).toHaveBeenCalledTimes(1);
-  });
-
-  it("追加ボタンで onAdd が発火する", async () => {
-    const { props } = await setup();
+  it("追加ボタンで onAdd が発火する", () => {
+    const { props } = setup();
     fireEvent.click(screen.getByText(t("liveComment.add")));
     expect(props.onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("デフォルト登録 (確認 → 実行) で onApplyDefaults に地域が渡る", async () => {
-    const { props } = await setup();
+  it("デフォルト登録 (確認 → 実行) で onApplyDefaults に地域が渡る", () => {
+    const { props } = setup();
     fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
     fireEvent.click(screen.getByText(t("liveComment.defaults.apply")));
     expect(props.onApplyDefaults).toHaveBeenCalledWith("kanto");
   });
 
-  it("編集ボタンで onEdit に割り当てが渡る", async () => {
-    const { props } = await setup();
+  it("編集ボタンで onEdit に割り当てが渡る", () => {
+    const { props } = setup();
     fireEvent.click(screen.getAllByLabelText(t("liveComment.card.edit"))[0]);
     expect(props.onEdit).toHaveBeenCalledWith(props.mappings[0]);
   });
 
-  it("トグル・削除が割り当て付きで発火し、成功のトーストが出る", async () => {
-    const { props } = await setup();
+  it("トグル・削除が割り当て付きで発火し、成功の onToast が呼ばれる", async () => {
+    const { props } = setup();
     fireEvent.click(screen.getAllByRole("switch")[0]);
     expect(props.onToggle).toHaveBeenCalledWith(props.mappings[0]);
     // 先頭 (b) は停止中だったので「有効にしました」。
-    expect(await screen.findByText(t("common.toast.enabled"))).toBeTruthy();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("common.toast.enabled"), "success"),
+    );
 
     fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
     fireEvent.click(
@@ -149,11 +135,13 @@ describe("LiveCommentSettings template", () => {
       }),
     );
     expect(props.onRemove).toHaveBeenCalledWith(props.mappings[0]);
-    expect(await screen.findByText(t("common.toast.removed"))).toBeTruthy();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("common.toast.removed"), "success"),
+    );
   });
 
-  it("ゴミ箱で確認のダイアログが出て、キャンセルでは onRemove を呼ばない", async () => {
-    const { props } = await setup();
+  it("ゴミ箱で確認のダイアログが出て、キャンセルでは onRemove を呼ばない", () => {
+    const { props } = setup();
     const dialog = screen.getByRole("dialog", { hidden: true }) as HTMLDialogElement;
     expect(dialog.open).toBe(false);
 
@@ -168,7 +156,7 @@ describe("LiveCommentSettings template", () => {
 
   it("確定を押して結果が返るまでは両方のボタンを無効にし、返ったら閉じる", async () => {
     let resolve: () => void = () => {};
-    const { props } = await setup({
+    const { props } = setup({
       onRemove: vi.fn(() => new Promise<void>((r) => (resolve = r))),
     });
     fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
@@ -183,24 +171,28 @@ describe("LiveCommentSettings template", () => {
     expect(dialog.open).toBe(true);
 
     resolve();
-    await screen.findByText(t("common.toast.removed"));
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("common.toast.removed"), "success"),
+    );
     await waitFor(() => expect(dialog.open).toBe(false));
   });
 
-  it("有効な割り当てを切り替えると「停止しました」が出る", async () => {
-    await setup();
+  it("有効な割り当てを切り替えると「停止しました」の onToast が呼ばれる", async () => {
+    const { props } = setup();
     fireEvent.click(screen.getAllByRole("switch")[1]);
-    expect(await screen.findByText(t("common.toast.disabled"))).toBeTruthy();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("common.toast.disabled"), "success"),
+    );
   });
 
-  it("切り替え・削除が失敗すると失敗のトーストが role=alert で出る", async () => {
-    await setup({
+  it("切り替え・削除が失敗すると失敗の onToast が呼ばれる", async () => {
+    const { props } = setup({
       onToggle: vi.fn(() => Promise.reject(new Error("ng"))),
       onRemove: vi.fn(() => Promise.reject(new Error("ng"))),
     });
     fireEvent.click(screen.getAllByRole("switch")[0]);
-    expect((await screen.findByRole("alert")).textContent).toContain(
-      t("common.toast.toggleFailed"),
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("common.toast.toggleFailed"), "error"),
     );
 
     fireEvent.click(screen.getAllByLabelText(t("liveComment.card.remove"))[0]);
@@ -209,18 +201,8 @@ describe("LiveCommentSettings template", () => {
         name: t("liveComment.card.remove"),
       }),
     );
-    expect(await screen.findByText(t("common.toast.removeFailed"))).toBeTruthy();
-  });
-
-  it("children (モーダル用スロット) を描画する", async () => {
-    await setup({ children: <div data-testid="modal-slot">modal</div> });
-    expect(screen.getByTestId("modal-slot")).toBeTruthy();
-  });
-
-  it("設定へ戻るリンクを描画する", async () => {
-    await setup();
-    expect(screen.getByRole("link", { name: t("settings.title") }).getAttribute("href")).toBe(
-      "/settings",
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("common.toast.removeFailed"), "error"),
     );
   });
 });

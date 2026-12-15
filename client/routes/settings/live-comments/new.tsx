@@ -13,7 +13,7 @@ export const Route = createFileRoute("/settings/live-comments/new")({
   component: NewLiveCommentMappingModal,
 });
 
-/** 実況コメント割り当ての新規登録モーダル。閉じる = 一覧へ戻る。 */
+/** 実況コメント割り当ての新規登録モーダル。閉じる = 設定のページへ戻る。 */
 function NewLiveCommentMappingModal() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -26,7 +26,7 @@ function NewLiveCommentMappingModal() {
     [channels.data, services.data],
   );
 
-  const close = () => navigate({ to: "/settings/live-comments" });
+  const close = () => navigate({ to: "/settings" });
 
   const add = useMutation({
     mutationFn: (input: LiveCommentMappingInput) => addLiveCommentMapping(input),

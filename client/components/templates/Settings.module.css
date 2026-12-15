@@ -1,144 +1,49 @@
 @import url("../../assets/styles/media.css");
 
-/* ---- ページ本体 ---- */
 .page {
   flex: 1 1 auto;
   overflow-y: auto;
 }
 
 .pageInner {
-  max-width: 62rem;
+  max-width: 104rem;
   margin: 0 auto;
-  padding: 3.6rem 2.4rem 8.8rem;
+  padding: var(--space-5) var(--space-6) 8.8rem;
+
+  /* 下の余白は、画面の下に出るトーストが末尾の操作に重ならないための分。 */
+  @media (--mobile) {
+    padding: var(--space-4) var(--space-4) 8rem;
+  }
 }
 
-.pageHead {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 2.4rem;
-}
-
-.pageTitle {
-  margin: 0;
-  font-size: 2.2rem;
-  font-weight: 700;
-  letter-spacing: 0.02rem;
-}
-
-.pageLead {
-  margin: 0;
-  font-size: 1.3rem;
-  color: var(--color-text-dim);
-  font-weight: 500;
-}
-
-/* ---- 表示 ---- */
-.display {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-
-.displayRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-3);
-  background-color: var(--color-surface);
-}
-
-.displayLabel {
-  font-size: var(--font-size-body);
-  font-weight: 600;
-}
-
-/* ---- ナビゲーションカード ---- */
-.grid {
+/* 左の列 = 表示・通知、右の列 = 実況コメント。上端を揃え、960px 未満は 1 列に積む。 */
+.columns {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.2rem;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-4) var(--space-6);
+
+  @media (--tablet) {
+    grid-template-columns: 1fr;
+  }
 }
 
-.card {
+.column {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: var(--space-3);
   min-width: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 1.6rem;
-  padding: 2rem;
-  color: var(--color-text);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.12s,
-    box-shadow 0.16s,
-    transform 0.16s;
-
-  &:hover {
-    border-color: var(--color-border-strong);
-    box-shadow: var(--shadow-dialog);
-    transform: translateY(-0.4rem);
-
-    & .cardArrow {
-      transform: translateX(0.4rem);
-      color: var(--color-accent);
-    }
-  }
 }
 
-.cardTop {
+/* 読み込み中の節。見出しと骨組みの間は、実際の節と揃える。 */
+.skeletonSection {
   display: flex;
-  align-items: center;
-  gap: 1.2rem;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-.cardIcon {
-  flex: 0 0 auto;
-  width: 4.4rem;
-  height: 4.4rem;
-  border-radius: 1.2rem;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: var(--color-accent);
-}
-
-.cardTitle {
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: 0.02rem;
-}
-
-.cardArrow {
-  margin-left: auto;
-  display: grid;
-  place-items: center;
-  color: var(--color-text-faint);
-  transition:
-    transform 0.16s,
-    color 0.16s;
-}
-
-.cardDesc {
-  font-size: 1.2rem;
-  color: var(--color-text-dim);
-  font-weight: 500;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-/* ---- mobile ---- */
-@media (--mobile) {
-  .pageInner {
-    padding: 2.4rem 1.2rem 8rem;
-  }
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }

@@ -20,8 +20,8 @@ type Props = {
 
 /**
  * デフォルト設定の一括登録コントロール。地域を select で選び、ボタン押下で
- * インライン確認 (現状の設定が上書きされる旨) を経て onApply を発火する。
- * 既存チャンネルは上書き、新規は追加、mirakc に無い channel は無視する
+ * インライン確認を経て onApply を発火する。既存の設定は残し、既定値は追加で登録する。
+ * mirakc に無い channel は無視する
  * (振り分けは呼び出し側 = route の planDefaultApply が行う)。
  */
 export default function DefaultsButton(props: Props) {

@@ -12,7 +12,7 @@ import { formatHm } from "../lib/datetime.ts";
  *
  * - `sources` イベント = サーバが購読できた取得元の一覧。空 = 実況非対応で
  *   EventSource を閉じる。複数あると各コメントに取得元バッジを出す (表示の
- *   出し分けのみ。取得元の有効/無効は設定画面 `/settings/live-comments` で行う)。
+ *   出し分けのみ。取得元の有効/無効は設定画面 `/settings` で行う)。
  * - コメント投稿は現状未対応 (受信専用)。
  */
 

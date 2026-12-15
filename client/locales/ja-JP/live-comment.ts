@@ -1,11 +1,10 @@
 export default {
-  title: "実況連携",
-  loadFailed: "実況コメントの対応を取得できません",
-  add: "チャンネルを追加",
+  title: "実況コメント",
+  add: "追加",
 
   // デフォルト設定の一括登録
   defaults: {
-    button: "デフォルト設定を登録",
+    button: "地域の既定値を追加",
     regionLabel: "地域",
     confirm: "既存の設定はそのまま、デフォルトを追加で登録します。",
     apply: "追加登録する",
@@ -28,14 +27,9 @@ export default {
     },
   },
 
-  head: {
-    title: "実況連携",
-    summary: "チャンネル {{total}} 件（有効 {{enabled}} 件）",
-  },
-
   empty: {
-    title: "割り当てがありません",
-    description: "チャンネルを追加して、ニコ生 / NX-Jikkyo の実況チャンネルを割り当てます。",
+    title: "対応はありません",
+    description: "局と取得元を対応させると、視聴画面に実況が出ます。",
   },
 
   card: {
