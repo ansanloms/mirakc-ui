@@ -1,6 +1,5 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
 import { $api } from "../lib/api/client.ts";
 import {
   addLiveCommentMapping,
@@ -10,16 +9,17 @@ import {
   updateLiveCommentMapping,
 } from "../lib/api/live-comment-settings.ts";
 import {
-  fetchNotificationSettings,
   type NotificationSettings,
   saveNotificationSettings,
   sendTestDiscord,
 } from "../lib/api/notification-settings.ts";
-import { buildChannelGroups } from "../lib/service.ts";
-import { resolvePageStatus } from "../lib/query-status.ts";
+import { liveCommentMappingsQuery, notificationSettingsQuery } from "../lib/api/queries.ts";
+import { refetchFailed, resolvePageStatus } from "../lib/query-status.ts";
 import { applyDefaultMappings } from "../lib/live-comment-defaults.ts";
 import { LIVE_COMMENT_DEFAULT_REGIONS } from "../assets/datas/live-comment-defaults.ts";
+import { useChannelGroups } from "../hooks/use-channel-groups.ts";
 import { useColorScheme } from "../hooks/use-color-scheme.ts";
+import { useDocumentTitle } from "../hooks/use-document-title.ts";
 import { t } from "../locales/i18n.ts";
 import SettingsTemplate from "../components/templates/Settings.tsx";
 
@@ -40,36 +40,27 @@ function SettingsPage() {
   const queryClient = useQueryClient();
   const [colorScheme, setColorScheme] = useColorScheme();
 
-  useEffect(() => {
-    document.title = t("settings.title");
-  }, []);
+  useDocumentTitle(t("settings.title"));
 
-  const notification = useQuery({
-    queryKey: ["notification-settings"],
-    queryFn: () => fetchNotificationSettings(),
-  });
-  const mappings = useQuery({
-    queryKey: ["live-comment-settings"],
-    queryFn: () => fetchLiveCommentMappings(),
-  });
+  const notification = useQuery(notificationSettingsQuery);
+  const mappings = useQuery(liveCommentMappingsQuery);
   const services = $api.useQuery("get", "/services");
   const channels = $api.useQuery("get", "/channels");
 
   // カードのバッジ・名前は channel 単位で表示する。配下サービスをフル解決する。
-  const channelGroups = useMemo(
-    () => buildChannelGroups(channels.data ?? [], services.data ?? []),
-    [channels.data, services.data],
-  );
+  const channelGroups = useChannelGroups(channels.data, services.data);
 
   const save = useMutation({
     mutationFn: (input: NotificationSettings) => saveNotificationSettings(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notification-settings"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: notificationSettingsQuery.queryKey }),
   });
   const testDiscord = useMutation({
     mutationFn: (target: { webhookUrl: string }) => sendTestDiscord(target),
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["live-comment-settings"] });
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: liveCommentMappingsQuery.queryKey });
 
   // 有効/停止トグル (全項目上書きの PUT)。
   const toggle = useMutation({
@@ -116,11 +107,7 @@ function SettingsPage() {
   const notificationStatus = resolvePageStatus([notification]);
   const liveCommentStatus = resolvePageStatus([mappings], [services, channels]);
   const retry = (queries: { isError: boolean; refetch: () => unknown }[]) => () => {
-    for (const query of queries) {
-      if (query.isError) {
-        void query.refetch();
-      }
-    }
+    refetchFailed(queries);
   };
 
   return (

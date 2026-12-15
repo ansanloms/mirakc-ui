@@ -1,16 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
-import { useShowToast } from "../../../hooks/use-toast.ts";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
-import {
-  fetchKeywordRules,
-  type KeywordRuleInput,
-  updateKeywordRule,
-} from "../../../lib/api/keyword-rules.ts";
-import { buildUpcoming } from "../../../lib/keyword-preview.ts";
-import { buildChannelGroups } from "../../../lib/service.ts";
+import { type KeywordRuleInput, updateKeywordRule } from "../../../lib/api/keyword-rules.ts";
+import { keywordRulesQuery } from "../../../lib/api/queries.ts";
+import { useChannelGroups } from "../../../hooks/use-channel-groups.ts";
+import { useSaveAndClose } from "../../../hooks/use-save-and-close.ts";
+import { useUpcoming } from "../../../hooks/use-upcoming.ts";
 import { useNow } from "../../../hooks/use-now.ts";
 import RuleFormModal from "../../../components/organisms/KeywordRules/RuleFormModal.tsx";
 
@@ -22,22 +19,14 @@ export const Route = createFileRoute("/recordings/keywords/$ruleId")({
 function EditKeywordRuleModal() {
   const { ruleId } = Route.useParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const show = useShowToast();
 
   const currentEpochMs = useNow(60_000);
-  const rules = useQuery({
-    queryKey: ["keyword-rules"],
-    queryFn: () => fetchKeywordRules(),
-  });
+  const rules = useQuery(keywordRulesQuery);
   const services = $api.useQuery("get", "/services");
   const channels = $api.useQuery("get", "/channels");
   const programs = $api.useQuery("get", "/programs");
 
-  const channelGroups = useMemo(
-    () => buildChannelGroups(channels.data ?? [], services.data ?? []),
-    [channels.data, services.data],
-  );
+  const channelGroups = useChannelGroups(channels.data, services.data);
 
   const rule = (rules.data ?? []).find((r) => r.id === ruleId);
 
@@ -50,20 +39,15 @@ function EditKeywordRuleModal() {
     }
   }, [rules.isPending, rule]);
 
-  const update = useMutation({
+  // 失敗では閉じず、入力を残す。文言はダイアログの中に出す (isError から決める)。
+  const update = useSaveAndClose({
     mutationFn: (input: KeywordRuleInput) => updateKeywordRule(ruleId, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["keyword-rules"] });
-      show(t("common.toast.saved"), "success");
-      close();
-    },
-    // 失敗では閉じず、入力を残す。文言はダイアログの中に出す (isError から決める)。
+    invalidateKey: keywordRulesQuery.queryKey,
+    successMessage: t("common.toast.saved"),
+    close,
   });
 
-  const upcoming = useMemo(
-    () => buildUpcoming(programs.data ?? [], services.data ?? [], currentEpochMs),
-    [programs.data, services.data, currentEpochMs],
-  );
+  const upcoming = useUpcoming(programs.data, services.data, currentEpochMs);
 
   if (rule === undefined) {
     return null;
