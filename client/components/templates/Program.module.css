@@ -39,7 +39,7 @@
   width: 24rem;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) 0.4rem 0;
+  padding: var(--space-3) var(--space-1) 0;
 
   @media (--mobile) {
     width: 16.8rem;
