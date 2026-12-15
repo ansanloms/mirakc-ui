@@ -47,6 +47,7 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev
 COPY --from=mirakc-ui-build /app/client/dist ./client/dist
 COPY server ./server
+COPY LICENSE ./LICENSE
 
 EXPOSE 8000
 
