@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { useForm } from "@tanstack/react-form";
 import * as v from "valibot";
 import {
@@ -24,6 +23,8 @@ import IconButton from "../../atoms/IconButton.tsx";
 import Input from "../../atoms/Input.tsx";
 import Select from "../../atoms/Select.tsx";
 import Field from "../../molecules/Field.tsx";
+import FieldGroup from "../../molecules/FieldGroup.tsx";
+import FormDialogFooter from "../../molecules/FormDialogFooter.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./MappingFormModal.module.css";
 
@@ -131,7 +132,6 @@ function channelOptions(channels: ChannelGroup[], selected: string) {
  */
 export default function MappingFormModal(props: Props) {
   const initial = props.initial;
-  const groupId = useId();
 
   const form = useForm({
     defaultValues: {
@@ -162,27 +162,17 @@ export default function MappingFormModal(props: Props) {
         },
       }}
       footer={
-        <div className={styles.footer}>
-          {props.error !== undefined && (
-            <p className={styles.saveError} role="alert">
-              {props.error}
-            </p>
+        <form.Subscribe selector={(s) => s.values}>
+          {(values) => (
+            <FormDialogFooter
+              cancelLabel={t("liveComment.modal.cancel")}
+              saveLabel={t("liveComment.modal.save")}
+              saveDisabled={!validate(values).valid || props.busy}
+              error={props.error}
+              onCancel={props.onClose}
+            />
           )}
-          <div className={styles.actions}>
-            <Button onClick={props.onClose}>{t("liveComment.modal.cancel")}</Button>
-            <form.Subscribe selector={(s) => s.values}>
-              {(values) => (
-                <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={!validate(values).valid || props.busy}
-                >
-                  {t("liveComment.modal.save")}
-                </Button>
-              )}
-            </form.Subscribe>
-          </div>
-        </div>
+        </form.Subscribe>
       }
     >
       <form.Field name="channel">
@@ -220,11 +210,7 @@ export default function MappingFormModal(props: Props) {
           });
 
           return (
-            <div className={styles.group} role="group" aria-labelledby={groupId}>
-              <span id={groupId} className={styles.label}>
-                {t("liveComment.modal.assignments")}
-              </span>
-
+            <FieldGroup label={t("liveComment.modal.assignments")}>
               {rows.map((row, index) => (
                 <div key={index} className={styles.row}>
                   <Select
@@ -275,7 +261,7 @@ export default function MappingFormModal(props: Props) {
                   {t("liveComment.modal.error.duplicate", { ids: duplicateIds.join(", ") })}
                 </p>
               )}
-            </div>
+            </FieldGroup>
           );
         }}
       </form.Field>
