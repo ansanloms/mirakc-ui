@@ -109,7 +109,7 @@ export default function ProgramTable(props: Props) {
         <div
           className={styles.body}
           style={{
-            gridTemplateColumns: `var(--time-col) repeat(${services.length}, minmax(0, 1fr))`,
+            gridTemplateColumns: `var(--time-col) repeat(${services.length}, var(--column-basis))`,
             gridTemplateRows: `repeat(${maxEnd}, minmax(var(--minute), auto))`,
           }}
         >

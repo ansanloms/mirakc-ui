@@ -25,13 +25,14 @@
 
 .skeletonColumn {
   display: flex;
-  flex: 1 0 16rem;
+  flex: none;
+  width: 24rem;
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-3) 0.4rem 0;
 
   @media (--mobile) {
-    flex-basis: 14.8rem;
+    width: 16.8rem;
   }
 }
 
