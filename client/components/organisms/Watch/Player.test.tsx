@@ -454,4 +454,78 @@ describe("WatchPlayer", () => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
   });
+
+  describe("Picture-in-Picture", () => {
+    // close() で pagehide を発火する、別 document を持つ偽の小窓。
+    function fakePip() {
+      const doc = document.implementation.createHTMLDocument("pip");
+      const target = new EventTarget();
+      const win = {
+        document: doc,
+        addEventListener: target.addEventListener.bind(target),
+        removeEventListener: target.removeEventListener.bind(target),
+        dispatchEvent: target.dispatchEvent.bind(target),
+        close: () => target.dispatchEvent(new Event("pagehide")),
+      } as unknown as Window;
+      return { doc, win, api: { requestWindow: vi.fn(async () => win) } };
+    }
+
+    it("documentPictureInPicture が null ならボタンを出さない", () => {
+      render(<WatchPlayer {...baseProps({ documentPictureInPicture: null })} />);
+      expect(screen.queryByRole("button", { name: t("watch.player.pip") })).toBeNull();
+    });
+
+    it("ボタンで .player が小窓へ移り、pagehide で戻る", async () => {
+      const { doc, win, api } = fakePip();
+      const onCaptionToggle = vi.fn();
+      const { container } = render(
+        <WatchPlayer {...baseProps({ documentPictureInPicture: api, onCaptionToggle })} />,
+      );
+      const player = container.querySelector(`.${styles.player}`) as HTMLElement;
+
+      fireEvent.click(screen.getByRole("button", { name: t("watch.player.pip") }));
+      await waitFor(() => expect(doc.body.contains(player)).toBe(true));
+      expect(container.contains(player)).toBe(false);
+      expect(screen.getByText(t("watch.player.pipActive"))).toBeTruthy();
+      expect(screen.queryByRole("button", { name: t("watch.player.fullscreen") })).toBeNull();
+
+      // portal のイベントは小窓へ移した後も届く。
+      // defaultView の無い document には fireEvent を使えないので、素の click() を使う。
+      act(() => {
+        (
+          doc.body.querySelector(`[aria-label="${t("watch.caption.hide")}"]`) as HTMLElement
+        ).click();
+      });
+      expect(onCaptionToggle).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        win.dispatchEvent(new Event("pagehide"));
+      });
+      expect(container.contains(player)).toBe(true);
+      expect(screen.queryByText(t("watch.player.pipActive"))).toBeNull();
+    });
+
+    it("小窓を閉じると、開いていたメニューも閉じる", async () => {
+      const { doc, win, api } = fakePip();
+      const { container } = render(
+        <WatchPlayer {...baseProps({ documentPictureInPicture: api })} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: t("watch.player.pip") }));
+      await screen.findByText(t("watch.player.pipActive"));
+
+      const trigger = doc.body.querySelector(
+        `[aria-label="${t("watch.settings.label")}"]`,
+      ) as HTMLElement;
+      act(() => trigger.click());
+      expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+      act(() => {
+        win.dispatchEvent(new Event("pagehide"));
+      });
+      const back = container.querySelector(
+        `[aria-label="${t("watch.settings.label")}"]`,
+      ) as HTMLElement;
+      expect(back.getAttribute("aria-expanded")).toBe("false");
+    });
+  });
 });
