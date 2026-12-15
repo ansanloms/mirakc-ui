@@ -54,6 +54,9 @@ export const SingleService: Story = {
   },
 };
 
+/** 局はあるが番組が 0 件。表の代わりに空の表示を出す。 */
+export const NoPrograms: Story = { args: { programs: [] } };
+
 /** 現在が表の範囲に無いときは、現在の線とチップを出さない。 */
 export const NoNow: Story = {
   args: { currentDate: zonedFromEpochMs(toMs + 60 * 60 * 1000) },
