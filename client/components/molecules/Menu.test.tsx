@@ -233,6 +233,93 @@ describe("Menu", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("別の document に移したメニューは、その document の Esc で閉じる", () => {
+    const otherDoc = document.implementation.createHTMLDocument();
+    const container = otherDoc.body.appendChild(otherDoc.createElement("div"));
+    const onClose = vi.fn();
+    const anchorRef = createRef<HTMLButtonElement>();
+    render(
+      <div>
+        <button type="button" ref={anchorRef}>
+          anchor
+        </button>
+        <Menu
+          open
+          onClose={onClose}
+          label="m"
+          options={options}
+          value="a"
+          onSelect={() => {}}
+          anchorRef={anchorRef}
+        />
+      </div>,
+      { container },
+    );
+    // createHTMLDocument には window が無く fireEvent が使えない。
+    otherDoc.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("別の document に移したメニューは、矢印キーでその document の項目間を移る", () => {
+    const otherDoc = document.implementation.createHTMLDocument();
+    const container = otherDoc.body.appendChild(otherDoc.createElement("div"));
+    const anchorRef = createRef<HTMLButtonElement>();
+    render(
+      <Menu
+        open
+        onClose={() => {}}
+        label="m"
+        options={options}
+        value="a"
+        onSelect={() => {}}
+        anchorRef={anchorRef}
+      />,
+      { container },
+    );
+    const items = container.querySelectorAll<HTMLElement>('[role="menuitemradio"]');
+    items[0].focus();
+    expect(otherDoc.activeElement).toBe(items[0]);
+    // createHTMLDocument には window が無く fireEvent が使えない。
+    container
+      .querySelector('[role="menu"]')
+      ?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(otherDoc.activeElement).toBe(items[1]);
+  });
+
+  describe("別 realm のノード", () => {
+    // happy-dom は Window 間でクラスを共有し、iframe も読み込めないため、別 realm の document を作れない。
+    // 小窓のノードで `instanceof Node` が偽になることだけを、Node の hasInstance の差し替えで模す。
+    const original = Object.getOwnPropertyDescriptor(Node, Symbol.hasInstance);
+    // testing-library の role 検索は instanceof を使うので、要素を引いた後に差し替える。
+    const foreign = () =>
+      Object.defineProperty(Node, Symbol.hasInstance, { value: () => false, configurable: true });
+    afterEach(() => {
+      if (original) {
+        Object.defineProperty(Node, Symbol.hasInstance, original);
+      } else {
+        delete (Node as unknown as Record<symbol, unknown>)[Symbol.hasInstance];
+      }
+    });
+
+    it("instanceof Node が偽でも、外側の押下で閉じる", () => {
+      const { props } = setup();
+      const outside = screen.getByText("outside");
+      foreign();
+      expect(document.body instanceof Node).toBe(false);
+      fireEvent.pointerDown(outside);
+      expect(props.onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("instanceof Node が偽でも、フォーカスが外へ出ると閉じる", () => {
+      const { props } = setup();
+      const item = screen.getByRole("menuitemradio", { name: "B" });
+      const outside = screen.getByText("outside");
+      foreign();
+      fireEvent.blur(item, { relatedTarget: outside });
+      expect(props.onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("groups", () => {
     const groups = [
       {
