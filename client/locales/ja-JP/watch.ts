@@ -1,6 +1,5 @@
 export default {
   title: "視聴",
-  watch: "視聴する",
   loading: "プレイヤーを準備しています",
   noProgram: "番組情報なし",
   selectService: "チャンネルを選択してください",
@@ -51,7 +50,6 @@ export default {
   },
 
   caption: {
-    label: "字幕",
     show: "字幕 ON",
     hide: "字幕 OFF",
   },
@@ -80,6 +78,5 @@ export default {
     retry: "再試行",
     mseNotSupported:
       "このブラウザは Media Source Extensions に対応していないため、再生できません。",
-    playback: "再生中にエラーが発生しました。",
   },
 };

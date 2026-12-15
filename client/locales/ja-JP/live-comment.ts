@@ -22,15 +22,11 @@ export default {
   source: {
     nicolive: {
       label: "ニコ生",
-      sub: "NDGR",
       tag: "ニコ生",
-      note: "ニコニコ生放送の番組に直接接続します。番組ページ URL の末尾 ID を入力します。",
     },
     "nx-jikkyo": {
       label: "NX-Jikkyo",
-      sub: "互換 API",
       tag: "NX",
-      note: "NX-Jikkyo (ニコニコ実況の後継互換サービス) から取得します。実況チャンネル番号を入力します。",
     },
   },
 
