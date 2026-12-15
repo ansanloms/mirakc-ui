@@ -57,7 +57,7 @@ export default function ScheduleRow(props: Props) {
         <>
           {!PLAIN_STATES.includes(state) && <RecordingStatusBadge state={state} />}
           {props.onCancel && (
-            <Button variant="quietDanger" size="sm" onClick={props.onCancel}>
+            <Button variant="quietDanger" onClick={props.onCancel}>
               {t("recordings.cancel")}
             </Button>
           )}
