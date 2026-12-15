@@ -22,7 +22,7 @@ type Props = {
 };
 
 /**
- * 番組詳細。番組表と予約の一覧が、親の枠の中に重ねて置く。programId から番組を引き、
+ * 番組詳細。番組表・検索・録画の一覧が、本体と同じ枠の中に並べて置く。programId から番組を引き、
  * 録画予約の追加と取り消しを行う。番組表に無い番組 (放送が終わった等) は、予約が持つ番組、次に fallbackPrograms で出す。
  */
 export default function ProgramDetail({ programId, onClose, fallbackPrograms }: Props) {

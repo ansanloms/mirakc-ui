@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen } from "@testing-library/react";
 import Program from "./Program.tsx";
 import { renderWithRouter } from "../../lib/test-router.tsx";
 import { nowZoned } from "../../lib/datetime.ts";
@@ -124,5 +125,82 @@ describe("Program template", () => {
     expect(onNow).toHaveBeenCalledTimes(1);
     expect(scroller!.scrollTop).toBe(0);
     expect(scroller!.scrollLeft).toBe(120);
+  });
+
+  describe("選んだ番組のセルを寄せる", () => {
+    const original = Element.prototype.scrollIntoView;
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+    });
+
+    // props を外から差し替えられる入れ物。route の再描画 (番組の再取得・URL の変化) を真似る。
+    let update: (next: Partial<Parameters<typeof Program>[0]>) => void = () => {};
+    function Harness(props: { initial: Partial<Parameters<typeof Program>[0]> }) {
+      const [extra, setExtra] = useState(props.initial);
+      update = (next) => setExtra((prev) => ({ ...prev, ...next }));
+      return (
+        <Program
+          status="ready"
+          onRetry={() => {}}
+          onNow={() => {}}
+          services={sampleServices}
+          programs={programs}
+          recordingSchedules={sampleSchedules}
+          targetDate={today}
+          currentDate={today}
+          setTargetDate={() => {}}
+          channelType="GR"
+          onChangeChannelType={() => {}}
+          onSelectProgram={() => {}}
+          {...extra}
+        />
+      );
+    }
+
+    function mount(initial: Partial<Parameters<typeof Program>[0]>) {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const view = renderWithRouter(<Harness initial={initial} />);
+      return { scrollIntoView, view };
+    }
+
+    const cellOf = (container: HTMLElement, id: number) =>
+      container.querySelector(`[data-program-id="${id}"]`);
+
+    it("選んだ番組のセルを nearest で 1 回だけ寄せる。同じ id の再描画では寄せ直さない", async () => {
+      const id = programs[0].id;
+      const { scrollIntoView, view } = mount({ selectedProgramId: id });
+      await screen.findByText("NHK総合");
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+      expect(scrollIntoView.mock.contexts[0]).toBe(cellOf(view.container, id));
+
+      act(() => update({ programs: [...programs] }));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it("閉じて開き直すと、もう一度寄せる", async () => {
+      const id = programs[0].id;
+      const { scrollIntoView } = mount({ selectedProgramId: id });
+      await screen.findByText("NHK総合");
+      act(() => update({ selectedProgramId: undefined }));
+      act(() => update({ selectedProgramId: id }));
+      expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    });
+
+    it("セルが無ければ寄せない", async () => {
+      const { scrollIntoView } = mount({ selectedProgramId: -1 });
+      await screen.findByText("NHK総合");
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("番組が後から届いたら、その時点で寄せる", async () => {
+      const id = programs[0].id;
+      const { scrollIntoView } = mount({ selectedProgramId: id, programs: [] });
+      await screen.findByText(t("program.channelType.GR"));
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      act(() => update({ programs }));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
   });
 });

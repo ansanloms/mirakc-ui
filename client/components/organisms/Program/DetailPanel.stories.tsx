@@ -31,11 +31,19 @@ const meta = {
   title: "organisms/Program/DetailPanel",
   parameters: { layout: "fullscreen" },
   component: ProgramDetailPanel,
-  // パネルは親の右端に付くので、位置の基準になる枠を用意する。
+  // パネルは親の flex の行の右の列に並ぶので、本体の代わりの要素を左に置いた枠を用意する。
   decorators: [
     withRouter,
     (Story) => (
-      <div style={{ position: "relative", height: "70rem", background: "var(--color-bg)" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          height: "70rem",
+          background: "var(--color-bg)",
+        }}
+      >
+        <div style={{ flex: "1 1 auto", minWidth: 0 }} />
         <Story />
       </div>
     ),

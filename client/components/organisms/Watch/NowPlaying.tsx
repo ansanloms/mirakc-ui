@@ -19,13 +19,10 @@ type Props = {
 
   /** 現在時刻 (epoch ms)。進み具合の計算に使う。 */
   now: number;
-
-  /** 番組情報を押したときに呼ぶ (番組詳細を開く)。 */
-  onOpenDetail?: () => void;
 };
 
 /** 視聴画面でプレイヤーの下に置く、放送中の番組の枠。 */
-export default function NowPlaying({ service, program, now, onOpenDetail }: Props) {
+export default function NowPlaying({ service, program, now }: Props) {
   // program.name からステータス記号 ([字] 等) を抽出し、表示名から除去する。
   const { name, marks } = useMemo(() => extractProgramMarks(program?.name), [program?.name]);
 
@@ -42,16 +39,9 @@ export default function NowPlaying({ service, program, now, onOpenDetail }: Prop
   }
 
   const progress = programProgress(program, now);
-  const title = (
-    <>
-      {name}
-      <ProgramMarks marks={marks} variant="title" />
-    </>
-  );
 
-  // 見出しの中のボタンを擬似要素で枠いっぱいに広げ、枠のどこを押しても開く。
   return (
-    <div className={`${styles.box} ${onOpenDetail ? styles.selectable : ""}`}>
+    <div className={styles.box}>
       <div className={styles.head}>
         <ChannelBadge service={service} size="xs" />
         <span className={styles.caption}>
@@ -63,18 +53,8 @@ export default function NowPlaying({ service, program, now, onOpenDetail }: Prop
         </span>
       </div>
       <h2 className={styles.title}>
-        {onOpenDetail ? (
-          <button
-            type="button"
-            className={styles.select}
-            title={t("watch.nowPlaying.open")}
-            onClick={onOpenDetail}
-          >
-            {title}
-          </button>
-        ) : (
-          title
-        )}
+        {name}
+        <ProgramMarks marks={marks} variant="title" />
       </h2>
       <div className={styles.bar} aria-hidden="true">
         <div className={styles.fill} style={{ width: `${progress * 100}%` }} />

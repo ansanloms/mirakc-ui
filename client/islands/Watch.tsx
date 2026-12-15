@@ -7,7 +7,6 @@ import type { ChannelType } from "../lib/service.ts";
 import { airingChannels, findAiring } from "../lib/watch-channels.ts";
 import { t } from "../locales/i18n.ts";
 import LoadingTemplate from "../components/templates/Loading.tsx";
-import ProgramDetail from "./ProgramDetail.tsx";
 import WatchTemplate from "../components/templates/Watch.tsx";
 import type { ChannelEntry } from "../components/organisms/Watch/SelectTab.tsx";
 import type { TabId } from "../components/organisms/Watch/TabPanel.tsx";
@@ -22,15 +21,6 @@ type Props = {
   audioTrackIndex: number;
   quality: Quality;
   captionVisible: boolean;
-
-  /** 開いている番組詳細の番組 id (URL の ?program=)。無ければ閉じている。 */
-  programDetailId?: number;
-
-  /** 放送中の番組の詳細を開く。引数はその番組の id。 */
-  onOpenProgramDetail: (programId: number) => void;
-
-  /** 番組詳細を閉じる。 */
-  onCloseProgramDetail: () => void;
 
   /** サービス選択操作のタイムスタンプ相当 (Player の unmute トリガ)。 */
   serviceSelectedAt: number;
@@ -105,9 +95,6 @@ export default function Watch(props: Props) {
       program={currentProgram}
       service={selectedService}
       now={now}
-      onOpenProgramDetail={
-        currentProgram ? () => props.onOpenProgramDetail(currentProgram.id) : undefined
-      }
       channelType={channelType}
       onChangeChannelType={setChannelType}
       channels={channels}
@@ -120,10 +107,6 @@ export default function Watch(props: Props) {
       liveSources={live.sources}
       onReconnectLive={live.reconnect}
       settingsLinkProps={{ to: "/settings" }}
-    >
-      {props.programDetailId !== undefined && (
-        <ProgramDetail programId={props.programDetailId} onClose={props.onCloseProgramDetail} />
-      )}
-    </WatchTemplate>
+    />
   );
 }

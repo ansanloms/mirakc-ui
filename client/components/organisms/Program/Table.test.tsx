@@ -42,6 +42,13 @@ describe("ProgramTable", () => {
     expect(screen.getByText("NHK総合")).toBeTruthy();
   });
 
+  it("番組のセルを包む要素に data-program-id を持つ", async () => {
+    const { container } = setup();
+    await screen.findByText("ニュース７");
+    const slot = container.querySelector(`[data-program-id="${programs[0].id}"]`);
+    expect(slot?.textContent).toContain(programs[0].name?.slice(0, 3) ?? "");
+  });
+
   it("局の見出しは視聴へのリンクで、aria-label に局名を持つ", async () => {
     setup();
     await screen.findByText("ニュース７");

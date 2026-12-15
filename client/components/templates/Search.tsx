@@ -64,7 +64,7 @@ type Props = {
   /** 「キーワード録画にする」の行き先。 */
   keywordLinkProps: LinkProps;
 
-  /** 重なり (番組詳細のパネル) 用のスロット。結果と同じ枠に入る。 */
+  /** 番組詳細のパネル用のスロット。結果と同じ枠の、右の列に入る。 */
   children?: ReactNode;
 };
 

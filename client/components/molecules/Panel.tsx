@@ -32,7 +32,7 @@ type Props = {
 };
 
 /**
- * 詳細を出す重なり。広い画面は親 (`position: relative`) の右端に付くパネルで、背後を操作できる。
+ * 詳細を出す部品。広い画面は親の flex の行の右の列になるパネルで、背後を操作できる。
  * 狭い画面は画面の下から出るシートで、native `<dialog>` に任せてモーダルになる。
  * 切り替えは画面幅で決まるので、呼び出し側が `modal` で渡す。
  */
@@ -103,7 +103,7 @@ function Aside(props: Props & { children: ReactNode }) {
     if (!active || !aside.contains(active)) {
       returnRef.current = active;
     }
-    aside.focus();
+    aside.focus({ preventScroll: true });
   }, [open, focusKey]);
 
   // 本当に閉じたとき (パネルが DOM から外れたとき) だけ、フォーカスが行き場を失っていれば元の要素へ戻す。
