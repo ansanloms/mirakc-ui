@@ -22,10 +22,8 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "info", label: t("watch.tab.info") },
 ];
 
-/** 番組視聴ページのタブパネル。3 タブの切り替えと下線インク・タブ内容を持つ。 */
+/** 番組視聴ページのタブパネル。3 タブの切り替えとタブ内容を持つ。 */
 export default function TabPanel(props: Props) {
-  const activeIndex = TABS.findIndex((tab) => tab.id === props.tab);
-
   return (
     <aside className={styles.panel}>
       <div className={styles.tabs}>
@@ -33,7 +31,8 @@ export default function TabPanel(props: Props) {
           <button
             key={tab.id}
             type="button"
-            className={`${styles.tab} ${props.tab === tab.id ? styles.active : ""}`}
+            className={styles.tab}
+            aria-current={props.tab === tab.id ? "true" : undefined}
             onClick={() => props.onChangeTab(tab.id)}
           >
             {tab.label}
@@ -42,13 +41,6 @@ export default function TabPanel(props: Props) {
             )}
           </button>
         ))}
-        <span
-          className={styles.ink}
-          style={{
-            left: `${activeIndex * (100 / TABS.length)}%`,
-            width: `${100 / TABS.length}%`,
-          }}
-        />
       </div>
       <div className={styles.body}>{props.children}</div>
     </aside>

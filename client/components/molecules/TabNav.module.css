@@ -3,6 +3,7 @@
   gap: var(--space-1);
 }
 
+/* TabPanel も composes で共有する。選択中は aria-current ("page" か "true")。 */
 .item {
   display: inline-flex;
   align-items: center;
@@ -22,7 +23,8 @@
     color: var(--color-text);
   }
 
-  &[aria-current="page"] {
+  &[aria-current="page"],
+  &[aria-current="true"] {
     border-bottom-color: var(--color-accent);
     color: var(--color-text);
   }

@@ -59,24 +59,26 @@ describe("TabPanel", () => {
     expect(onChangeTab).toHaveBeenCalledWith("live");
   });
 
-  it("tab prop でアクティブタブの aria/クラスが切り替わる (live アクティブ)", () => {
+  it("tab prop で選択中のタブだけが aria-current=true を持ち、描き直すと移る", () => {
     const { rerender } = render(
       <TabPanel tab="select" onChangeTab={() => {}}>
         <p />
       </TabPanel>,
     );
-    const liveBtn = screen.getByRole("button", { name: t("watch.tab.live") });
-    const selectBtn = screen.getByRole("button", {
-      name: t("watch.tab.select"),
-    });
-    const activeBefore = liveBtn.className;
+    const select = screen.getByRole("button", { name: t("watch.tab.select") });
+    const live = screen.getByRole("button", { name: t("watch.tab.live") });
+    const info = screen.getByRole("button", { name: t("watch.tab.info") });
+    expect(select.getAttribute("aria-current")).toBe("true");
+    expect(live.hasAttribute("aria-current")).toBe(false);
+    expect(info.hasAttribute("aria-current")).toBe(false);
+
     rerender(
       <TabPanel tab="live" onChangeTab={() => {}}>
         <p />
       </TabPanel>,
     );
-    // live タブのクラスが select アクティブ時と変わる (active クラス付与)。
-    expect(liveBtn.className).not.toBe(activeBefore);
-    expect(liveBtn.className).not.toBe(selectBtn.className);
+    expect(select.hasAttribute("aria-current")).toBe(false);
+    expect(live.getAttribute("aria-current")).toBe("true");
+    expect(info.hasAttribute("aria-current")).toBe(false);
   });
 });
