@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
 import type { components } from "../../../lib/api/schema.d.ts";
@@ -51,6 +52,9 @@ type Props = {
    * 読まず、データ源 (route) が注入する。
    */
   currentEpochMs: number;
+
+  /** パネル・シートの最前面に出す要素 (トースト等)。`Panel` の `overlay` へそのまま渡す。 */
+  overlay?: ReactNode;
 };
 
 /** 番組詳細。広い画面は右端のパネル、狭い画面は下からのシート。 */
@@ -118,6 +122,7 @@ export default function ProgramDetailPanel(props: Props) {
       onClose={props.onClose}
       label={t("program.detail.label")}
       modal={props.modal}
+      overlay={props.overlay}
       focusKey={program?.id}
       header={
         program &&

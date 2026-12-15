@@ -99,6 +99,12 @@ export default {
     reserve: "録画を予約",
     cancelReserve: "予約を取り消す",
     watch: "視聴",
+    toast: {
+      reserved: "録画を予約しました",
+      reserveFailed: "録画を予約できませんでした",
+      cancelled: "予約を取り消しました",
+      cancelFailed: "予約を取り消せませんでした",
+    },
   },
 
   duration: "{{min}}分",

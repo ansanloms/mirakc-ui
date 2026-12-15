@@ -27,6 +27,12 @@ type Props = {
   /** 本体。縦にあふれたら本体だけがスクロールする。 */
   children?: ReactNode;
 
+  /**
+   * 重なりの最前面に出したい要素 (トースト等)。シートでは `<dialog>` の外が inert で top layer の下になるため、
+   * 中 (本体の外) に描く。閉じている間は描かれないので、閉じた後も見せたい要素は呼び出し側が外に描く。
+   */
+  overlay?: ReactNode;
+
   /** 変わるたびに、パネルのときフォーカスをパネルへ移す。 */
   focusKey?: string | number;
 
@@ -85,6 +91,7 @@ function Sheet(props: Props & { children: ReactNode }) {
   return (
     <dialog ref={dialog.ref} className={styles.sheet} aria-label={props.label} {...dialog.handlers}>
       <div className={styles.frame}>{props.children}</div>
+      {props.overlay}
     </dialog>
   );
 }
@@ -205,6 +212,7 @@ function Aside(props: Props & { children: ReactNode }) {
       }}
     >
       <div className={styles.frame}>{props.children}</div>
+      {props.overlay}
     </aside>
   );
 }
