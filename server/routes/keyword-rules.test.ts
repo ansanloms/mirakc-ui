@@ -1,39 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fakeCollectionStore } from "./fake-store.ts";
 import { createKeywordRulesRoutes } from "./keyword-rules.ts";
 import type { KeywordRule, KeywordRuleInput } from "../lib/keyword-rules.ts";
 
 function fakeStore(initial: KeywordRule[] = []) {
-  const rules = [...initial];
-  return {
-    rules,
-    list: () => Promise.resolve([...rules]),
-    add: (input: KeywordRuleInput, now: number = 0) => {
-      const rule: KeywordRule = {
-        ...input,
-        id: `id-${rules.length}`,
-        createdAt: now,
-      };
-      rules.push(rule);
-      return Promise.resolve(rule);
-    },
-    update: (id: string, input: KeywordRuleInput) => {
-      const index = rules.findIndex((rule) => rule.id === id);
-      if (index < 0) {
-        return Promise.resolve(null);
-      }
-      rules[index] = { ...input, id, createdAt: rules[index].createdAt };
-      return Promise.resolve(rules[index]);
-    },
-    remove: (id: string) => {
-      const index = rules.findIndex((rule) => rule.id === id);
-      if (index < 0) {
-        return Promise.resolve(false);
-      }
-      rules.splice(index, 1);
-      return Promise.resolve(true);
-    },
-  };
+  return fakeCollectionStore<KeywordRule, KeywordRuleInput>(initial, {
+    build: (input, id, createdAt) => ({ ...input, id, createdAt }),
+    rebuild: (input, existing) => ({ ...input, id: existing.id, createdAt: existing.createdAt }),
+  });
 }
 
 function ruleOf(overrides: Partial<KeywordRule> = {}): KeywordRule {
@@ -78,7 +53,7 @@ test("POST /: ルールを追加して 201 を返す", async () => {
   assert.deepStrictEqual(body.channels, ["27"]);
   assert.deepStrictEqual(body.genres, [8]);
   assert.deepStrictEqual(body.enabled, true);
-  assert.deepStrictEqual(store.rules.length, 1);
+  assert.deepStrictEqual(store.records.length, 1);
 });
 
 test("POST /: 不正な入力は 400", async () => {
