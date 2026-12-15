@@ -1,6 +1,5 @@
 export default {
   title: "視聴",
-  loading: "プレイヤーを準備しています",
   noProgram: "番組情報なし",
   selectService: "チャンネルを選択してください",
 

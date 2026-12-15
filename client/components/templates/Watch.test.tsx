@@ -58,6 +58,31 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
 }
 
 describe("Watch template", () => {
+  it("loading の間は骨組みを出し、タブの中身 (局の一覧) は出さない", async () => {
+    const { container } = setup({ loading: true, channels: [] });
+    expect((await screen.findByRole("status")).textContent).toBe(t("watch.buffering.label"));
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(screen.getByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
+  });
+
+  it("loading の間もタブを押すと onChangeTab が呼ばれる", async () => {
+    const { onChangeTab } = setup({ loading: true, channels: [] });
+    fireEvent.click(await screen.findByRole("button", { name: t("watch.tab.live") }));
+    expect(onChangeTab).toHaveBeenCalledWith("live");
+  });
+
+  it("loading で tab=live でも骨組みを出し、選択中の印は実況に付く", async () => {
+    const { container } = setup({ loading: true, channels: [], tab: "live" });
+    expect((await screen.findByRole("status")).textContent).toBe(t("watch.buffering.label"));
+    expect(
+      screen.getByRole("button", { name: t("watch.tab.live") }).getAttribute("aria-current"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("button", { name: t("watch.tab.select") }).getAttribute("aria-current"),
+    ).toBeNull();
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
+
   it("右パネルのタブを 3 つ描画する", async () => {
     setup();
     expect(await screen.findByRole("button", { name: t("watch.tab.select") })).toBeTruthy();

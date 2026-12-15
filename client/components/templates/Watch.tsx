@@ -14,11 +14,16 @@ import type { ChannelEntry } from "../organisms/Watch/SelectTab.tsx";
 import LiveCommentTab from "../organisms/Watch/LiveCommentTab.tsx";
 import InfoTab from "../organisms/Watch/InfoTab.tsx";
 import NowPlaying from "../organisms/Watch/NowPlaying.tsx";
+import Skeleton from "../atoms/Skeleton.tsx";
+import { t } from "../../locales/i18n.ts";
 import styles from "./Watch.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
 type Program = components["schemas"]["MirakurunProgram"];
 type PlayerProps = ComponentProps<typeof WatchPlayer>;
+
+/** 読み込み中の右パネルに並べる骨組みの行数。 */
+const LOADING_ROWS = 6;
 
 type Props = Pick<
   PlayerProps,
@@ -32,6 +37,9 @@ type Props = Pick<
   | "onCaptionToggle"
   | "serviceSelectedAt"
 > & {
+  /** 局の一覧を取得中。true の間は、映像・番組情報・右パネルの位置を骨組みにする。 */
+  loading?: boolean;
+
   /** 視聴中の番組 / サービス。 */
   program?: Program;
   service?: Service;
@@ -64,6 +72,39 @@ type Props = Pick<
 /** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(3 タブ)。 */
 export default function Watch(props: Props) {
   const { program, service } = props;
+
+  if (props.loading) {
+    return (
+      <div className={styles.grid} aria-busy="true">
+        <main className={styles.main}>
+          <div className={styles.loadingPlayer} role="status">
+            <span aria-hidden="true" className={styles.spinner} />
+            <span>{t("watch.buffering.label")}</span>
+          </div>
+          <div className={styles.loadingInfo}>
+            <Skeleton width="40%" height="1.6rem" />
+            <Skeleton width="70%" height="2.8rem" />
+            <Skeleton height="0.4rem" />
+          </div>
+        </main>
+
+        <TabPanel tab={props.tab} onChangeTab={props.onChangeTab}>
+          <div className={styles.loadingList}>
+            {Array.from({ length: LOADING_ROWS }, (_, index) => (
+              <div key={index} className={styles.loadingRow}>
+                <Skeleton width="4rem" height="2.4rem" />
+                <div className={styles.loadingRowText}>
+                  <Skeleton width="35%" height="1.2rem" />
+                  <Skeleton width="80%" height="1.6rem" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </TabPanel>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.grid}>
       <main className={styles.main}>
