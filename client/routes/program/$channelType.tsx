@@ -1,6 +1,9 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
+import { fetchRecordingHistory } from "../../lib/api/recording-history.ts";
+import { mergeForProgramTable } from "../../lib/recording-schedules.ts";
 import {
   CHANNEL_TYPES,
   type ChannelType,
@@ -72,6 +75,13 @@ function ProgramLayout() {
 
   const { services, programs, recordingSchedules } = useProgramQueries();
 
+  // mirakc の録画の履歴。finished・failed は予約の一覧でなく履歴にある版がある。失敗・取得中は履歴なし。
+  const history = useQuery({
+    queryKey: ["get", "/recording/history"],
+    queryFn: () => fetchRecordingHistory(),
+  });
+  const schedulesWithHistory = mergeForProgramTable(recordingSchedules.data ?? [], history.data);
+
   // 日付変更は ?d= を更新する。レイアウトのパスへ戻す (詳細は閉じる)。
   const handleSetTargetDate = (date: Temporal.ZonedDateTime) => {
     navigate({
@@ -133,7 +143,7 @@ function ProgramLayout() {
       onNow={handleNow}
       services={services.data ?? []}
       programs={programs.data ?? []}
-      recordingSchedules={recordingSchedules.data ?? []}
+      recordingSchedules={schedulesWithHistory}
       targetDate={zonedFromEpochMs(targetMs)}
       setTargetDate={handleSetTargetDate}
       currentDate={currentDate}

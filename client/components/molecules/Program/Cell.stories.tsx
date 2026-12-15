@@ -76,6 +76,44 @@ export const LongTitle: Story = {
 
 export const Recording: Story = { args: { state: "recording" } };
 
+/** 予約の枠のまま、印を再予約中のバッジにする。 */
+export const Rescheduling: Story = { args: { state: "rescheduling" } };
+
+/** 枠は付けず、見出しの行の右端に録画済みのバッジを出す。 */
+export const Finished: Story = { args: { state: "finished" } };
+
+/** 枠は付けず、見出しの行の右端に失敗のバッジを出す。 */
+export const Failed: Story = { args: { state: "failed" } };
+
+/** 6 つの状態を並べる。狭い列 (16.8rem) でもバッジがはみ出さないことを見る。 */
+export const States: Story = {
+  decorators: [
+    (_Story, context) => (
+      <div style={{ display: "grid", gap: "0.8rem", gridTemplateColumns: "repeat(3, 16.8rem)" }}>
+        {(
+          ["scheduled", "tracking", "recording", "rescheduling", "finished", "failed"] as const
+        ).map((state) => (
+          <div
+            key={state}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              minHeight: "6rem",
+              background: "var(--color-surface)",
+            }}
+          >
+            <ProgramCell
+              {...context.args}
+              state={state}
+              program={{ ...context.args.program, duration: 20 * MINUTE_MS }}
+            />
+          </div>
+        ))}
+      </div>
+    ),
+  ],
+};
+
 /** 終わった番組。ジャンルの色をやめる。 */
 export const Past: Story = {
   args: { now: sampleProgram.startAt + 2 * 60 * MINUTE_MS },

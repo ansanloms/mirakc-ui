@@ -8,6 +8,7 @@ import { extractProgramMarks } from "../../../lib/program-status.ts";
 import { t } from "../../../locales/i18n.ts";
 import Badge from "../../atoms/Badge.tsx";
 import ProgramMarks from "../../atoms/ProgramMarks.tsx";
+import RecordingStatusBadge from "../../atoms/RecordingStatusBadge.tsx";
 import styles from "./Cell.module.css";
 
 type RecordingScheduleState = components["schemas"]["RecordingScheduleState"];
@@ -16,7 +17,7 @@ type Props = {
   /** 番組。 */
   program: components["schemas"]["MirakurunProgram"];
 
-  /** 録画予約の状態。予約と録画中だけ枠とバッジを出す。 */
+  /** 録画予約の状態。予約・録画中は枠とバッジ、再予約中・録画済み・失敗はバッジを出す。 */
   state?: RecordingScheduleState;
 
   /** 現在時刻 (epoch ms)。終わった番組の判定に使う。 */
@@ -42,7 +43,7 @@ const GENRE_CLASS: Record<GenreKey, string> = {
   other: styles.genreOther,
 };
 
-/** 予約か録画中か。録画済み・失敗は表に印を出さない。 */
+/** 枠の印。予約か録画中か。録画済み・失敗は枠を付けない (バッジだけ)。 */
 function markOf(state?: RecordingScheduleState): "reserved" | "recording" | undefined {
   switch (state) {
     case "scheduled":
@@ -62,8 +63,11 @@ export default function ProgramCell({ program, state, now, onSelect }: Props) {
   const mark = markOf(state);
   const past = program.startAt + program.duration <= now;
   const time = formatHm(program.startAt);
-  const suffix =
-    mark === "reserved"
+  const badgeState =
+    state === "rescheduling" || state === "finished" || state === "failed" ? state : undefined;
+  const suffix = badgeState
+    ? ` ${t(`program.recordingStatus.${badgeState}`)}`
+    : mark === "reserved"
       ? ` ${t("program.cell.reservedLabel")}`
       : mark === "recording"
         ? ` ${t("program.recordingStatus.recording")}`
@@ -84,12 +88,18 @@ export default function ProgramCell({ program, state, now, onSelect }: Props) {
         <span className={styles.head}>
           <span className={styles.time}>{time}</span>
           <ProgramMarks marks={marks} variant="grid" max={4} />
-          {mark && (
-            <Badge size="sm" variant={mark} className={styles.badge}>
-              {mark === "reserved"
-                ? t("program.cell.reserved")
-                : t("program.recordingStatus.recording")}
-            </Badge>
+          {badgeState ? (
+            <span className={styles.badge}>
+              <RecordingStatusBadge state={badgeState} size="sm" />
+            </span>
+          ) : (
+            mark && (
+              <Badge size="sm" variant={mark} className={styles.badge}>
+                {mark === "reserved"
+                  ? t("program.cell.reserved")
+                  : t("program.recordingStatus.recording")}
+              </Badge>
+            )
           )}
         </span>
         <span className={styles.title}>{name}</span>
