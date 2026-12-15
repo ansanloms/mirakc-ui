@@ -1,71 +1,99 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import LiveCommentTab from "./LiveCommentTab.tsx";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
-import { commentSourceTag } from "../../../lib/comment-source.ts";
+import { renderWithRouter } from "../../../lib/test-router.tsx";
 import { t } from "../../../locales/i18n.ts";
 
 const comments = sampleLiveComments;
-const others = sampleLiveComments[0]; // me=false
-const mine = sampleLiveComments[3]; // me=true
+
+function setup(overrides: Partial<Parameters<typeof LiveCommentTab>[0]> = {}) {
+  const onReconnect = vi.fn();
+  const result = renderWithRouter(
+    <LiveCommentTab
+      status="connected"
+      sources={["ニコ生", "NX-Jikkyo"]}
+      comments={comments}
+      onReconnect={onReconnect}
+      settingsLinkProps={{ to: "/settings" }}
+      {...overrides}
+    />,
+  );
+  return { onReconnect, ...result };
+}
 
 describe("LiveCommentTab", () => {
-  it("未接続かつコメント空のとき disconnected 案内を出す", () => {
-    render(<LiveCommentTab comments={[]} connected={false} onPost={() => {}} />);
-    expect(screen.getByText(t("watch.live.disconnected"))).toBeTruthy();
+  it("unconfigured は設定への案内だけを出し、状態の行を出さない", async () => {
+    setup({ status: "unconfigured", sources: [], comments: [] });
+    expect(await screen.findByText(t("watch.live.unconfigured.title"))).toBeTruthy();
+    expect(screen.getByText(t("watch.live.unconfigured.description"))).toBeTruthy();
+    expect(screen.getByRole("link", { name: t("watch.live.unconfigured.action") })).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("コメント配列が描画される (接続済み分岐)", () => {
-    render(<LiveCommentTab comments={comments} connected onPost={() => {}} />);
-    expect(screen.getByText(others.text)).toBeTruthy();
-    expect(screen.getByText(mine.text)).toBeTruthy();
-    // feed が出ているので disconnected 案内は無い。
-    expect(screen.queryByText(t("watch.live.disconnected"))).toBeNull();
+  it("idle は題だけを出し、状態の行とボタンを出さない", async () => {
+    setup({ status: "idle", sources: [], comments: [] });
+    expect(await screen.findByText(t("watch.live.idle.title"))).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("未接続でもコメントがあれば feed を描画する", () => {
-    render(<LiveCommentTab comments={comments} connected={false} onPost={() => {}} />);
-    expect(screen.getByText(others.text)).toBeTruthy();
-    expect(screen.queryByText(t("watch.live.disconnected"))).toBeNull();
+  it("failed は「接続できませんでした」と再接続のボタンを出し、押すと onReconnect を呼ぶ", async () => {
+    const { onReconnect } = setup({ status: "failed" });
+    expect((await screen.findByRole("status")).textContent).toBe(t("watch.live.status.failed"));
+    fireEvent.click(screen.getByRole("button", { name: t("watch.live.retry") }));
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(comments[0].text)).toBeTruthy();
   });
 
-  it("空文字では送信ボタンが disabled で onPost は呼ばれない", () => {
-    const onPost = vi.fn();
-    render(<LiveCommentTab comments={[]} connected onPost={onPost} />);
-    const button = screen.getByRole("button", { name: t("watch.live.send") });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.submit(button.closest("form")!);
-    expect(onPost).not.toHaveBeenCalled();
+  it("「設定を開く」は /settings へのリンク", async () => {
+    setup({ status: "unconfigured", sources: [], comments: [] });
+    const link = await screen.findByRole("link", { name: t("watch.live.unconfigured.action") });
+    expect(link.getAttribute("href")).toBe("/settings");
   });
 
-  it("onPost が無ければ入力欄を出さない (受信専用)", () => {
-    render(<LiveCommentTab comments={comments} connected />);
-    expect(screen.queryByPlaceholderText(t("watch.live.placeholder"))).toBeNull();
-    expect(screen.queryByRole("button", { name: t("watch.live.send") })).toBeNull();
-    // feed は通常どおり描画される。
-    expect(screen.getByText(others.text)).toBeTruthy();
+  it("connected は取得元を「・」でつないだ状態の行とコメントを出す", async () => {
+    setup();
+    expect((await screen.findByRole("status")).textContent).toBe(
+      t("watch.live.status.connected", { sources: "ニコ生・NX-Jikkyo" }),
+    );
+    expect(screen.getByText(comments[0].text)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("watch.live.reconnect") })).toBeNull();
   });
 
-  it("取得元が複数なら各コメントに取得元バッジを出す", () => {
-    render(<LiveCommentTab comments={comments} connected sources={["nicolive", "nx-jikkyo"]} />);
-    // nx-jikkyo のコメント (2 件) に取得元タグが付く。
-    expect(screen.getAllByText(commentSourceTag("nx-jikkyo")).length).toBe(2);
+  it("connecting は「接続しています」を出す", async () => {
+    setup({ status: "connecting", sources: [], comments: [] });
+    expect((await screen.findByRole("status")).textContent).toBe(t("watch.live.status.connecting"));
   });
 
-  it("取得元が 1 つなら取得元バッジを出さない", () => {
-    render(<LiveCommentTab comments={comments} connected sources={["nicolive"]} />);
-    expect(screen.queryByText(commentSourceTag("nx-jikkyo"))).toBeNull();
+  it("disconnected は状態の行に再接続のボタンを出し、押すと onReconnect を呼ぶ", async () => {
+    const { onReconnect } = setup({ status: "disconnected" });
+    expect((await screen.findByRole("status")).textContent).toBe(
+      t("watch.live.status.disconnected"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: t("watch.live.reconnect") }));
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+    // 届いているコメントは残す。
+    expect(screen.getByText(comments[0].text)).toBeTruthy();
   });
 
-  it("入力して submit すると onPost が trim 済み本文で発火する", () => {
-    const onPost = vi.fn();
-    render(<LiveCommentTab comments={[]} connected onPost={onPost} />);
-    const input = screen.getByPlaceholderText(t("watch.live.placeholder"));
-    fireEvent.change(input, { target: { value: "  やあ  " } });
-    fireEvent.submit(input.closest("form")!);
-    expect(onPost).toHaveBeenCalledTimes(1);
-    expect(onPost).toHaveBeenCalledWith("やあ");
-    // 送信後は入力がクリアされる。
-    expect((input as HTMLInputElement).value).toBe("");
+  it("コメントが 0 件なら状態の行の下に案内を出す", async () => {
+    setup({ comments: [] });
+    expect(await screen.findByText(t("watch.live.empty.title"))).toBeTruthy();
+    expect(screen.getByText(t("watch.live.empty.description"))).toBeTruthy();
+    expect(screen.getByRole("status")).toBeTruthy();
+  });
+
+  it("コメントがあれば 0 件の案内を出さない", async () => {
+    setup();
+    await screen.findByText(comments[0].text);
+    expect(screen.queryByText(t("watch.live.empty.title"))).toBeNull();
+  });
+
+  it("取得元が 1 つでも各コメントに取得元バッジを出す", async () => {
+    setup({ sources: ["ニコ生"], comments: [comments[0]] });
+    await screen.findByText(comments[0].text);
+    expect(screen.getByText("ニコ生")).toBeTruthy();
   });
 });

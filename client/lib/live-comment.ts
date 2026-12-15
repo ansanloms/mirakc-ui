@@ -12,6 +12,8 @@ export type LiveComment = {
   colorHue: number;
   /** 本文。 */
   text: string;
+  /** 投稿時刻 (epoch ms)。再送の重複の判定に使う。 */
+  at: number;
   /** 表示時刻 (HH:mm)。 */
   time: string;
   /** 自分の投稿か。 */

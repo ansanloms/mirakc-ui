@@ -9,7 +9,7 @@ import Watch from "./Watch.tsx";
 import type { ChannelEntry } from "../organisms/Watch/SelectTab.tsx";
 import { renderWithRouter } from "../../lib/test-router.tsx";
 import { t } from "../../locales/i18n.ts";
-import { samplePrograms, sampleServices } from "../../lib/fixtures.ts";
+import { sampleLiveComments, samplePrograms, sampleServices } from "../../lib/fixtures.ts";
 
 // Watch template は WatchPlayer に loadMpegts/loadAribb24 を素通ししない。
 // そのため streamUrl を未指定にして Player を placeholder 経路で描画し、
@@ -47,9 +47,10 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
       tab="select"
       onChangeTab={onChangeTab}
       comments={[]}
-      liveConnected={false}
+      liveStatus="unconfigured"
       liveSources={[]}
-      onPostComment={() => {}}
+      onReconnectLive={() => {}}
+      settingsLinkProps={{ to: "/settings" }}
       {...overrides}
     />,
   );
@@ -107,5 +108,17 @@ describe("Watch template", () => {
     const { onChangeTab } = setup();
     fireEvent.click(await screen.findByRole("button", { name: t("watch.tab.live") }));
     expect(onChangeTab).toHaveBeenCalledWith("live");
+  });
+
+  it("局が未選択 (idle) なら実況のタブに件数を出さない", async () => {
+    setup({ liveStatus: "idle", comments: sampleLiveComments });
+    const tab = await screen.findByRole("button", { name: new RegExp(t("watch.tab.live")) });
+    expect(tab.textContent).not.toContain(String(sampleLiveComments.length));
+  });
+
+  it("接続中 (connected) なら実況のタブに件数を出す", async () => {
+    setup({ liveStatus: "connected", comments: sampleLiveComments });
+    const tab = await screen.findByRole("button", { name: new RegExp(t("watch.tab.live")) });
+    expect(tab.textContent).toContain(String(sampleLiveComments.length));
   });
 });
