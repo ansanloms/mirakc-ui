@@ -27,6 +27,11 @@
   }
 }
 
+/* 切り替えは内容の幅に留める (縦並びの伸ばしで広がらせない)。 */
+.filter {
+  align-self: flex-start;
+}
+
 .summary {
   margin: 0;
   color: var(--color-text-dim);

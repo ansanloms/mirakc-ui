@@ -2,13 +2,14 @@ import { type ReactNode, useMemo } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import type { components } from "../../lib/api/schema.d.ts";
 import { formatMonthDayWeekday, isSameZonedDay, zonedFromEpochMs } from "../../lib/datetime.ts";
-import type { DayGroup } from "../../lib/program-search.ts";
+import type { DayGroup, ScheduleDayGroup, SearchFilter } from "../../lib/program-search.ts";
 import { serviceOfProgram } from "../../lib/service.ts";
 import { t } from "../../locales/i18n.ts";
 import Button from "../atoms/Button.tsx";
 import { buttonClassName } from "../atoms/buttonClassName.ts";
 import Icon from "../atoms/Icon.tsx";
 import SectionTitle from "../atoms/SectionTitle.tsx";
+import Segmented from "../atoms/Segmented.tsx";
 import Skeleton from "../atoms/Skeleton.tsx";
 import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
@@ -30,8 +31,23 @@ type Props = {
   /** 検索語 (URL の ?q=)。空なら status に関わらず、入力を促す表示を出す。 */
   query: string;
 
-  /** 一致した番組を日ごとにまとめたもの。ready のときに渡す。 */
+  /** 切り替えの選択 (URL の ?filter=)。 */
+  filter: SearchFilter;
+
+  /** 切り替えを選び直す。 */
+  onFilterChange: (filter: SearchFilter) => void;
+
+  /** 「すべて」の件数。出さないとき (検索語が空・取得前) は渡さない。 */
+  allCount?: number;
+
+  /** 「録画予約」の件数 (検索語で絞った後)。取得前は渡さない。 */
+  reservedCount?: number;
+
+  /** 「すべて」で一致した番組を日ごとにまとめたもの。ready のときに渡す。 */
   groups: DayGroup[];
+
+  /** 「録画予約」の予約を、番組の開始の日ごと (新しい順) にまとめたもの。ready のときに渡す。 */
+  reservedGroups: ScheduleDayGroup[];
 
   /** 局名とバッジの解決に使う局の一覧。 */
   services: Service[];
@@ -52,14 +68,24 @@ type Props = {
   children?: ReactNode;
 };
 
+/** 切り替えの項目名に件数を添える。件数が無ければ項目名だけ。 */
+function withCount(label: string, count: number | undefined): string {
+  return count === undefined ? label : `${label} ${count}`;
+}
+
 /**
- * 検索のページ。検索語に一致する、今後 7 日の番組を日ごとの節に分けて並べる。行を押すと番組詳細が
- * 開く (`children` に route が流し込む)。一致が無いときと一覧の末尾には、同じ検索語でキーワード録画を
- * 作るリンクを出す。
+ * 検索のページ。「すべて」は検索語に一致する、今後 7 日の番組を日ごとの節に分けて並べる。一致が無い
+ * ときと一覧の末尾には、同じ検索語でキーワード録画を作るリンクを出す。「録画予約」は予約を開始の
+ * 新しい順に、同じ日ごとの節で並べる。行を押すと番組詳細が開く (`children` に route が流し込む)。
  */
 export default function Search(props: Props) {
   const query = props.query.trim();
+  const reserved = props.filter === "reserved";
   const count = props.groups.reduce((sum, group) => sum + group.programs.length, 0);
+  const reservedTotal = props.reservedGroups.reduce(
+    (sum, group) => sum + group.schedules.length,
+    0,
+  );
   const scheduleByProgram = useMemo(
     () => new Map(props.schedules.map((schedule) => [schedule.program.id, schedule])),
     [props.schedules],
@@ -76,8 +102,13 @@ export default function Search(props: Props) {
     </Link>
   );
 
+  const dayHeading = (dayEpochMs: number) =>
+    isSameZonedDay(zonedFromEpochMs(dayEpochMs), now)
+      ? t("search.today")
+      : formatMonthDayWeekday(dayEpochMs);
+
   let body: ReactNode;
-  if (query === "") {
+  if (!reserved && query === "") {
     body = <State title={t("search.prompt.title")} description={t("search.prompt.description")} />;
   } else if (props.status === "loading") {
     body = (
@@ -99,6 +130,36 @@ export default function Search(props: Props) {
         }
       />
     );
+  } else if (reserved && reservedTotal === 0) {
+    body =
+      query === "" ? (
+        <State
+          title={t("search.reserved.empty.title")}
+          description={t("search.reserved.empty.description")}
+        />
+      ) : (
+        <State
+          title={t("search.reserved.noResults.title", { query })}
+          description={t("search.reserved.noResults.description")}
+        />
+      );
+  } else if (reserved) {
+    body = props.reservedGroups.map((group) => (
+      <section key={group.dayEpochMs} className={styles.section}>
+        <SectionTitle as="h3">{dayHeading(group.dayEpochMs)}</SectionTitle>
+        <List>
+          {group.schedules.map((schedule) => (
+            <SearchResultRow
+              key={schedule.program.id}
+              program={schedule.program}
+              service={serviceOfProgram(props.services, schedule.program)}
+              schedule={schedule}
+              onSelect={() => props.onSelect(schedule.program)}
+            />
+          ))}
+        </List>
+      </section>
+    ));
   } else if (count === 0) {
     body = (
       <State
@@ -115,11 +176,7 @@ export default function Search(props: Props) {
         </p>
         {props.groups.map((group) => (
           <section key={group.dayEpochMs} className={styles.section}>
-            <SectionTitle as="h3">
-              {isSameZonedDay(zonedFromEpochMs(group.dayEpochMs), now)
-                ? t("search.today")
-                : formatMonthDayWeekday(group.dayEpochMs)}
-            </SectionTitle>
+            <SectionTitle as="h3">{dayHeading(group.dayEpochMs)}</SectionTitle>
             <List>
               {group.programs.map((program) => (
                 <SearchResultRow
@@ -141,7 +198,22 @@ export default function Search(props: Props) {
   return (
     <div className={styles.frame}>
       <main className={styles.page}>
-        <div className={styles.pageInner}>{body}</div>
+        <div className={styles.pageInner}>
+          <Segmented
+            label={t("search.filter.label")}
+            className={styles.filter}
+            options={[
+              { value: "all", label: withCount(t("search.filter.all"), props.allCount) },
+              {
+                value: "reserved",
+                label: withCount(t("search.filter.reserved"), props.reservedCount),
+              },
+            ]}
+            value={props.filter}
+            onChange={props.onFilterChange}
+          />
+          {body}
+        </div>
       </main>
       {props.children}
     </div>
