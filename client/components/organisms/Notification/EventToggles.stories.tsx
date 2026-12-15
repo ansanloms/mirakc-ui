@@ -34,3 +34,20 @@ export const AllOff: Story = {
     },
   },
 };
+
+/** 保存済みの URL が空。スイッチは無効で、注記を出す。 */
+export const UrlMissing: Story = {
+  args: {
+    urlMissing: true,
+    values: {
+      onSchedule: false,
+      onStart: false,
+      onEnd: false,
+      onFail: false,
+      onRemove: false,
+    },
+  },
+};
+
+/** スイッチの保存中。 */
+export const Saving: Story = { args: { disabled: true } };

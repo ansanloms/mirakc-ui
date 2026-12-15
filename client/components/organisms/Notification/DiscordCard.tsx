@@ -20,11 +20,15 @@ type Props = {
   /** テスト送信中。 */
   testing: boolean;
 
+  /** 「保存」ボタンの活性 (下書きが保存済みと違い、検証を通り、保存中でないとき)。 */
+  saveEnabled: boolean;
+
   onChangeWebhookUrl: (url: string) => void;
   onTest: () => void;
+  onSave: () => void;
 };
 
-/** Discord 送信先カード。Incoming Webhook URL とテスト送信。 */
+/** Discord 送信先カード。Incoming Webhook URL と、テスト送信・保存のボタン。 */
 export default function DiscordCard(props: Props) {
   return (
     <section>
@@ -58,6 +62,9 @@ export default function DiscordCard(props: Props) {
           <Button disabled={!props.testEnabled || props.testing} onClick={props.onTest}>
             <Icon name={props.testing ? "loader-circle" : "send"} size={16} spin={props.testing} />
             {t("notification.discord.test")}
+          </Button>
+          <Button variant="primary" disabled={!props.saveEnabled} onClick={props.onSave}>
+            {t("notification.save")}
           </Button>
         </div>
       </Card>

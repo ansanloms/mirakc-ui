@@ -35,9 +35,9 @@ export default {
       },
     },
     none: "すべてオフの場合、通知は送信されません。",
+    needUrl: "Webhook URL を保存すると切り替えられます",
   },
-  save: "保存する",
-  dirty: "未保存の変更があります",
+  save: "保存",
   toast: {
     saved: "通知設定を保存しました",
     saveFailed: "通知設定の保存に失敗しました",
