@@ -3,7 +3,7 @@ import type { components } from "../lib/api/schema.d.ts";
 import { $api } from "../lib/api/client.ts";
 import { useLiveComments } from "../hooks/use-live-comments.ts";
 import { useNow } from "../hooks/use-now.ts";
-import type { ChannelType } from "../lib/service.ts";
+import { type ChannelType, DEFAULT_CHANNEL_TYPE } from "../lib/service.ts";
 import { airingChannels, findAiring } from "../lib/watch-channels.ts";
 import { t } from "../locales/i18n.ts";
 import LoadingTemplate from "../components/templates/Loading.tsx";
@@ -38,7 +38,7 @@ type Props = {
 export default function Watch(props: Props) {
   const services = $api.useQuery("get", "/services");
   const programs = $api.useQuery("get", "/programs");
-  const [channelType, setChannelType] = useState<ChannelType>("GR");
+  const [channelType, setChannelType] = useState<ChannelType>(DEFAULT_CHANNEL_TYPE);
   const [tab, setTab] = useState<TabId>("select");
 
   const allServices = services.data ?? [];
