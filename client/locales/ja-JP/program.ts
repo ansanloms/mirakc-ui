@@ -9,12 +9,12 @@ export default {
   },
 
   // 録画スケジュールの状態 (RecordingScheduleState) ごとの文言。
-  // scheduled/tracking, rescheduling/failed は同じ文言になるが重複を許容する。
+  // scheduled/tracking は同じ文言になるが重複を許容する。
   recordingStatus: {
     scheduled: "録画予約",
     tracking: "録画予約",
     recording: "録画中",
-    rescheduling: "録画失敗",
+    rescheduling: "再予約中",
     finished: "録画済",
     failed: "録画失敗",
   },
