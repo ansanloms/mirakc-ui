@@ -23,6 +23,7 @@ export default {
     },
   },
   loadFailed: "検索結果を取得できません",
+  loadFailedDescription: "mirakc に接続できませんでした。mirakc が動いているか確かめてください。",
   noResults: {
     title: "「{{query}}」に一致する番組はありません",
     description: "今後 7 日の番組表を探しました。",

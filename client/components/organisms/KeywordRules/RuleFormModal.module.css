@@ -1,60 +1,7 @@
-@import url("../../../assets/styles/media.css");
-
-/* チャンネル・ジャンル・期間の欄。Field は入力 1 つ用なので、同じ見た目で自前に組む。 */
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.fieldHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: var(--control-height-sm);
-}
-
-.label {
-  font-size: var(--font-size-body);
-  font-weight: 600;
-}
-
-.hint,
 .error {
   margin: 0;
   font-size: var(--font-size-caption);
   line-height: 1.6rem;
-  color: var(--color-text-dim);
-}
-
-.error {
-  color: var(--color-now);
-}
-
-/* 足。失敗の文言を、ボタンの上に出す。 */
-.footer {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-
-  @media (--mobile) {
-    & > * {
-      flex: 1;
-    }
-  }
-}
-
-.saveError {
-  margin: 0;
-  font-size: var(--font-size-body);
   color: var(--color-now);
 }
 

@@ -1,20 +1,3 @@
-.caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-3);
-}
-
-.service {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.time {
-  font-family: var(--font-family-mono);
-}
-
 /* 失敗の理由。caption と同じ大きさで、色だけ失敗の色にする。 */
 .reason {
   display: block;

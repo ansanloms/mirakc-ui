@@ -21,6 +21,9 @@ import Input from "../../atoms/Input.tsx";
 import Chip from "../../atoms/Chip.tsx";
 import Dialog from "../../molecules/Dialog.tsx";
 import Field from "../../molecules/Field.tsx";
+import FieldGroup from "../../molecules/FieldGroup.tsx";
+import FormDialogFooter from "../../molecules/FormDialogFooter.tsx";
+import { toggleIn } from "../../../lib/collection.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./RuleFormModal.module.css";
@@ -100,9 +103,6 @@ function validate(value: FormValue) {
 export default function RuleFormModal(props: Props) {
   const initial = props.initial;
   const periodErrorId = useId();
-  const periodLabelId = useId();
-  const channelsLabelId = useId();
-  const genresLabelId = useId();
 
   const form = useForm({
     defaultValues: {
@@ -134,27 +134,17 @@ export default function RuleFormModal(props: Props) {
         },
       }}
       footer={
-        <div className={styles.footer}>
-          {props.error !== undefined && (
-            <p className={styles.saveError} role="alert">
-              {props.error}
-            </p>
+        <form.Subscribe selector={(s) => s.values}>
+          {(values) => (
+            <FormDialogFooter
+              cancelLabel={t("keyword.modal.cancel")}
+              saveLabel={t("keyword.modal.save")}
+              saveDisabled={!validate(values).valid || props.busy}
+              error={props.error}
+              onCancel={props.onClose}
+            />
           )}
-          <div className={styles.actions}>
-            <Button onClick={props.onClose}>{t("keyword.modal.cancel")}</Button>
-            <form.Subscribe selector={(s) => s.values}>
-              {(values) => (
-                <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={!validate(values).valid || props.busy}
-                >
-                  {t("keyword.modal.save")}
-                </Button>
-              )}
-            </form.Subscribe>
-          </div>
-        </div>
+        </form.Subscribe>
       }
     >
       <form.Field name="keyword">
@@ -176,17 +166,12 @@ export default function RuleFormModal(props: Props) {
       <form.Field name="channels">
         {(field) => {
           const selected = field.state.value;
-          const toggle = (id: string) =>
-            field.handleChange(
-              selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
-            );
           return (
-            <div className={styles.group} role="group" aria-labelledby={channelsLabelId}>
-              <div className={styles.fieldHead}>
-                <span id={channelsLabelId} className={styles.label}>
-                  {t("keyword.modal.channels")}
-                </span>
-                {selected.length > 0 && (
+            <FieldGroup
+              label={t("keyword.modal.channels")}
+              bar
+              action={
+                selected.length > 0 && (
                   <Button
                     variant="quiet"
                     size="sm"
@@ -197,8 +182,10 @@ export default function RuleFormModal(props: Props) {
                   >
                     {t("keyword.modal.clearSelection")}
                   </Button>
-                )}
-              </div>
+                )
+              }
+              hint={t("keyword.modal.channelsHint")}
+            >
               {CHANNEL_TYPES.map((channelType) => {
                 const group = props.channels.filter((channel) => channel.type === channelType);
                 if (group.length === 0) {
@@ -212,7 +199,7 @@ export default function RuleFormModal(props: Props) {
                         <Chip
                           key={channel.id}
                           selected={selected.includes(channel.id)}
-                          onClick={() => toggle(channel.id)}
+                          onClick={() => field.handleChange(toggleIn(selected, channel.id))}
                         >
                           {channel.services[0] && (
                             <ChannelBadge service={channel.services[0]} size="xs" />
@@ -224,8 +211,7 @@ export default function RuleFormModal(props: Props) {
                   </div>
                 );
               })}
-              <p className={styles.hint}>{t("keyword.modal.channelsHint")}</p>
-            </div>
+            </FieldGroup>
           );
         }}
       </form.Field>
@@ -233,17 +219,12 @@ export default function RuleFormModal(props: Props) {
       <form.Field name="genres">
         {(field) => {
           const selected = field.state.value;
-          const toggle = (lv1: number) =>
-            field.handleChange(
-              selected.includes(lv1) ? selected.filter((x) => x !== lv1) : [...selected, lv1],
-            );
           return (
-            <div className={styles.group} role="group" aria-labelledby={genresLabelId}>
-              <div className={styles.fieldHead}>
-                <span id={genresLabelId} className={styles.label}>
-                  {t("keyword.modal.genres")}
-                </span>
-                {selected.length > 0 && (
+            <FieldGroup
+              label={t("keyword.modal.genres")}
+              bar
+              action={
+                selected.length > 0 && (
                   <Button
                     variant="quiet"
                     size="sm"
@@ -254,8 +235,10 @@ export default function RuleFormModal(props: Props) {
                   >
                     {t("keyword.modal.clearSelection")}
                   </Button>
-                )}
-              </div>
+                )
+              }
+              hint={t("keyword.modal.genresHint")}
+            >
               <div className={styles.genrePick}>
                 {GENRES.map((genre) => {
                   const on = selected.includes(genre.lv1);
@@ -265,15 +248,14 @@ export default function RuleFormModal(props: Props) {
                       key={genre.lv1}
                       selected={on}
                       dotColor={v.strong}
-                      onClick={() => toggle(genre.lv1)}
+                      onClick={() => field.handleChange(toggleIn(selected, genre.lv1))}
                     >
                       {t(`genre.${genre.key}`)}
                     </Chip>
                   );
                 })}
               </div>
-              <p className={styles.hint}>{t("keyword.modal.genresHint")}</p>
-            </div>
+            </FieldGroup>
           );
         }}
       </form.Field>
@@ -283,12 +265,11 @@ export default function RuleFormModal(props: Props) {
           const { from, to } = values;
           const { periodBad } = validate(values);
           return (
-            <div className={styles.group} role="group" aria-labelledby={periodLabelId}>
-              <div className={styles.fieldHead}>
-                <span id={periodLabelId} className={styles.label}>
-                  {t("keyword.modal.period")}
-                </span>
-                {(from !== "" || to !== "") && (
+            <FieldGroup
+              label={t("keyword.modal.period")}
+              bar
+              action={
+                (from !== "" || to !== "") && (
                   <Button
                     variant="quiet"
                     size="sm"
@@ -299,8 +280,10 @@ export default function RuleFormModal(props: Props) {
                   >
                     {t("keyword.modal.clear")}
                   </Button>
-                )}
-              </div>
+                )
+              }
+              hint={periodBad ? undefined : t("keyword.modal.periodHint")}
+            >
               <div className={styles.periodRow}>
                 <form.Field name="from">
                   {(field) => (
@@ -330,14 +313,12 @@ export default function RuleFormModal(props: Props) {
                   )}
                 </form.Field>
               </div>
-              {periodBad ? (
+              {periodBad && (
                 <p id={periodErrorId} className={styles.error}>
                   {t("keyword.modal.periodError")}
                 </p>
-              ) : (
-                <p className={styles.hint}>{t("keyword.modal.periodHint")}</p>
               )}
-            </div>
+            </FieldGroup>
           );
         }}
       </form.Subscribe>

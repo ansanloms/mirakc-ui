@@ -1,22 +1,19 @@
 import { Hono } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
 import * as v from "valibot";
-import {
-  audioBitrate,
-  bitrateToBps,
-  buildHwDeviceArgs,
-  buildVideoEncoderArgs,
-  buildVideoFilter,
-  detectVideoEncoder,
-  qualitySettings,
-} from "../lib/encoder.ts";
+import { audioBitrate, bitrateToBps, detectVideoEncoder, qualitySettings } from "../lib/encoder.ts";
 import { pipeStderr, spawnPiped, terminate, type PipedProcess } from "../lib/child-process.ts";
 import { defaultQuality, normalizeQuality, type Quality } from "../lib/quality.ts";
 import {
   audioTrackSchema,
+  enumQualitySchema,
+  enumRawSchema,
   responseGetTranscodeServicesIdSchema,
 } from "../lib/schemas/transcode.ts";
 import { responseErrorPlainSchema } from "../lib/schemas/common.ts";
+import { plainText } from "./responses.ts";
+import { parseServiceId, serviceIdParam } from "./service-id.ts";
+import { buildTranscodeArgs } from "./transcode-args.ts";
 
 /** URL の構文エラーの要約。入力値 (認証情報を含みうる) を持つ例外オブジェクトはログに渡さない。 */
 function urlErrorSummary(e: unknown): string {
@@ -77,14 +74,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         "ライブ視聴向けにサービスのトランスコードストリームを取得する。\n\nmirakc のサービスストリームを tsreadex（字幕・音声整形）と ffmpeg（H.264/AAC への再エンコード）に通し、MPEG-TS をチャンク応答する。レスポンスボディはバイナリストリームのため OpenAPI の型生成・検証の対象外であり、本エンドポイントはインターフェースの記述のみを目的とする。\n\nHEAD は mirakc に問い合わせず、ヘッダーだけを 200 で返す。そのため、サービスが無い場合や mirakc の障害は HEAD では分からない。`MIRAKC_URL` が未設定または不正な場合、サービス id が不正な場合、使えるエンコーダが無い場合は、GET と同じ status を返す。",
       tags: ["transcode"],
       parameters: [
-        {
-          in: "path",
-          name: "id",
-          required: true,
-          description: "mirakc の複合サービス id。",
-          schema: { type: "string" },
-          example: "3273601024",
-        },
+        serviceIdParam,
         {
           in: "query",
           name: "audioTrack",
@@ -96,14 +86,14 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
           in: "query",
           name: "quality",
           required: false,
-          description: "画質プリセット。未知の値は既定にまるめる。",
+          description: v.getDescription(enumQualitySchema),
           schema: { $ref: "#/components/schemas/EnumQuality", default: defaultQuality },
         },
         {
           in: "query",
           name: "raw",
           required: false,
-          description: "1 を指定すると再エンコードを抑えた raw モードで配信する。",
+          description: v.getDescription(enumRawSchema),
           schema: { $ref: "#/components/schemas/EnumRaw" },
         },
       ],
@@ -161,18 +151,11 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
     async (c) => {
       const mirakcApiUrl = deps.mirakcApiUrl;
       if (mirakcApiUrl === undefined) {
-        return new Response("MIRAKC_URL is not set", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        return plainText(503, "MIRAKC_URL is not set");
       }
-      // 生の path パラメータを上流の URL に埋めない (`../` で別のエンドポイントを叩けるため)。
-      const id = Number(c.req.param("id"));
-      if (!Number.isSafeInteger(id)) {
-        return new Response("invalid service id", {
-          status: 400,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+      const id = parseServiceId(c.req.param("id"));
+      if (id === null) {
+        return plainText(400, "invalid service id");
       }
       const serviceId = String(id);
 
@@ -186,7 +169,6 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
           : 0;
 
       const quality = normalizeQuality(url.searchParams.get("quality"));
-      const { scale, bitrate } = qualitySettings[quality];
       // 子プロセスを起動する前に求める (投げても子が残らない)。
       const bodyHighWaterMark = responseBodyHighWaterMark(quality);
 
@@ -194,13 +176,10 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
 
       const encoder = await detect();
       if (encoder === null) {
-        return new Response("No usable H.264 encoder found", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        return plainText(503, "No usable H.264 encoder found");
       }
 
-      const vf = buildVideoFilter(encoder, scale);
+      const args = buildTranscodeArgs({ encoder, quality, audioTrackIndex });
 
       let streamUrl: URL;
       try {
@@ -208,10 +187,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
       } catch (e) {
         // 設定の誤り。応答は上流の接続失敗と同じ 502 にする。HEAD も同じ設定の誤りを返すよう、HEAD の分岐より前に置く。
         console.error(`[transcode] serviceId=${serviceId} invalid MIRAKC_URL:`, urlErrorSummary(e));
-        return new Response("Failed to fetch stream from mirakc", {
-          status: 502,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        return plainText(502, "Failed to fetch stream from mirakc");
       }
 
       // HEAD は GET の handler に回り、Hono は応答の body を読まず cancel もしない。
@@ -233,10 +209,7 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
           return new Response(null, { status: 499 });
         }
         console.error(`[transcode] serviceId=${serviceId} upstream fetch failed:`, e);
-        return new Response("Failed to fetch stream from mirakc", {
-          status: 502,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        return plainText(502, "Failed to fetch stream from mirakc");
       }
 
       if (!mirakcResponse.ok || !mirakcResponse.body) {
@@ -249,14 +222,11 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         // mirakc の 404 はサービスが無いことを指すので 404 のまま返す。それ以外は route 自身の
         // 503・400 と区別できないよう 502 にする。OK なのに body が無い応答も上流の不正な応答。
         const upstreamNotFound = !mirakcResponse.ok && mirakcResponse.status === 404;
-        return new Response(
+        return plainText(
+          upstreamNotFound ? 404 : 502,
           mirakcResponse.ok
             ? "Failed to fetch stream from mirakc"
             : `mirakc responded with ${mirakcResponse.status}`,
-          {
-            status: upstreamNotFound ? 404 : 502,
-            headers: { "Content-Type": "text/plain; charset=utf-8" },
-          },
         );
       }
 
@@ -272,73 +242,22 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
       );
 
       // FFmpeg: 映像を H.264 に、音声を AAC にトランスコード。
-      const ffmpegChild = spawnChild("ffmpeg", [
-        ...buildHwDeviceArgs(encoder),
-        "-fflags",
-        "nobuffer",
-        "-analyzeduration",
-        "0",
-        // 入力解析を 500KB で打ち切り、最初の出力までの時間を縮める。
-        "-probesize",
-        "500000",
-        "-i",
-        "pipe:0",
-        "-map",
-        "0:v:0",
-        "-map",
-        `0:a:${audioTrackIndex}?`,
-        "-map",
-        "0:d?",
-        // EPG (PID 0x12) を出力に含めると最初の映像が約 10 秒遅れる。字幕と ID3 は残す。
-        "-map",
-        "-0:#0x12",
-        "-ignore_unknown",
-        "-max_delay",
-        "250000",
-        // 字幕の無いサービスでは tsreadex のダミー ID3 が 5 秒に 1 回しか来ず、
-        // muxer がそれを待って出力が約 5 秒ごとの塊になる。待つ上限を 0.5 秒に抑える。
-        "-max_interleave_delta",
-        "500000",
-        "-vf",
-        vf,
-        ...buildVideoEncoderArgs(encoder, bitrate),
-        "-c:a",
-        "aac",
-        "-b:a",
-        audioBitrate,
-        "-c:d",
-        "copy",
-        "-f",
-        "mpegts",
-        "pipe:1",
-      ]);
+      const ffmpegChild = spawnChild("ffmpeg", args.ffmpeg);
       pipeStderr(ffmpegChild.stderr, "[ffmpeg]");
 
       // NOTE: tsreadex 撤去が確定した場合は以下を削除する。
       //   - Dockerfile の tsreadex-build ステージ
       //   - Dockerfile の COPY --from=tsreadex-build および chmod
       //   - 本ファイルの tsreadexChild spawn と pipeStderr([tsreadex])
+      //   - transcode-args.ts の TSREADEX_ARGS と戻り値の tsreadex
+      //   - transcode-args.test.ts の tsreadex の検査
       //   - 本ファイルの rawMode 分岐とクエリ読取 (常に raw 相当の経路に)
       //   - ffmpeg 引数は変更不要 (-c:d copy -map 0:d? -ignore_unknown で
       //     字幕 PES を保持)
       let tsreadexChild: PipedProcess | null = null;
       if (!rawMode) {
         // tsreadex: ARIB 字幕周りを整形しつつストリームを安定化。
-        tsreadexChild = spawnChild("tsreadex", [
-          "-n",
-          "-1",
-          "-a",
-          "13",
-          "-b",
-          "5",
-          "-c",
-          "5",
-          "-u",
-          "1",
-          "-d",
-          "13",
-          "-",
-        ]);
+        tsreadexChild = spawnChild("tsreadex", args.tsreadex);
         pipeStderr(tsreadexChild.stderr, "[tsreadex]");
       }
 

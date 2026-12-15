@@ -40,24 +40,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** canvas: Main */
 export const Default: Story = {};
 
 /** BS タブ選択時。 */
 export const BS: Story = { args: { channelType: "BS" } };
 
-/** 該当する放送局が無い (State を親いっぱいに出す)。 */
+/** 該当する放送局が無い (State を親いっぱいに出す)。canvas: GuideEmpty */
 export const Empty: Story = { args: { services: [] } };
 
 /** 該当する放送局が無い (BS)。 */
 export const EmptyBS: Story = { args: { services: [], channelType: "BS" } };
 
-/** 局はあるが番組が 0 件 (mirakc の起動直後など)。ツールバーは残し、本体に空の表示を出す。 */
+/** 局はあるが番組が 0 件 (mirakc の起動直後など)。ツールバーは残し、本体に空の表示を出す。canvas: GuideNoPrograms */
 export const NoPrograms: Story = { args: { programs: [] } };
 
-/** 取得中。表の骨組みを出す。 */
+/** 取得中。表の骨組みを出す。canvas: GuideLoading */
 export const Loading: Story = { args: { status: "loading" } };
 
-/** 取得に失敗した。再試行を出す。 */
+/** 取得に失敗した。再試行を出す。canvas: GuideError */
 export const Error: Story = { args: { status: "error" } };
 
 // README スクリーンショット用の共有 args。架空の局・番組のみ (実 TV 情報を出さない)。
@@ -102,8 +103,12 @@ export const DemoDetail: Story = {
   ),
 };
 
-/** 番組詳細のパネルを開いた状態 (幅 1440)。表の右端に重なり、表はパネルの幅だけ右を空ける。 */
+/**
+ * 番組詳細のパネルを開いた状態 (幅 1440)。表の右端に重なり、表はパネルの幅だけ右を空ける。
+ * canvas: Detail
+ */
 export const PanelOpen: Story = {
+  globals: { viewport: { value: "pc" } },
   args: { programs: samplePrograms },
   render: (args) => (
     <ProgramTemplate {...args}>
@@ -123,8 +128,12 @@ export const PanelOpen: Story = {
   ),
 };
 
-/** 番組詳細のシートを開いた状態 (幅 800・390)。下に付き、幕が出る。 */
+/**
+ * 番組詳細のシートを開いた状態 (幅 390)。下に付き、幕が出る。
+ * canvas: DetailSp
+ */
 export const SheetOpen: Story = {
+  globals: { viewport: { value: "mobile" } },
   args: { programs: samplePrograms },
   render: (args) => (
     <ProgramTemplate {...args}>

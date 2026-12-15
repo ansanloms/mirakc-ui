@@ -4,7 +4,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import KeywordRulesTemplate from "./KeywordRules.tsx";
 import { sampleChannelGroups, samplePrograms, sampleServices } from "../../lib/fixtures.ts";
 import { nowEpochMs } from "../../lib/datetime.ts";
+import RuleFormModal from "../organisms/KeywordRules/RuleFormModal.tsx";
+import { buildUpcoming } from "../../lib/keyword-preview.ts";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
+
+const upcoming = buildUpcoming(samplePrograms, sampleServices, nowEpochMs());
 
 const meta = {
   title: "templates/KeywordRules",
@@ -57,12 +61,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** canvas: Keywords */
 export const Default: Story = {};
 
-/** ルール未登録の空状態。 */
+/** ルール未登録の空状態。canvas: KeywordsEmpty */
 export const Empty: Story = { args: { rules: [] } };
 
-/** 一覧の読み込み中。見出しは出し、一覧が骨組みになる。 */
+/** 一覧の読み込み中。見出しは出し、一覧が骨組みになる。canvas: KeywordsLoading */
 export const Loading: Story = {
   args: {
     status: "loading",
@@ -73,7 +78,7 @@ export const Loading: Story = {
   },
 };
 
-/** 取得の失敗。「再試行」を出す。 */
+/** 取得の失敗。「再試行」を出す。canvas: KeywordsError */
 export const Error: Story = {
   args: {
     status: "error",
@@ -105,4 +110,19 @@ export const RemovePending: Story = {
       }),
     );
   },
+};
+
+/** 新規登録のダイアログを開いたところ。route が子ルートとして一覧の上に重ねる。canvas: RuleForm */
+export const RuleFormOpen: Story = {
+  render: (args) => (
+    <KeywordRulesTemplate {...args}>
+      <RuleFormModal
+        open
+        channels={sampleChannelGroups}
+        upcoming={upcoming}
+        onSave={() => {}}
+        onClose={() => {}}
+      />
+    </KeywordRulesTemplate>
+  ),
 };
