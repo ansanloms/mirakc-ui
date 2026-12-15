@@ -3,8 +3,8 @@ import type { components } from "../lib/api/schema.d.ts";
 import { $api } from "../lib/api/client.ts";
 import { useLiveComments } from "../hooks/use-live-comments.ts";
 import { useNow } from "../hooks/use-now.ts";
-import { programProgress } from "../lib/datetime.ts";
-import { type ChannelType, sortServices } from "../lib/service.ts";
+import type { ChannelType } from "../lib/service.ts";
+import { airingChannels, findAiring } from "../lib/watch-channels.ts";
 import { t } from "../locales/i18n.ts";
 import LoadingTemplate from "../components/templates/Loading.tsx";
 import ProgramDetail from "./ProgramDetail.tsx";
@@ -14,7 +14,6 @@ import type { TabId } from "../components/organisms/Watch/TabPanel.tsx";
 import type { Quality } from "../../server/lib/quality.ts";
 
 type Service = components["schemas"]["MirakurunService"];
-type Program = components["schemas"]["MirakurunProgram"];
 
 type Props = {
   /** 視聴中サービスの id (int64)。未選択なら undefined。 */
@@ -41,22 +40,6 @@ type Props = {
   onQualityChange: (quality: Quality) => void;
   onCaptionToggle: () => void;
 };
-
-/**
- * 指定サービスで現在オンエア中の番組を引く。番組名が無い (= 番組情報を
- * 取得できていない) ものは「番組なし」として扱い undefined を返す。EPG の
- * Table が `!program.name` を落とすのと同じ基準。
- */
-function findAiring(programs: Program[], service: Service, now: number): Program | undefined {
-  return programs.find(
-    (program) =>
-      !!program.name &&
-      program.networkId === service.networkId &&
-      program.serviceId === service.serviceId &&
-      program.startAt <= now &&
-      now < program.startAt + program.duration,
-  );
-}
 
 /**
  * ライブ視聴ビュー。サービス一覧・番組表を取得し、プレイヤー / 右パネルへ渡す。
@@ -106,12 +89,7 @@ export default function Watch(props: Props) {
 
   const audios = currentProgram?.audios ?? (currentProgram?.audio ? [currentProgram.audio] : []);
 
-  const channels: ChannelEntry[] = sortServices(allServices)
-    .filter((service) => service.channel.type === channelType)
-    .map((service) => {
-      const program = findAiring(allPrograms, service, now);
-      return { service, program, progress: program ? programProgress(program, now) : 0 };
-    });
+  const channels: ChannelEntry[] = airingChannels(allServices, programs.data, channelType, now);
 
   return (
     <WatchTemplate
