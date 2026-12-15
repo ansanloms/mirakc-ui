@@ -1,7 +1,8 @@
 /**
- * デフォルト割り当ての一括登録プラン。データ (client/assets/datas) と mirakc に
- * 存在する channel から「追加(POST)する分 / 無視(skip)する分」を決める純粋ロジック。
- * IO (実際の add) は route 側が実行する。テスト可能性のため分離する。
+ * デフォルト割り当ての一括登録。データ (client/assets/datas) と mirakc に存在する
+ * channel から「追加(POST)する分 / 無視(skip)する分」を決め (planDefaultApply)、
+ * 取り直し・追加・途中失敗での停止の手続きを持つ (applyDefaultMappings)。
+ * IO (取得と追加) は引数で受ける。route が注入する。テスト可能性のため分離する。
  *
  * 登録済みの対応と同じ (channel, source, channelId) は追加しない。取得元や ID が違えば
  * 足す。コメント解決側 (server/main.ts の resolveChannelId) が、取得元ごとに最初の
@@ -56,4 +57,41 @@ export function planDefaultApply(
   }
 
   return { adds, skipped };
+}
+
+export type DefaultApplyResult = {
+  /** 追加できた件数。 */
+  added: number;
+  /** 取り直しまたは追加に失敗して止めたか。 */
+  failed: boolean;
+};
+
+/**
+ * デフォルトデータを一括登録する。登録済みは取り直した最新を使い、取り直しに失敗したら
+ * 何も追加しない。追加は plan の順に 1 件ずつ行い、失敗したらそこで止める (残りは試さない)。
+ * 取得と追加は呼び出し側が渡す (この関数は IO を持たない)。
+ */
+export async function applyDefaultMappings(params: {
+  defaults: LiveCommentDefaultMapping[];
+  existingChannelIds: Set<string>;
+  fetchRegistered: () => Promise<readonly Pick<LiveCommentMapping, "channel" | "assignments">[]>;
+  add: (input: LiveCommentMappingInput) => Promise<unknown>;
+}): Promise<DefaultApplyResult> {
+  let registered: readonly Pick<LiveCommentMapping, "channel" | "assignments">[];
+  try {
+    registered = await params.fetchRegistered();
+  } catch {
+    return { added: 0, failed: true };
+  }
+  const plan = planDefaultApply(params.defaults, params.existingChannelIds, registered);
+  let added = 0;
+  for (const input of plan.adds) {
+    try {
+      await params.add(input);
+    } catch {
+      return { added, failed: true };
+    }
+    added += 1;
+  }
+  return { added, failed: false };
 }

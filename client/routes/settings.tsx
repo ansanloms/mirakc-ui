@@ -17,7 +17,7 @@ import {
 } from "../lib/api/notification-settings.ts";
 import { buildChannelGroups } from "../lib/service.ts";
 import { resolvePageStatus } from "../lib/query-status.ts";
-import { planDefaultApply } from "../lib/live-comment-defaults.ts";
+import { applyDefaultMappings } from "../lib/live-comment-defaults.ts";
 import { LIVE_COMMENT_DEFAULT_REGIONS } from "../assets/datas/live-comment-defaults.ts";
 import { useColorScheme } from "../hooks/use-color-scheme.ts";
 import { t } from "../locales/i18n.ts";
@@ -98,24 +98,12 @@ function SettingsPage() {
       if (region === undefined) {
         return { added: 0, failed: false };
       }
-      const existing = new Set(channelGroups.map((c) => c.id));
-      let registered: LiveCommentMapping[];
-      try {
-        registered = await fetchLiveCommentMappings();
-      } catch {
-        return { added: 0, failed: true };
-      }
-      const plan = planDefaultApply(region.mappings, existing, registered);
-      let added = 0;
-      for (const input of plan.adds) {
-        try {
-          await addLiveCommentMapping(input);
-        } catch {
-          return { added, failed: true };
-        }
-        added += 1;
-      }
-      return { added, failed: false };
+      return applyDefaultMappings({
+        defaults: region.mappings,
+        existingChannelIds: new Set(channelGroups.map((c) => c.id)),
+        fetchRegistered: fetchLiveCommentMappings,
+        add: addLiveCommentMapping,
+      });
     },
     onSettled: invalidate,
   });
