@@ -10,7 +10,7 @@
 
 `node:child_process` の `spawn()` で子プロセスを起動し、その stdout を `new Response(...)` の body に渡す構成では、client が接続を切っても子プロセスが残る問題に注意。ffmpeg 等はバッファが埋まって stdout に書けなくなると backpressure でブロックし、プロセスがゾンビ化する。
 
-以下 6 経路から冪等な `cleanup(reason)` を発火させる（実装は `server/routes/transcode.ts`）。
+以下 6 経路から冪等な `cleanup(reason)` を発火させる（`cleanup` の実装は `server/routes/transcode.ts`、子プロセスの起動と SIGTERM → SIGKILL は `server/lib/child-process.ts`）。
 
 1. `c.req.raw.signal` の `abort` イベント (client 切断)
 2. `childA.status` resolve (子プロセス終了。`status` は `exit` イベントから作った Promise)
