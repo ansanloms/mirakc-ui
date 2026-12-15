@@ -18,37 +18,6 @@
   overflow-y: auto;
 }
 
-.underPlayer {
-  padding: 0.4rem;
-}
-
-.title {
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.meta {
-  margin-top: 0.8rem;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-  font-size: 1.2rem;
-  color: var(--color-text-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.ch {
-  font-family: var(--font-family-default);
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.dot {
-  opacity: 0.5;
-}
-
 /* ===== モバイル ===== */
 @media (--mobile) {
   .grid {
@@ -64,9 +33,5 @@
     gap: 1.2rem;
     flex: 0 0 auto;
     padding: 1.2rem 1.2rem 0;
-  }
-
-  .title {
-    font-size: 1.6rem;
   }
 }

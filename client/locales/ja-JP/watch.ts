@@ -16,18 +16,17 @@ export default {
   },
 
   tab: {
-    select: "番組選択",
-    info: "番組情報",
-    live: "実況コメント",
+    select: "チャンネル",
+    live: "実況",
   },
 
   select: {
     next: "次: {{title}}",
   },
 
-  info: {
-    content: "番組内容",
-    extended: "詳細情報",
+  nowPlaying: {
+    open: "番組の詳細を開く",
+    none: "番組情報なし",
   },
 
   live: {

@@ -47,20 +47,13 @@
   color: var(--color-accent);
 }
 
-/* design .ptab-badge */
-.badge {
+/* 件数。タブの文字の後ろに等幅の小さい文字で出す。 */
+.count {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  font-size: 1rem;
-  font-weight: 700;
-  background: var(--color-surface-2);
   color: var(--color-text-dim);
-  padding: 0 0.8rem;
-  border-radius: 999px;
-}
-
-.active .badge {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
 }
 
 /* design .ptab-ink — active タブ位置へスライドする下線 */

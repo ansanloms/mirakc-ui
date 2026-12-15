@@ -23,6 +23,8 @@ function WatchIndexPage() {
       quality={defaultQuality}
       captionVisible
       serviceSelectedAt={0}
+      onOpenProgramDetail={() => {}}
+      onCloseProgramDetail={() => {}}
       onSelectService={(service) =>
         navigate({
           to: "/watch/$serviceId",

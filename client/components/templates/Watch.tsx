@@ -1,6 +1,4 @@
-import { type ComponentProps, useMemo } from "react";
-import { formatHm, formatMd, formatWeekday } from "../../lib/datetime.ts";
-import { extractProgramMarks } from "../../lib/program-status.ts";
+import type { ComponentProps, ReactNode } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import type { ChannelType } from "../../lib/service.ts";
 import type { LiveComment } from "../../lib/live-comment.ts";
@@ -10,10 +8,8 @@ import TabPanel from "../organisms/Watch/TabPanel.tsx";
 import type { TabId } from "../organisms/Watch/TabPanel.tsx";
 import SelectTab from "../organisms/Watch/SelectTab.tsx";
 import type { ChannelEntry } from "../organisms/Watch/SelectTab.tsx";
-import InfoTab from "../organisms/Watch/InfoTab.tsx";
 import LiveCommentTab from "../organisms/Watch/LiveCommentTab.tsx";
-import ChannelBadge from "../atoms/ChannelBadge.tsx";
-import ProgramMarks from "../atoms/ProgramMarks.tsx";
+import NowPlaying from "../organisms/Watch/NowPlaying.tsx";
 import styles from "./Watch.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -36,6 +32,12 @@ type Props = {
   program?: Program;
   service?: Service;
 
+  /** 現在時刻 (epoch ms)。番組の進み具合の計算に使う。データ源 (route) が注入する。 */
+  now: number;
+
+  /** プレイヤーの下の番組情報を押す (番組詳細を開く)。 */
+  onOpenProgramDetail?: () => void;
+
   // 番組選択タブ
   channelType: ChannelType;
   onChangeChannelType: (channelType: ChannelType) => void;
@@ -54,17 +56,14 @@ type Props = {
   liveSources: CommentSourceId[];
   /** ユーザ投稿。未対応 (受信専用) なら省略する。 */
   onPostComment?: (text: string) => void;
+
+  /** 重なり (番組詳細のパネル) 用のスロット。 */
+  children?: ReactNode;
 };
 
-/** 番組視聴ページ。プレイヤー + 右パネル(3 タブ)。 */
+/** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(2 タブ)。番組詳細は `children` に route が流し込む。 */
 export default function Watch(props: Props) {
   const { program, service } = props;
-  // program.name からステータス記号 ([字] 等) を抽出し、表示名から除去する。
-  const { name: programName, marks } = useMemo(
-    () => extractProgramMarks(program?.name),
-    [program?.name],
-  );
-
   return (
     <>
       <div className={styles.grid}>
@@ -84,22 +83,13 @@ export default function Watch(props: Props) {
             comments={props.comments}
             sources={props.liveSources}
           />
-          {program && (
-            <div className={styles.underPlayer}>
-              <h1 className={styles.title}>
-                {programName}
-                <ProgramMarks marks={marks} variant="title" />
-              </h1>
-              <div className={styles.meta}>
-                {service && <ChannelBadge service={service} size="sm" />}
-                {service && <span className={styles.ch}>{service.name}</span>}
-                <span className={styles.dot}>·</span>
-                <span>
-                  {formatMd(program.startAt)}({formatWeekday(program.startAt)}){"　"}
-                  {formatHm(program.startAt)} – {formatHm(program.startAt + program.duration)}
-                </span>
-              </div>
-            </div>
+          {service && (
+            <NowPlaying
+              service={service}
+              program={program}
+              now={props.now}
+              onOpenDetail={program ? props.onOpenProgramDetail : undefined}
+            />
           )}
         </main>
 
@@ -113,9 +103,6 @@ export default function Watch(props: Props) {
               onSelect={props.onSelectService}
             />
           )}
-          {props.tab === "info" && program && service && (
-            <InfoTab program={program} service={service} />
-          )}
           {props.tab === "live" && (
             <LiveCommentTab
               comments={props.comments}
@@ -126,6 +113,7 @@ export default function Watch(props: Props) {
           )}
         </TabPanel>
       </div>
+      {props.children}
     </>
   );
 }
