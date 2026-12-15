@@ -58,10 +58,21 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
 }
 
 describe("Watch template", () => {
-  it("右パネルのタブを 2 つ描画する", async () => {
+  it("右パネルのタブを 3 つ描画する", async () => {
     setup();
     expect(await screen.findByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
     expect(screen.getByRole("button", { name: t("watch.tab.live") })).toBeTruthy();
+    expect(screen.getByRole("button", { name: t("watch.tab.info") })).toBeTruthy();
+  });
+
+  it("info タブでは放送中の番組の情報を出す", async () => {
+    setup({ tab: "info", service: sampleServices[0], program: samplePrograms[0] });
+    expect(await screen.findByRole("heading", { level: 3 })).toBeTruthy();
+  });
+
+  it("info タブで番組が無ければ「番組情報なし」を出す", async () => {
+    setup({ tab: "info" });
+    expect(await screen.findByText(t("watch.noProgram"))).toBeTruthy();
   });
 
   it("局があれば番組情報 (NowPlaying) を出し、h1 は出さない", async () => {

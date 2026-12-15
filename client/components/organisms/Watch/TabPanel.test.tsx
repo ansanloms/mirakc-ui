@@ -4,20 +4,21 @@ import TabPanel from "./TabPanel.tsx";
 import { t } from "../../../locales/i18n.ts";
 
 describe("TabPanel", () => {
-  it("2 つのタブと children を描画する", () => {
+  it("3 つのタブと children を描画する", () => {
     render(
       <TabPanel tab="select" onChangeTab={() => {}} liveCount={3}>
         <p>本文コンテンツ</p>
       </TabPanel>,
     );
     expect(screen.getByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
     // live タブはラベル + 件数を含む。
     expect(
       screen.getByRole("button", {
         name: new RegExp(t("watch.tab.live")),
       }),
     ).toBeTruthy();
+    expect(screen.getByRole("button", { name: t("watch.tab.info") })).toBeTruthy();
     expect(screen.getByText("本文コンテンツ")).toBeTruthy();
   });
 

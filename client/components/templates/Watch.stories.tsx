@@ -83,6 +83,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Live: Story = { args: { tab: "live" } };
+export const Info: Story = { args: { tab: "info" } };
+export const InfoLongExtended: Story = {
+  args: {
+    tab: "info",
+    program: activeProgram && {
+      ...activeProgram,
+      description: "番組の内容。".repeat(30),
+      extended: Object.fromEntries(
+        Array.from({ length: 12 }, (_, i) => [`項目${i + 1}`, "長い詳細情報の本文。".repeat(6)]),
+      ) as unknown as Program["extended"],
+    },
+  },
+};
+export const InfoNoProgram: Story = { args: { tab: "info", program: undefined } };
 
 /** README スクリーンショット用 (選局タブ・架空の局/番組のみ)。 */
 export const Demo: Story = {

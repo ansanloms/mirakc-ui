@@ -3,7 +3,7 @@ import { t } from "../../../locales/i18n.ts";
 import styles from "./TabPanel.module.css";
 
 /** タブ ID。 */
-export type TabId = "select" | "live";
+export type TabId = "select" | "live" | "info";
 
 type Props = {
   /** アクティブなタブ。 */
@@ -19,9 +19,10 @@ type Props = {
 const TABS: { id: TabId; label: string }[] = [
   { id: "select", label: t("watch.tab.select") },
   { id: "live", label: t("watch.tab.live") },
+  { id: "info", label: t("watch.tab.info") },
 ];
 
-/** 番組視聴ページのタブパネル。2 タブの切り替えと下線インク・タブ内容を持つ。 */
+/** 番組視聴ページのタブパネル。3 タブの切り替えと下線インク・タブ内容を持つ。 */
 export default function TabPanel(props: Props) {
   const activeIndex = TABS.findIndex((tab) => tab.id === props.tab);
 

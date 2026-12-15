@@ -38,3 +38,4 @@ type Story = StoryObj<typeof meta>;
 
 export const Select: Story = { args: { tab: "select" } };
 export const Live: Story = { args: { tab: "live" } };
+export const Info: Story = { args: { tab: "info" } };
