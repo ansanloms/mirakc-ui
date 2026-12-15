@@ -1,6 +1,3 @@
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { Readable, Writable } from "node:stream";
 import { Hono } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
 import * as v from "valibot";
@@ -11,54 +8,15 @@ import {
   buildVideoEncoderArgs,
   buildVideoFilter,
   detectVideoEncoder,
-  pipeStderr,
   qualitySettings,
 } from "../lib/encoder.ts";
+import { pipeStderr, spawnPiped, terminate, type PipedProcess } from "../lib/child-process.ts";
 import { defaultQuality, normalizeQuality, type Quality } from "../lib/quality.ts";
 import {
   audioTrackSchema,
   responseGetTranscodeServicesIdSchema,
 } from "../lib/schemas/transcode.ts";
 import { responseErrorPlainSchema } from "../lib/schemas/common.ts";
-
-/** stdin / stdout / stderr を Web Streams で扱う子プロセス。 */
-export type PipedProcess = {
-  stdin: WritableStream<Uint8Array>;
-  stdout: ReadableStream<Uint8Array>;
-  stderr: ReadableStream<Uint8Array>;
-  /** 終了 (起動失敗を含む) で resolve する。 */
-  status: Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
-  kill(signal: NodeJS.Signals): void;
-};
-
-/** command を stdio すべて pipe で起動する。 */
-export function spawnPiped(command: string, args: string[]): PipedProcess {
-  const child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-  // 起動失敗 (コマンドが無い等) は error だけが届く。受け手が無いとプロセスごと
-  // 落ちるため、once とは別に listen する。起動失敗は終了として扱う。
-  child.on("error", (e) => {
-    console.error(`[transcode] ${command} error:`, e);
-  });
-  const status = once(child, "exit").then(
-    (exitArgs) => {
-      const [code, signal] = exitArgs as [number | null, NodeJS.Signals | null];
-      return { code, signal };
-    },
-    () => ({ code: null, signal: null }),
-  );
-  // 子プロセスが先に終わると stdin への書き込みが EPIPE になる。pipeTo の
-  // reject と exit 経路で cleanup するので、ここでは握りつぶす。
-  child.stdin.on("error", () => {});
-  return {
-    stdin: Writable.toWeb(child.stdin) as WritableStream<Uint8Array>,
-    stdout: Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>,
-    stderr: Readable.toWeb(child.stderr) as ReadableStream<Uint8Array>,
-    status,
-    kill(signal) {
-      child.kill(signal);
-    },
-  };
-}
 
 /** URL の構文エラーの要約。入力値 (認証情報を含みうる) を持つ例外オブジェクトはログに渡さない。 */
 function urlErrorSummary(e: unknown): string {
@@ -94,7 +52,7 @@ export type TranscodeRouteDeps = {
   detectVideoEncoder?: typeof detectVideoEncoder;
   /** 既定は globalThis.fetch。 */
   fetchFn?: typeof fetch;
-  /** 既定は同ファイルの spawnPiped。 */
+  /** 既定は server/lib/child-process.ts の spawnPiped。 */
   spawnPiped?: (command: string, args: string[]) => PipedProcess;
 };
 
@@ -402,35 +360,13 @@ export function createTranscodeRoutes(deps: TranscodeRouteDeps) {
         }
         cleanedUp = true;
         console.error(`[transcode] cleanup serviceId=${serviceId} reason=${reason}`);
-        const term = (child: PipedProcess | null) => {
-          if (!child) {
-            return;
-          }
-          try {
-            child.kill("SIGTERM");
-          } catch {
-            // already exited
-          }
-        };
-        term(tsreadexChild);
-        term(ffmpegChild);
-        const killTimer = setTimeout(() => {
-          const force = (child: PipedProcess | null) => {
-            if (!child) {
-              return;
-            }
-            try {
-              child.kill("SIGKILL");
-            } catch {
-              // already exited
-            }
-          };
-          force(tsreadexChild);
-          force(ffmpegChild);
-        }, 3000);
+        const killer = terminate(
+          [tsreadexChild, ffmpegChild].filter((child) => child !== null),
+          3000,
+        );
         // 子がすべて終わったら SIGKILL のタイマーは要らない。残すと 3 秒間プロセスを生かす。
         void Promise.all([tsreadexChild?.status, ffmpegChild.status]).then(() => {
-          clearTimeout(killTimer);
+          killer.cancel();
         });
       };
 

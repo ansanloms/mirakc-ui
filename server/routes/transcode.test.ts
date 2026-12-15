@@ -3,12 +3,11 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { spawnPiped, type PipedProcess } from "../lib/child-process.ts";
 import { qualities } from "../lib/quality.ts";
 import {
   createTranscodeRoutes,
   responseBodyHighWaterMark,
-  spawnPiped,
-  type PipedProcess,
   type TranscodeRouteDeps,
 } from "./transcode.ts";
 
@@ -684,8 +683,3 @@ test(
     assert.deepEqual(status, { code: 0, signal: null }, "子が書き込みエラーで自分で終わっていない");
   },
 );
-
-test("spawnPiped: 存在しないコマンドでも status は { code: null, signal: null } で解決する", async () => {
-  const child = spawnPiped("mirakc-ui-no-such-command", []);
-  assert.deepEqual(await child.status, { code: null, signal: null });
-});

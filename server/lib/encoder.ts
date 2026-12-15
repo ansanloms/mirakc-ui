@@ -9,6 +9,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { Readable } from "node:stream";
+import { pipeStderr, terminate } from "./child-process.ts";
 import type { Quality } from "./quality.ts";
 
 export type EncoderName = "h264_vaapi" | "h264_v4l2m2m" | "libx264";
@@ -134,35 +135,6 @@ export function buildVideoEncoderArgs(encoder: EncoderName, bitrate: string): st
   return encoders[encoder].encoderArgs(bitrate);
 }
 
-/** 子プロセスの stderr を改行単位で prefix 付きログに流す。 */
-export function pipeStderr(src: ReadableStream<Uint8Array>, prefix: string): void {
-  (async () => {
-    const reader = src.getReader();
-    const decoder = new TextDecoder();
-    let buf = "";
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        break;
-      }
-      buf += decoder.decode(value, { stream: true });
-      const lines = buf.split("\n");
-      buf = lines.pop() ?? "";
-      for (const line of lines) {
-        if (line) {
-          console.error(`${prefix} ${line}`);
-        }
-      }
-    }
-    buf += decoder.decode();
-    if (buf) {
-      console.error(`${prefix} ${buf}`);
-    }
-  })().catch(() => {
-    // プロセス終了時の破損ストリームは無視
-  });
-}
-
 // 未知の VIDEO_ENCODER の警告はリクエストごとに出さず、プロセスで 1 回だけ出す。
 let warnedUnknownEncoder = false;
 let cachedEncoder: EncoderName | null = null;
@@ -184,11 +156,11 @@ export function waitForProbe(
   // 後から届く error の受け手を残す。
   child.on("error", () => {});
   let timeoutTimer: NodeJS.Timeout | undefined;
-  let killTimer: NodeJS.Timeout | undefined;
+  let killer: { cancel(): void } | undefined;
   const exited = once(child, "exit").then(
     ([code]) => {
       clearTimeout(timeoutTimer);
-      clearTimeout(killTimer);
+      killer?.cancel();
       return code === 0;
     },
     () => {
@@ -199,8 +171,7 @@ export function waitForProbe(
   const timedOut = new Promise<boolean>((resolve) => {
     timeoutTimer = setTimeout(() => {
       resolve(false);
-      child.kill("SIGTERM");
-      killTimer = setTimeout(() => child.kill("SIGKILL"), killGraceMs);
+      killer = terminate([child], killGraceMs);
     }, timeoutMs);
   });
   return Promise.race([exited, timedOut]);
