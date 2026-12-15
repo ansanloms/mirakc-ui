@@ -29,7 +29,7 @@ type Props = {
 export default function ProgramDetail({ programId, onClose, fallbackPrograms }: Props) {
   const queryClient = useQueryClient();
 
-  // 960px 以上 (media.css の --pc と同じ境界) は背後を操作できるパネル、未満は幕つきのシート。
+  // 960px より大きい (media.css の --pc と同じ境界) は背後を操作できるパネル、以下は幕つきのシート。
   const wide = useMediaQuery(PC_MEDIA_QUERY);
 
   // 放送状態 (未開始/放送中/終了) を分単位で追従させる。

@@ -16,7 +16,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** モバイル (幅 640px 未満) だけに出る。 */
+/** モバイル (幅 640px 以下) だけに出る。 */
 export const Program: Story = {};
 
 export const Watch: Story = { args: { current: "watch" } };
