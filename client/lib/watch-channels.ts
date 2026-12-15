@@ -26,6 +26,30 @@ export function findAiring(
 }
 
 /**
+ * 指定サービスで current の次に始まる番組を引く。current が終わった後に始まる、
+ * 番組名のあるものを開始時刻の順に並べた先頭。current が無ければ undefined。
+ */
+function findNext(
+  programs: Program[],
+  service: Service,
+  current: Program | undefined,
+): Program | undefined {
+  if (current === undefined) {
+    return undefined;
+  }
+  const after = current.startAt + current.duration;
+  return programs
+    .filter(
+      (program) =>
+        !!program.name &&
+        program.networkId === service.networkId &&
+        program.serviceId === service.serviceId &&
+        program.startAt >= after,
+    )
+    .sort((a, b) => a.startAt - b.startAt)[0];
+}
+
+/**
  * 視聴画面の局の一覧。放送波で絞り、番組が届いている場合は放送中の番組が無い
  * 局 (サブチャンネル等) を外す。番組がまだ無い (programs が undefined。取得中・
  * 失敗) 間は絞り込まず、その放送波の全部の局を番組なしで返す。
@@ -35,13 +59,23 @@ export function airingChannels(
   programs: Program[] | undefined,
   channelType: ChannelType,
   now: number,
-): { service: Service; program?: Program; progress: number }[] {
+): { service: Service; program?: Program; nextProgram?: Program; progress: number }[] {
   const channels = sortServices(services).filter((service) => service.channel.type === channelType);
   if (programs === undefined) {
     return channels.map((service) => ({ service, progress: 0 }));
   }
   return channels.flatMap((service) => {
     const program = findAiring(programs, service, now);
-    return program ? [{ service, program, progress: programProgress(program, now) }] : [];
+    if (!program) {
+      return [];
+    }
+    return [
+      {
+        service,
+        program,
+        nextProgram: findNext(programs, service, program),
+        progress: programProgress(program, now),
+      },
+    ];
   });
 }

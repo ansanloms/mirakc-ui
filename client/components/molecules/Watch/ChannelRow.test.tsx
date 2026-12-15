@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import ChannelRow from "./ChannelRow.tsx";
 import { buildSamplePrograms, sampleServices } from "../../../lib/fixtures.ts";
+import { formatHm } from "../../../lib/datetime.ts";
+import { genreOf } from "../../../lib/genre.ts";
 import { t } from "../../../locales/i18n.ts";
 
 const base = 1736900000000;
@@ -44,8 +46,33 @@ describe("ChannelRow", () => {
     expect(screen.getByRole("button").getAttribute("aria-current")).toBe("true");
   });
 
-  it("番組が無ければ「番組情報なし」を出し、棒は出さない", () => {
-    const { container } = setup({ program: undefined });
+  it("ジャンルの名前と放送時間を出す", () => {
+    setup();
+    const end = program.startAt + program.duration;
+    expect(
+      screen.getByText(`${genreOf(program).label} · ${formatHm(program.startAt)}–${formatHm(end)}`),
+    ).toBeTruthy();
+  });
+
+  it("ジャンルが無ければ放送時間だけを出す", () => {
+    setup({ program: { ...program, genres: undefined } });
+    const end = program.startAt + program.duration;
+    expect(screen.getByText(`${formatHm(program.startAt)}–${formatHm(end)}`)).toBeTruthy();
+  });
+
+  it("次の番組があれば「次: …」を出し、無ければ出さない", () => {
+    const next = programs[1];
+    const { unmount } = setup({ nextProgram: next });
+    expect(screen.getByText(t("watch.select.next", { title: next.name! }))).toBeTruthy();
+    unmount();
+    setup();
+    expect(screen.queryByText(/^次:/)).toBeNull();
+  });
+
+  it("番組が無ければ「番組情報なし」を出し、ジャンル・時刻・「次:」と棒は出さない", () => {
+    const { container } = setup({ program: undefined, nextProgram: programs[1] });
+    expect(screen.queryByText(/–/)).toBeNull();
+    expect(screen.queryByText(/^次:/)).toBeNull();
     expect(screen.getByText(t("watch.noProgram"))).toBeTruthy();
     expect(screen.getByText(service.name!)).toBeTruthy();
     expect(container.querySelector("[aria-hidden]")).toBeNull();
