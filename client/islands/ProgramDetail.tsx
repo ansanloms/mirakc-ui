@@ -5,7 +5,7 @@ import { serviceOfProgram } from "../lib/service.ts";
 import { useProgramQueries } from "../hooks/use-program-queries.ts";
 import { useNow } from "../hooks/use-now.ts";
 import { useMediaQuery } from "../hooks/use-media-query.ts";
-import { formatYmdHms, zonedFromEpochMs } from "../lib/datetime.ts";
+import { formatYmdHms } from "../lib/datetime.ts";
 import { PC_MEDIA_QUERY } from "../lib/media-query.ts";
 import ProgramDetailPanel from "../components/organisms/Program/DetailPanel.tsx";
 
@@ -33,7 +33,7 @@ export default function ProgramDetail({ programId, onClose, fallbackPrograms }: 
   const wide = useMediaQuery(PC_MEDIA_QUERY);
 
   // 放送状態 (未開始/放送中/終了) を分単位で追従させる。
-  const currentDate = zonedFromEpochMs(useNow(60_000));
+  const currentEpochMs = useNow(60_000);
 
   // 開いていない間は取得しない (録画の画面は、番組表の取得を持たない)。
   const { services, programs, recordingSchedules } = useProgramQueries({
@@ -89,7 +89,7 @@ export default function ProgramDetail({ programId, onClose, fallbackPrograms }: 
         addRecordingSchedule.isPending ||
         removeRecordingSchedule.isPending
       }
-      currentDate={currentDate}
+      currentEpochMs={currentEpochMs}
       open={program !== undefined}
       onClose={onClose}
       modal={!wide}

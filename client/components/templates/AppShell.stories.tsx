@@ -11,7 +11,7 @@ import watchMeta from "./Watch.stories.tsx";
 import keywordRulesMeta from "./KeywordRules.stories.tsx";
 import type { ColorScheme } from "../../lib/color-scheme.ts";
 import { withRouter } from "../../lib/storybook.tsx";
-import { nowZoned } from "../../lib/datetime.ts";
+import { nowEpochMs, nowZoned } from "../../lib/datetime.ts";
 import { samplePrograms, sampleSchedules, sampleServices } from "../../lib/fixtures.ts";
 
 const meta = {
@@ -65,7 +65,7 @@ export const Program: Story = {
         programs={samplePrograms}
         recordingSchedules={sampleSchedules}
         targetDate={nowZoned()}
-        currentDate={nowZoned()}
+        currentEpochMs={nowEpochMs()}
         setTargetDate={() => {}}
         channelType="GR"
         onChangeChannelType={() => {}}

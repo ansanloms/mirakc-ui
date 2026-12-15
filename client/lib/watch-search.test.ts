@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultQuality } from "../../server/lib/quality.ts";
-import { defaultWatchSearch, parseWatchSearch } from "./watch-search.ts";
+import { defaultWatchSearch, parseWatchSearch, watchLinkProps } from "./watch-search.ts";
 
 describe("parseWatchSearch", () => {
   it("空の search は既定値になる", () => {
@@ -25,5 +25,16 @@ describe("parseWatchSearch", () => {
 
   it("不正な quality は既定値に倒す", () => {
     expect(parseWatchSearch({ quality: "bogus" }).quality).toBe(defaultQuality);
+  });
+});
+
+describe("watchLinkProps", () => {
+  it("視聴ページへのリンク props を既定の search 付きで組む", () => {
+    expect(watchLinkProps(3)).toEqual({
+      to: "/watch/$serviceId",
+      params: { serviceId: "3" },
+      search: defaultWatchSearch,
+      state: { selected: true },
+    });
   });
 });

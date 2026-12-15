@@ -2,7 +2,7 @@ import type { CSSProperties, Ref } from "react";
 import { Link } from "@tanstack/react-router";
 import type { components } from "../../../lib/api/schema.d.ts";
 import { formatH, formatHm } from "../../../lib/datetime.ts";
-import { defaultWatchSearch } from "../../../lib/watch-search.ts";
+import { watchLinkProps } from "../../../lib/watch-search.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import Icon from "../../atoms/Icon.tsx";
 import ProgramCell from "../../molecules/Program/Cell.tsx";
@@ -33,7 +33,7 @@ type Props = {
    * 現在時刻。現在時刻ラインの位置に使う。component 内で時計を読まず、
    * データ源 (route) が注入する。
    */
-  currentDate: Temporal.ZonedDateTime;
+  currentEpochMs: number;
 
   /** スクロールする要素 (表の外枠) への ref。呼び出し側がスクロール位置を戻すのに使う。 */
   scrollRef?: Ref<HTMLDivElement>;
@@ -56,7 +56,7 @@ export default function ProgramTable(props: Props) {
     programs.some((program) => program.serviceId === service.serviceId),
   );
 
-  const now = props.currentDate.epochMilliseconds;
+  const now = props.currentEpochMs;
   const showNow = fromMs <= now && now < toMs;
   const nowMinutes = (now - fromMs) / MINUTE_MS;
 
@@ -98,10 +98,7 @@ export default function ProgramTable(props: Props) {
           {services.map((service) => (
             <Link
               key={service.id}
-              to="/watch/$serviceId"
-              params={{ serviceId: String(service.id) }}
-              search={defaultWatchSearch}
-              state={{ selected: true }}
+              {...watchLinkProps(service.id)}
               className={styles.serviceHeader}
               aria-label={t("program.watchService", { name: service.name })}
             >

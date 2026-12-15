@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramTable from "./Table.tsx";
 import { withDemoLogos, withRouter } from "../../../lib/storybook.tsx";
-import { startOfHourEpochMs, zonedFromEpochMs } from "../../../lib/datetime.ts";
+import { startOfHourEpochMs } from "../../../lib/datetime.ts";
 import { DEMO_BASE_MS, demoPrograms, demoSchedules, demoServices } from "../../../lib/fixtures.ts";
 
 // 固定の基準時刻 (DEMO_BASE_MS) の正時を起点に 24 時間分。開いた時刻に依らず同じ見た目になる。
@@ -27,7 +27,7 @@ const meta = {
     displayFromMs: fromMs,
     displayToMs: toMs,
     setProgram: () => {},
-    currentDate: zonedFromEpochMs(DEMO_BASE_MS),
+    currentEpochMs: DEMO_BASE_MS,
   },
 } satisfies Meta<typeof ProgramTable>;
 
@@ -59,7 +59,7 @@ export const NoPrograms: Story = { args: { programs: [] } };
 
 /** 現在が表の範囲に無いときは、現在の線とチップを出さない。 */
 export const NoNow: Story = {
-  args: { currentDate: zonedFromEpochMs(toMs + 60 * 60 * 1000) },
+  args: { currentEpochMs: toMs + 60 * 60 * 1000 },
 };
 
 /** 3 時間以上の番組。下へスクロールしても、時刻と番組名が局の見出しの直下に貼り付く。 */
@@ -117,6 +117,6 @@ export const ShortProgramsNow: Story = {
   ...ShortPrograms,
   args: {
     ...ShortPrograms.args,
-    currentDate: zonedFromEpochMs(fromMs + 3 * 60 * 1000 + 20 * 1000),
+    currentEpochMs: fromMs + 3 * 60 * 1000 + 20 * 1000,
   },
 };

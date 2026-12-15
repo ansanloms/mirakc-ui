@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramTemplate from "./Program.tsx";
 import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
-import { nowZoned, zonedFromEpochMs } from "../../lib/datetime.ts";
+import { nowEpochMs, nowZoned, zonedFromEpochMs } from "../../lib/datetime.ts";
 import {
   DEMO_BASE_MS,
   demoFeaturedProgram,
@@ -28,7 +28,7 @@ const meta = {
     programs: samplePrograms,
     recordingSchedules: sampleSchedules,
     targetDate: nowZoned(),
-    currentDate: nowZoned(),
+    currentEpochMs: nowEpochMs(),
     setTargetDate: () => {},
     channelType: "GR",
     onChangeChannelType: () => {},
@@ -70,7 +70,7 @@ const demoArgs = {
   programs: demoPrograms,
   recordingSchedules: demoSchedules,
   targetDate: demoNow,
-  currentDate: demoNow,
+  currentEpochMs: DEMO_BASE_MS,
 };
 
 /**
@@ -96,7 +96,7 @@ export const DemoDetail: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={demoNow}
+        currentEpochMs={DEMO_BASE_MS}
         onClose={() => {}}
       />
     </ProgramTemplate>
@@ -121,7 +121,7 @@ export const PanelOpen: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={args.currentDate}
+        currentEpochMs={args.currentEpochMs}
         onClose={() => {}}
       />
     </ProgramTemplate>
@@ -146,7 +146,7 @@ export const SheetOpen: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={args.currentDate}
+        currentEpochMs={args.currentEpochMs}
         onClose={() => {}}
       />
     </ProgramTemplate>

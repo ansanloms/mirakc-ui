@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import ProgramDetailPanel from "./DetailPanel.tsx";
 import { withRouter } from "../../../lib/storybook.tsx";
-import { nowEpochMs, zonedFromEpochMs } from "../../../lib/datetime.ts";
+import { nowEpochMs } from "../../../lib/datetime.ts";
 import { sampleProgram, sampleSchedules, sampleServices } from "../../../lib/fixtures.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -49,7 +49,7 @@ const meta = {
     addRecordingSchedule: () => {},
     removeRecordingSchedule: () => {},
     onClose: () => {},
-    currentDate: zonedFromEpochMs(now),
+    currentEpochMs: now,
   },
 } satisfies Meta<typeof ProgramDetailPanel>;
 

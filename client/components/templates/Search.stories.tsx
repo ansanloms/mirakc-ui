@@ -17,7 +17,7 @@ import {
   demoServices,
   sampleServices,
 } from "../../lib/fixtures.ts";
-import { nowEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
+import { nowEpochMs } from "../../lib/datetime.ts";
 import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 
 const now = nowEpochMs();
@@ -129,7 +129,7 @@ export const PanelOpen: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={zonedFromEpochMs(now)}
+        currentEpochMs={now}
         onClose={() => {}}
       />
     </SearchTemplate>
@@ -149,7 +149,7 @@ export const SheetOpen: Story = {
         addRecordingSchedule={() => {}}
         removeRecordingSchedule={() => {}}
         loading={false}
-        currentDate={zonedFromEpochMs(now)}
+        currentEpochMs={now}
         onClose={() => {}}
       />
     </SearchTemplate>

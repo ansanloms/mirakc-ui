@@ -21,8 +21,11 @@ type Props = {
   /** 「現在」を押したとき。表示を今の時刻へ戻す。 */
   onNow: () => void;
 
-  /** 「今日」の基準時刻。日付ナビゲーションの起点に使う。テスト時に固定できるよう注入可能。 */
-  now?: Temporal.ZonedDateTime;
+  /**
+   * 現在時刻 (epoch ms)。データ源 (route) が注入する。「今日」の判定に使う。
+   * 選べる日の起点と、前日へ戻るボタンの無効化がこれに従う。
+   */
+  currentEpochMs: number;
 };
 
 /** 番組表ページ上部のツールバー。日付ナビ・「現在」・channel type タブを束ねる。 */
@@ -32,7 +35,7 @@ export default function ProgramToolbar(props: Props) {
       <ProgramDatePicker
         targetDate={props.targetDate}
         onChangeDate={props.onChangeDate}
-        now={props.now}
+        currentEpochMs={props.currentEpochMs}
       />
       <Button className={styles.now} onClick={props.onNow}>
         {t("program.now")}

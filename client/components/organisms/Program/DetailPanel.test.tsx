@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import ProgramDetailPanel from "./DetailPanel.tsx";
 import { renderWithRouter } from "../../../lib/test-router.tsx";
-import { formatMonthDayWeekday, zonedFromEpochMs } from "../../../lib/datetime.ts";
+import { formatMonthDayWeekday } from "../../../lib/datetime.ts";
 import { buildSamplePrograms, sampleServices } from "../../../lib/fixtures.ts";
 import type { components } from "../../../lib/api/schema.d.ts";
 import { t } from "../../../locales/i18n.ts";
@@ -23,8 +23,7 @@ const afterEnd = program.startAt + program.duration + 60 * 1000; // ended
 function setup(
   override: Partial<ComponentProps<typeof ProgramDetailPanel>> & { now?: number } = {},
 ) {
-  // テストは放送状態を epoch ms の now で指定する。component が要求する
-  // currentDate (ZonedDateTime) へここで変換する。
+  // テストは放送状態を now で指定する。component へは currentEpochMs として渡す。
   const { now = beforeStart, ...rest } = override;
   const props = {
     program,
@@ -35,7 +34,7 @@ function setup(
     open: true,
     modal: false,
     onClose: vi.fn(),
-    currentDate: zonedFromEpochMs(now),
+    currentEpochMs: now,
     ...rest,
   };
   return { ...renderWithRouter(<ProgramDetailPanel {...props} />), props };
