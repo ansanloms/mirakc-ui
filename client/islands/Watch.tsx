@@ -3,6 +3,7 @@ import type { components } from "../lib/api/schema.d.ts";
 import { $api } from "../lib/api/client.ts";
 import { useLiveComments } from "../hooks/use-live-comments.ts";
 import { useNow } from "../hooks/use-now.ts";
+import { programProgress } from "../lib/datetime.ts";
 import { type ChannelType, sortServices } from "../lib/service.ts";
 import { t } from "../locales/i18n.ts";
 import LoadingTemplate from "../components/templates/Loading.tsx";
@@ -57,27 +58,6 @@ function findAiring(programs: Program[], service: Service, now: number): Program
   );
 }
 
-/** 指定サービスで current の次に始まる番組を引く (番組名のあるもの)。 */
-function findNext(
-  programs: Program[],
-  service: Service,
-  current: Program | undefined,
-): Program | undefined {
-  if (current === undefined) {
-    return undefined;
-  }
-  const after = current.startAt + current.duration;
-  return programs
-    .filter(
-      (program) =>
-        !!program.name &&
-        program.networkId === service.networkId &&
-        program.serviceId === service.serviceId &&
-        program.startAt >= after,
-    )
-    .sort((a, b) => a.startAt - b.startAt)[0];
-}
-
 /**
  * ライブ視聴ビュー。サービス一覧・番組表を取得し、プレイヤー / 右パネルへ渡す。
  * URL 状態 (serviceId / audioTrack / quality / caption) は route 側が管理する。
@@ -130,14 +110,8 @@ export default function Watch(props: Props) {
     .filter((service) => service.channel.type === channelType)
     .map((service) => {
       const program = findAiring(allPrograms, service, now);
-      const nextProgram = findNext(allPrograms, service, program);
-      const progress = program
-        ? Math.min(1, Math.max(0, (now - program.startAt) / program.duration))
-        : 0;
-      return { service, program, nextProgram, progress };
-    })
-    // 放送中番組 (番組情報) が取得できない局は番組選択に出さない。
-    .filter((entry) => entry.program !== undefined);
+      return { service, program, progress: program ? programProgress(program, now) : 0 };
+    });
 
   return (
     <WatchTemplate

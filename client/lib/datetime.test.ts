@@ -15,6 +15,7 @@ import {
   localEndOfDay,
   localStartOfDay,
   nowEpochMs,
+  programProgress,
   nowZoned,
   startOfHourEpochMs,
   zonedFromEpochMs,
@@ -144,5 +145,20 @@ describe("datetime (日付文字列 ⇄ RFC 3339 日時)", () => {
     // RFC 3339 の絶対時刻として解釈できる。
     expect(Temporal.Instant.from(start)).toBeInstanceOf(Temporal.Instant);
     expect(Temporal.Instant.from(end)).toBeInstanceOf(Temporal.Instant);
+  });
+});
+
+describe("programProgress", () => {
+  const program = { startAt: 1000, duration: 400 };
+
+  it("開始前は 0、途中は経過の割合、終了後は 1", () => {
+    expect(programProgress(program, 500)).toBe(0);
+    expect(programProgress(program, 1200)).toBe(0.5);
+    expect(programProgress(program, 2000)).toBe(1);
+  });
+
+  it("長さが 0 以下なら 0", () => {
+    expect(programProgress({ startAt: 1000, duration: 0 }, 1200)).toBe(0);
+    expect(programProgress({ startAt: 1000, duration: -5 }, 1200)).toBe(0);
   });
 });

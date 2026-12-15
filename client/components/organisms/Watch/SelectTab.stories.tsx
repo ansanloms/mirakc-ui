@@ -8,7 +8,6 @@ const channels: ChannelEntry[] = sampleServices
   .map((service) => ({
     service,
     program: samplePrograms.find((p) => p.id === service.id * 10 + 1),
-    nextProgram: samplePrograms.find((p) => p.id === service.id * 10 + 2),
     progress: 0.45,
   }));
 
@@ -43,6 +42,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** 番組情報の無い局を含む。 */
+export const WithoutProgram: Story = {
+  args: {
+    channels: [...channels.slice(0, 2), { service: channels[2].service, progress: 0 }],
+  },
+};
 
 /** 放送局が無い。 */
 export const Empty: Story = { args: { channels: [] } };

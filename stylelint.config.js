@@ -54,7 +54,6 @@ export default {
         "client/components/atoms/ChannelBadge.module.css",
         "client/components/atoms/ProgramMarks.module.css",
         "client/components/molecules/Loading.module.css",
-        "client/components/molecules/Watch/ChannelRow.module.css",
         "client/components/molecules/Watch/Comment.module.css",
         "client/components/organisms/KeywordRules/RuleFormModal.module.css",
         "client/components/organisms/LiveComment/DefaultsButton.module.css",

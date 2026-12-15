@@ -16,6 +16,9 @@ type Props<T extends string> = {
   /** 選び直したときに呼ぶ。 */
   onChange: (value: T) => void;
 
+  /** 親の幅いっぱいに広げ、選択肢を等分する。 */
+  block?: boolean;
+
   /** 配置調整用の追加クラス。 */
   className?: string;
 };
@@ -28,7 +31,7 @@ export default function Segmented<T extends string>(props: Props<T>) {
     <div
       role="group"
       aria-label={props.label}
-      className={`${styles.segmented} ${props.className ?? ""}`}
+      className={`${styles.segmented} ${props.block ? styles.block : ""} ${props.className ?? ""}`}
     >
       {props.options.map((option) => (
         <button

@@ -27,6 +27,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** 親の幅いっぱいに広げて等分する。 */
+export const Block: Story = { args: { block: true } };
+
 export const Second: Story = { args: { value: "bs" } };
 
 /** 実際に切り替えられるインタラクティブ版。 */

@@ -2,6 +2,7 @@ export default {
   title: "視聴",
   watch: "視聴する",
   loading: "プレイヤーを準備しています",
+  noProgram: "番組情報なし",
   selectService: "チャンネルを選択してください",
 
   buffering: {
@@ -10,9 +11,8 @@ export default {
   },
 
   empty: {
-    title: "{{channelType}}の放送局がありません",
-    description:
-      "チューナーが{{channelType}}に接続されていないか、放送中の番組情報を取得できていません。受信設定をご確認ください。",
+    title: "{{channelType}}の局がありません",
+    description: "mirakc のチャンネル設定に{{channelType}}が入っていません。",
   },
 
   tab: {
@@ -20,13 +20,8 @@ export default {
     live: "実況",
   },
 
-  select: {
-    next: "次: {{title}}",
-  },
-
   nowPlaying: {
     open: "番組の詳細を開く",
-    none: "番組情報なし",
   },
 
   live: {
