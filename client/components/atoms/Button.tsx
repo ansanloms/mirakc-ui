@@ -1,13 +1,13 @@
 import type { ComponentProps } from "react";
 import Icon from "./Icon.tsx";
 import type { IconName } from "./icons.ts";
-import { buttonClassName } from "./buttonClassName.ts";
+import { buttonClassName, type ButtonOptions } from "./buttonClassName.ts";
 
 type Props = ComponentProps<"button"> & {
   /** 見た目の種類。 */
-  variant?: "default" | "primary" | "danger" | "quiet" | "quietDanger";
+  variant?: ButtonOptions["variant"];
   /** 大きさ。 */
-  size?: "md" | "sm";
+  size?: ButtonOptions["size"];
   /** 文字の前に出す Lucide のアイコン名 (16px)。 */
   icon?: IconName;
 };
