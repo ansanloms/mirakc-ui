@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { notifyProgramEvent } from "./program-notification.ts";
+import { fakeFetch, fetchResolving } from "../test-helpers.ts";
 
 test("notifyProgramEvent: 番組名・チャンネル名・放送時間を入れて出し分ける", async () => {
   // 2026-01-02T03:04:00+09:00 から 30 分の番組。
   const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
-  const fetchFn = ((input: RequestInfo | URL) => {
+  const fetchFn = fakeFetch((input) => {
     const url = String(input);
     if (url === "http://mirakc:40772/api/programs/123") {
       return Promise.resolve(
@@ -28,7 +29,7 @@ test("notifyProgramEvent: 番組名・チャンネル名・放送時間を入れ
       );
     }
     return Promise.resolve(new Response("not found", { status: 404 }));
-  }) as typeof fetch;
+  });
 
   const notifications: { title: string; message: string }[] = [];
   const deps = {
@@ -59,7 +60,7 @@ test("notifyProgramEvent: 番組名・チャンネル名・放送時間を入れ
 
 test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル名抜きで通知する", async () => {
   const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
-  const fetchFn = ((input: RequestInfo | URL) => {
+  const fetchFn = fakeFetch((input) => {
     const url = String(input);
     if (url.endsWith("/programs/123")) {
       return Promise.resolve(
@@ -74,7 +75,7 @@ test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル
       );
     }
     return Promise.resolve(new Response("ng", { status: 500 }));
-  }) as typeof fetch;
+  });
 
   const notifications: { message: string }[] = [];
   await notifyProgramEvent(
@@ -99,7 +100,7 @@ test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル
 test("notifyProgramEvent: program 直渡しなら /programs を引かない", async () => {
   const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
   const requested: string[] = [];
-  const fetchFn = ((input: RequestInfo | URL) => {
+  const fetchFn = fakeFetch((input) => {
     const url = String(input);
     requested.push(url);
     if (url.endsWith("/services")) {
@@ -108,7 +109,7 @@ test("notifyProgramEvent: program 直渡しなら /programs を引かない", as
       );
     }
     return Promise.resolve(new Response("not found", { status: 404 }));
-  }) as typeof fetch;
+  });
 
   const notifications: { title: string; message: string }[] = [];
   await notifyProgramEvent(
@@ -146,7 +147,7 @@ test("notifyProgramEvent: program 直渡しなら /programs を引かない", as
 });
 
 test("notifyProgramEvent: failed / unscheduled の文言を出し分ける", async () => {
-  const fetchFn = (() => Promise.resolve(new Response("ng", { status: 404 }))) as typeof fetch;
+  const fetchFn = fetchResolving("ng", 404);
 
   const notifications: { title: string; message: string }[] = [];
   const deps = {
@@ -169,7 +170,7 @@ test("notifyProgramEvent: failed / unscheduled の文言を出し分ける", asy
 });
 
 test("notifyProgramEvent: 番組情報が取れなくても通知は出す", async () => {
-  const fetchFn = (() => Promise.resolve(new Response("ng", { status: 404 }))) as typeof fetch;
+  const fetchFn = fetchResolving("ng", 404);
 
   const notifications: { title: string }[] = [];
   await notifyProgramEvent(

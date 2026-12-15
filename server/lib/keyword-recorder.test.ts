@@ -7,6 +7,7 @@ import {
   startKeywordRecordingJob,
 } from "./keyword-recorder.ts";
 import type { KeywordRule } from "./keyword-rules.ts";
+import { fakeFetch } from "../test-helpers.ts";
 
 // 2026-01-02T03:04:05+09:00
 const startAt = Temporal.Instant.from("2026-01-01T18:04:05Z").epochMilliseconds;
@@ -77,7 +78,7 @@ function fakeMirakc(options: {
   failPostFor?: number[];
 }) {
   const calls: FetchCall[] = [];
-  const fetchFn = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchFn = fakeFetch((input, init) => {
     const url = String(input);
     const method = init?.method ?? "GET";
     const call: FetchCall = { url, method };
@@ -103,7 +104,7 @@ function fakeMirakc(options: {
       return Promise.resolve(new Response("created", { status: 201 }));
     }
     return Promise.resolve(new Response("not found", { status: 404 }));
-  }) as typeof fetch;
+  });
   return { calls, fetchFn };
 }
 

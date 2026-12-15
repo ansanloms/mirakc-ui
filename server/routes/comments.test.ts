@@ -7,6 +7,7 @@ import type {
   CommentTarget,
   SourceComment,
 } from "../lib/comments/types.ts";
+import { fakeFetch } from "../test-helpers.ts";
 
 const SERVICE = {
   id: 3273601024,
@@ -17,13 +18,13 @@ const SERVICE = {
 };
 
 function mirakcFetchOf(): typeof fetch {
-  return ((input: RequestInfo | URL) => {
+  return fakeFetch((input) => {
     const url = String(input);
     if (url === `http://mirakc/api/services/${SERVICE.id}`) {
       return Promise.resolve(Response.json(SERVICE));
     }
     return Promise.resolve(new Response("not found", { status: 404 }));
-  }) as typeof fetch;
+  });
 }
 
 /** 渡したコメントを流して終わるフェイクソース。 */

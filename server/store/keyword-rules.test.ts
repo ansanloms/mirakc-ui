@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createKeywordRuleStore, type KeywordRuleStore } from "./keyword-rules.ts";
-import { createKv } from "./kv.ts";
 import type { KeywordRuleInput } from "../lib/keyword-rules.ts";
+import { withMemoryKv } from "../test-helpers.ts";
 
 function input(overrides: Partial<KeywordRuleInput> = {}): KeywordRuleInput {
   return {
@@ -15,12 +15,7 @@ function input(overrides: Partial<KeywordRuleInput> = {}): KeywordRuleInput {
 }
 
 async function withStore(fn: (store: KeywordRuleStore) => Promise<void>) {
-  const kv = createKv(":memory:");
-  try {
-    await fn(createKeywordRuleStore(kv));
-  } finally {
-    await kv.close();
-  }
+  await withMemoryKv((kv) => fn(createKeywordRuleStore(kv)));
 }
 
 test("list: 空の KV では空配列", async () => {
@@ -95,8 +90,7 @@ test("remove: 削除で true、無ければ false", async () => {
 });
 
 test("list: 旧 serviceIds 形式は channels:[] にフォールバックする", async () => {
-  const kv = createKv(":memory:");
-  try {
+  await withMemoryKv(async (kv) => {
     const store = createKeywordRuleStore(kv);
     // チャンネル条件を service 単位から channel 単位へ移行する前の保存形。
     // service→channel の解決はここでは出来ないため全チャンネル扱いに均す。
@@ -114,7 +108,5 @@ test("list: 旧 serviceIds 形式は channels:[] にフォールバックする"
     assert.deepStrictEqual(rules[0].channels, []);
     // 旧キーは均しで除かれる。
     assert.deepStrictEqual("serviceIds" in rules[0], false);
-  } finally {
-    await kv.close();
-  }
+  });
 });

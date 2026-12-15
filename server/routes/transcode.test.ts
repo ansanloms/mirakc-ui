@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { spawnPiped, type PipedProcess } from "../lib/child-process.ts";
 import { qualities } from "../lib/quality.ts";
+import { fakeFetch, fetchRejecting, fetchResolving } from "../test-helpers.ts";
 import {
   createTranscodeRoutes,
   responseBodyHighWaterMark,
@@ -59,11 +60,11 @@ function depsOf(overrides: Partial<TranscodeRouteDeps> = {}) {
       return child;
     },
     ...overrides,
-    fetchFn: ((input: RequestInfo | URL, init?: RequestInit) => {
-      fetchCalls.push(String(input));
+    fetchFn: fakeFetch((input, init) => {
+      fetchCalls.push(input);
       fetchSignals.push(init?.signal);
       return innerFetch(input, init);
-    }) as typeof fetch,
+    }),
   };
   return { deps, fetchCalls, fetchSignals, spawned };
 }
@@ -105,7 +106,7 @@ test("エンコーダが無ければ 503 を返し、上流へ fetch しない",
 
 test("上流への fetch が失敗したら 502 を text/plain で返し、子プロセスを起動しない", async () => {
   const { deps, spawned } = depsOf({
-    fetchFn: (() => Promise.reject(new TypeError("fetch failed"))) as typeof fetch,
+    fetchFn: fetchRejecting(new TypeError("fetch failed")),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
   assert.equal(res.status, 502);
@@ -122,7 +123,7 @@ test("mirakc の 404 は 404 のまま返し、上流の body を cancel して�
     },
   });
   const { deps, spawned } = depsOf({
-    fetchFn: (() => Promise.resolve(new Response(body, { status: 404 }))) as typeof fetch,
+    fetchFn: fetchResolving(body, 404),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
   assert.equal(res.status, 404);
@@ -135,14 +136,14 @@ test("fetch の解決前に client が切断したら、子プロセスを起動
   const ac = new AbortController();
   let receivedSignal: AbortSignal | null | undefined;
   const { deps, spawned } = depsOf({
-    fetchFn: ((_input: RequestInfo | URL, init?: RequestInit) => {
+    fetchFn: fakeFetch((_input, init) => {
       receivedSignal = init?.signal;
       return new Promise<Response>((_resolve, reject) => {
         init?.signal?.addEventListener("abort", () => reject(init.signal?.reason), { once: true });
         // 切断は fetch が始まってから起こす。
         queueMicrotask(() => ac.abort());
       });
-    }) as typeof fetch,
+    }),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024", { signal: ac.signal });
   assert.equal(res.status, 499);
@@ -161,10 +162,10 @@ test("fetch が解決した時点で client が切断済みなら、body を can
   });
   const { deps, spawned } = depsOf({
     // signal を無視して解決する fetch。切断は解決と同時に起きる。
-    fetchFn: (() => {
+    fetchFn: fakeFetch(() => {
       ac.abort();
-      return Promise.resolve(new Response(body, { status: 200 }));
-    }) as typeof fetch,
+      return new Response(body, { status: 200 });
+    }),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024", { signal: ac.signal });
   assert.equal(res.status, 499);
@@ -176,10 +177,7 @@ test("正常系: tsreadex と ffmpeg を起動し、client の切断で両方に
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const ac = new AbortController();
   const { deps, fetchCalls, fetchSignals, spawned } = depsOf({
-    fetchFn: (() =>
-      Promise.resolve(
-        new Response(new ReadableStream<Uint8Array>(), { status: 200 }),
-      )) as typeof fetch,
+    fetchFn: fakeFetch(() => new Response(new ReadableStream<Uint8Array>(), { status: 200 })),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024", { signal: ac.signal });
   assert.equal(res.status, 200);
@@ -224,10 +222,7 @@ test("raw=1 なら tsreadex を起動しない", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const ac = new AbortController();
   const { deps, spawned } = depsOf({
-    fetchFn: (() =>
-      Promise.resolve(
-        new Response(new ReadableStream<Uint8Array>(), { status: 200 }),
-      )) as typeof fetch,
+    fetchFn: fakeFetch(() => new Response(new ReadableStream<Uint8Array>(), { status: 200 })),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024?raw=1", {
     signal: ac.signal,
@@ -254,7 +249,7 @@ test("不正な MIRAKC_URL なら 502 を text/plain で返し、fetch も子プ
 
 test("上流が 500 のときは 502 を text/plain で返す", async () => {
   const { deps } = depsOf({
-    fetchFn: (() => Promise.resolve(new Response("nope", { status: 500 }))) as typeof fetch,
+    fetchFn: fetchResolving("nope", 500),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
   assert.equal(res.status, 502);
@@ -271,7 +266,7 @@ for (const status of [400, 503]) {
       },
     });
     const { deps, spawned } = depsOf({
-      fetchFn: (() => Promise.resolve(new Response(body, { status }))) as typeof fetch,
+      fetchFn: fetchResolving(body, status),
     });
     const res = await createTranscodeRoutes(deps).request("/services/1024");
     assert.equal(res.status, 502);
@@ -315,7 +310,7 @@ test("不正な MIRAKC_URL の HEAD は 502 を返し、fetch も子プロセス
 test("上流が 503 ならログに元の status が出る", async (t) => {
   const errors = t.mock.method(console, "error", () => {});
   const { deps } = depsOf({
-    fetchFn: (() => Promise.resolve(new Response("x", { status: 503 }))) as typeof fetch,
+    fetchFn: fetchResolving("x", 503),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
   assert.equal(res.status, 502);
@@ -328,7 +323,7 @@ test("上流が 503 ならログに元の status が出る", async (t) => {
 
 test("上流が OK でも body が無ければ 502 を text/plain で返し、子プロセスを起動しない", async () => {
   const { deps, spawned } = depsOf({
-    fetchFn: (() => Promise.resolve(new Response(null, { status: 200 }))) as typeof fetch,
+    fetchFn: fetchResolving(null, 200),
   });
   const res = await createTranscodeRoutes(deps).request("/services/1024");
   assert.equal(res.status, 502);
@@ -359,10 +354,7 @@ for (const [param, expected] of [
     t.mock.timers.enable({ apis: ["setTimeout"] });
     const ac = new AbortController();
     const { deps, spawned } = depsOf({
-      fetchFn: (() =>
-        Promise.resolve(
-          new Response(new ReadableStream<Uint8Array>(), { status: 200 }),
-        )) as typeof fetch,
+      fetchFn: fakeFetch(() => new Response(new ReadableStream<Uint8Array>(), { status: 200 })),
     });
     const res = await createTranscodeRoutes(deps).request(
       `/services/1024?raw=1&audioTrack=${param}`,
@@ -401,10 +393,7 @@ function countingStdout(total: number, chunkSize = 1) {
 function depsWithStdout(stdout: ReadableStream<Uint8Array>) {
   const spawned: FakeProcess[] = [];
   const base = depsOf({
-    fetchFn: (() =>
-      Promise.resolve(
-        new Response(new ReadableStream<Uint8Array>(), { status: 200 }),
-      )) as typeof fetch,
+    fetchFn: fakeFetch(() => new Response(new ReadableStream<Uint8Array>(), { status: 200 })),
   });
   const deps: TranscodeRouteDeps = {
     ...base.deps,
@@ -608,10 +597,7 @@ test(
     `;
     const children: PipedProcess[] = [];
     const base = depsOf({
-      fetchFn: (() =>
-        Promise.resolve(
-          new Response(new ReadableStream<Uint8Array>(), { status: 200 }),
-        )) as typeof fetch,
+      fetchFn: fakeFetch(() => new Response(new ReadableStream<Uint8Array>(), { status: 200 })),
     });
     const deps: TranscodeRouteDeps = {
       ...base.deps,

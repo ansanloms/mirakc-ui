@@ -4,8 +4,9 @@ import {
   createLiveCommentMappingStore,
   type LiveCommentMappingStore,
 } from "./live-comment-settings.ts";
-import { createKv, type Kv } from "./kv.ts";
+import type { Kv } from "./kv.ts";
 import type { LiveCommentMappingInput } from "../lib/live-comment-settings.ts";
+import { withMemoryKv } from "../test-helpers.ts";
 
 function input(overrides: Partial<LiveCommentMappingInput> = {}): LiveCommentMappingInput {
   return {
@@ -17,12 +18,7 @@ function input(overrides: Partial<LiveCommentMappingInput> = {}): LiveCommentMap
 }
 
 async function withStore(fn: (store: LiveCommentMappingStore, kv: Kv) => Promise<void>) {
-  const kv = createKv(":memory:");
-  try {
-    await fn(createLiveCommentMappingStore(kv), kv);
-  } finally {
-    await kv.close();
-  }
+  await withMemoryKv((kv) => fn(createLiveCommentMappingStore(kv), kv));
 }
 
 test("list: 空の KV では空配列", async () => {
