@@ -64,16 +64,23 @@ function toComment(chat: Record<string, unknown>): SourceComment | null {
   const date = typeof chat.date === "number" ? chat.date : 0;
   // 0 のフィールドは本家仕様で省略されるため、欠損は 0 として扱う。
   const dateUsec = typeof chat.date_usec === "number" ? chat.date_usec : 0;
-  const no = typeof chat.no === "number" ? chat.no : 0;
   const thread =
     typeof chat.thread === "string"
       ? chat.thread
       : typeof chat.thread === "number"
         ? String(chat.thread)
         : "";
+  const userId = typeof chat.user_id === "string" ? chat.user_id : "";
+  // no はスレッド内連番。スレッド跨ぎの衝突を避けるため thread と組む。
+  // no か thread が無いときは、中身から作る (固定値にすると別のコメントが重複として捨てられる)。
+  // 再接続で送り直された同じコメントは同じ id になり、重複の除去が効く。
+  // "x:" は番号つきの id と形が重ならないための印。
+  const id =
+    typeof chat.no === "number" && thread !== ""
+      ? `${thread}:${chat.no}`
+      : `x:${thread}:${date}.${dateUsec}:${userId}:${chat.content}`;
   return {
-    // no はスレッド内連番。スレッド跨ぎの衝突を避けるため thread と組む。
-    id: `${thread}:${no}`,
+    id,
     source: "nx-jikkyo",
     at: date * 1000 + Math.floor(dateUsec / 1000),
     text: chat.content,
