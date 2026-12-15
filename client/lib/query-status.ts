@@ -5,6 +5,15 @@ type QueryState = {
   isPending: boolean;
 };
 
+/** 失敗している query だけを再取得する。 */
+export function refetchFailed(queries: { isError: boolean; refetch: () => unknown }[]): void {
+  for (const query of queries) {
+    if (query.isError) {
+      void query.refetch();
+    }
+  }
+}
+
 export type PageStatus = "loading" | "error" | "ready";
 
 /**

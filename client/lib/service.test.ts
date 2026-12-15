@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { components } from "./api/schema.d.ts";
 import {
   buildChannelGroups,
+  isChannelType,
   parseProgramId,
   serviceNumber,
   sortChannelGroups,
@@ -159,5 +160,19 @@ describe("parseProgramId", () => {
     expect(parseProgramId(null)).toBeUndefined();
     expect(parseProgramId(undefined)).toBeUndefined();
     expect(parseProgramId({})).toBeUndefined();
+  });
+});
+
+describe("isChannelType", () => {
+  it("既知の channel type を受ける", () => {
+    for (const type of ["GR", "BS", "CS", "SKY"]) {
+      expect(isChannelType(type)).toBe(true);
+    }
+  });
+
+  it("未知の値・大文字小文字違い・空文字は受けない", () => {
+    for (const value of ["", "gr", "XX"]) {
+      expect(isChannelType(value)).toBe(false);
+    }
   });
 });

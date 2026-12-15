@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
-import { fetchRecordingHistory } from "../lib/api/recording-history.ts";
+import { useMemo } from "react";
+import { recordingHistoryQuery } from "../lib/api/queries.ts";
 import { buildUpcoming } from "../lib/keyword-preview.ts";
 import {
   groupByDay,
@@ -13,6 +13,7 @@ import {
 } from "../lib/program-search.ts";
 import { resolvePageStatus } from "../lib/query-status.ts";
 import { parseProgramId } from "../lib/service.ts";
+import { useDocumentTitle } from "../hooks/use-document-title.ts";
 import { useNow } from "../hooks/use-now.ts";
 import { useProgramQueries } from "../hooks/use-program-queries.ts";
 import { t } from "../locales/i18n.ts";
@@ -41,18 +42,13 @@ function SearchPage() {
   const { q, filter, program } = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  useEffect(() => {
-    document.title = t("search.title");
-  }, []);
+  useDocumentTitle(t("search.title"));
 
   const currentEpochMs = useNow(60_000);
   const { services, programs, recordingSchedules } = useProgramQueries();
 
   // mirakc の録画の履歴。失敗・取得中は履歴なしで出し、画面の状態には入れない。
-  const history = useQuery({
-    queryKey: ["get", "/recording/history"],
-    queryFn: () => fetchRecordingHistory(),
-  });
+  const history = useQuery(recordingHistoryQuery);
 
   const reserved = filter === "reserved";
   // error にするのは、いま見ている一覧の取得の失敗だけ。「すべて」は番組、「録画予約」は予約。

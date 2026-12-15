@@ -76,6 +76,11 @@ export function buildChannelGroups(channels: Channel[], services: Service[]): Ch
  */
 export const CHANNEL_TYPES: ChannelType[] = ["GR", "BS", "CS", "SKY"];
 
+/** 文字列が channel type かどうか。 */
+export function isChannelType(value: string): value is ChannelType {
+  return (CHANNEL_TYPES as readonly string[]).includes(value);
+}
+
 /** 既定の channel type。リスト先頭を採用する (番組表の redirect 先など)。 */
 export const DEFAULT_CHANNEL_TYPE: ChannelType = CHANNEL_TYPES[0];
 

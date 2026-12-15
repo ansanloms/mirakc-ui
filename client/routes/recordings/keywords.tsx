@@ -1,15 +1,15 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
 import { $api } from "../../lib/api/client.ts";
+import { keywordRulesQuery } from "../../lib/api/queries.ts";
 import {
-  fetchKeywordRules,
   type KeywordRule,
   removeKeywordRule,
   updateKeywordRule,
 } from "../../lib/api/keyword-rules.ts";
-import { buildChannelGroups } from "../../lib/service.ts";
-import { resolvePageStatus } from "../../lib/query-status.ts";
+import { refetchFailed, resolvePageStatus } from "../../lib/query-status.ts";
+import { useChannelGroups } from "../../hooks/use-channel-groups.ts";
+import { useDocumentTitle } from "../../hooks/use-document-title.ts";
 import { useNow } from "../../hooks/use-now.ts";
 import { t } from "../../locales/i18n.ts";
 import KeywordRulesTemplate from "../../components/templates/KeywordRules.tsx";
@@ -29,28 +29,20 @@ function KeywordRulesPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    document.title = t("keyword.title");
-  }, []);
+  useDocumentTitle(t("keyword.title"));
 
   // 「今後 7 日間」の起点。分単位で追従させる。
   const currentEpochMs = useNow(60_000);
 
-  const rules = useQuery({
-    queryKey: ["keyword-rules"],
-    queryFn: () => fetchKeywordRules(),
-  });
+  const rules = useQuery(keywordRulesQuery);
   const services = $api.useQuery("get", "/services");
   const channels = $api.useQuery("get", "/channels");
   const programs = $api.useQuery("get", "/programs");
 
   // 条件チップは channel 単位で表示する。配下サービスはバッジ用にフル解決する。
-  const channelGroups = useMemo(
-    () => buildChannelGroups(channels.data ?? [], services.data ?? []),
-    [channels.data, services.data],
-  );
+  const channelGroups = useChannelGroups(channels.data, services.data);
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["keyword-rules"] });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: keywordRulesQuery.queryKey });
 
   // 有効/停止トグル (全項目上書きの PUT)。
   const toggle = useMutation({
@@ -77,11 +69,7 @@ function KeywordRulesPage() {
     <KeywordRulesTemplate
       status={status}
       onRetry={() => {
-        for (const query of queries) {
-          if (query.isError) {
-            void query.refetch();
-          }
-        }
+        refetchFailed(queries);
       }}
       rules={status === "ready" ? rules.data : undefined}
       services={status === "ready" ? services.data : undefined}
