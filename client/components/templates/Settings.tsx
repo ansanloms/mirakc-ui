@@ -6,9 +6,6 @@ import { t } from "../../locales/i18n.ts";
 import styles from "./Settings.module.css";
 
 type Props = {
-  /** キーワード自動録画の管理ページ (/settings/keywords) へ遷移する。 */
-  onOpenKeywords: () => void;
-
   /** 通知設定 (/settings/notification) へ遷移する。 */
   onOpenNotification: () => void;
 
@@ -54,19 +51,6 @@ export default function Settings(props: Props) {
           </section>
 
           <div className={styles.grid}>
-            <button type="button" className={styles.card} onClick={props.onOpenKeywords}>
-              <span className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name="tag" size={20} />
-                </span>
-                <span className={styles.cardTitle}>{t("keyword.title")}</span>
-                <span className={styles.cardArrow}>
-                  <Icon name="arrow-right" size={18} />
-                </span>
-              </span>
-              <span className={styles.cardDesc}>{t("settings.cards.keyword.description")}</span>
-            </button>
-
             <button type="button" className={styles.card} onClick={props.onOpenNotification}>
               <span className={styles.cardTop}>
                 <span className={styles.cardIcon}>

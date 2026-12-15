@@ -5,7 +5,7 @@ import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
 import type { ChannelGroup } from "../../lib/service.ts";
 import { buildUpcoming } from "../../lib/keyword-preview.ts";
 import Button from "../atoms/Button.tsx";
-import BackToSettings from "../molecules/BackToSettings.tsx";
+import RecordingsHead from "../organisms/Recordings/Head.tsx";
 import RuleCard from "../organisms/KeywordRules/RuleCard.tsx";
 import { t } from "../../locales/i18n.ts";
 import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
@@ -49,10 +49,10 @@ type Props = {
   /** トグル・削除の処理中。操作を無効にする。 */
   busy?: boolean;
 
-  /** 新規登録モーダル (/settings/keywords/new) へ遷移する。 */
+  /** 新規登録モーダル (/recordings/keywords/new) へ遷移する。 */
   onAdd: () => void;
 
-  /** 編集モーダル (/settings/keywords/$ruleId) へ遷移する。 */
+  /** 編集モーダル (/recordings/keywords/$ruleId) へ遷移する。 */
   onEdit: (rule: KeywordRule) => void;
 
   /** 有効/停止を切り替える。失敗は reject。結果は template がトーストで出す。 */
@@ -66,8 +66,8 @@ type Props = {
 };
 
 /**
- * キーワード自動録画の管理ページ。ツールバー + 集計付きヘッダ + ルールカード
- * 一覧。読み込み中は見出しだけ出して一覧を骨組みにし、取得に失敗したら
+ * 録画の画面の「キーワード録画」タブ。タブと「追加」のヘッダ + ルールカード
+ * 一覧。読み込み中は一覧を骨組みにし、取得に失敗したら
  * 「再試行」付きのエラーを出す。登録/編集モーダルは子ルートが描画し、
  * `children` (Outlet) としてこの上に重なる。切り替え・削除の結果はトースト
  * で出す。
@@ -97,24 +97,6 @@ export default function KeywordRules(props: Props) {
     }
     return counts;
   }, [rules, upcoming]);
-
-  // 有効ルールのいずれかに一致する番組数 (重複は 1 番組と数える)。
-  const totalUpcoming = useMemo(() => {
-    const ids = new Set<number>();
-    for (const rule of rules) {
-      if (!rule.enabled) {
-        continue;
-      }
-      for (const entry of upcoming) {
-        if (matchesKeywordRule(rule, entry.target)) {
-          ids.add(entry.program.id);
-        }
-      }
-    }
-    return ids.size;
-  }, [rules, upcoming]);
-
-  const enabledCount = rules.filter((rule) => rule.enabled).length;
 
   const toggle = (rule: KeywordRule) => {
     props
@@ -152,31 +134,16 @@ export default function KeywordRules(props: Props) {
     <>
       <main className={styles.page}>
         <div className={styles.pageInner}>
-          <BackToSettings />
-          <div className={styles.pageHead}>
-            <div className={styles.pageHeadText}>
-              <h2 className={styles.pageTitle}>{t("keyword.head.title")}</h2>
-              {ready && (
-                <p className={styles.pageSummary}>
-                  {t("keyword.head.summary", {
-                    total: rules.length,
-                    enabled: enabledCount,
-                    matches: totalUpcoming,
-                  })}
-                </p>
-              )}
-            </div>
-            {ready && (
-              <Button
-                variant="primary"
-                icon="plus"
-                className={styles.addButton}
-                onClick={props.onAdd}
-              >
-                {t("keyword.add")}
-              </Button>
-            )}
-          </div>
+          <RecordingsHead
+            current="keywords"
+            action={
+              props.status !== "error" ? (
+                <Button variant="primary" icon="plus" onClick={props.onAdd}>
+                  {t("keyword.add")}
+                </Button>
+              ) : undefined
+            }
+          />
           {props.status === "loading" && <ListSkeleton rows={3} label={t("common.loading")} />}
           {props.status === "error" && (
             <State

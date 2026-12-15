@@ -8,7 +8,6 @@ const meta = {
   parameters: { layout: "fullscreen" },
   decorators: [withContentFrame],
   args: {
-    onOpenKeywords: () => {},
     onOpenNotification: () => {},
     onOpenLiveComments: () => {},
     colorScheme: "auto",

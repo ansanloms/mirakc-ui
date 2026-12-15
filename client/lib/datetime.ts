@@ -85,6 +85,23 @@ export function formatMonthDayWeekday(epochMs: number): string {
   });
 }
 
+/**
+ * 開始から終了までの範囲。nowMs と同じ日 (ローカルタイムゾーン) なら "{todayLabel} H:mm – H:mm"、
+ * それ以外は "M/d(曜) H:mm – H:mm"。24 時を超える表記は使わず、終了も実時刻で出す。
+ */
+export function formatDayTimeRange(
+  startMs: number,
+  endMs: number,
+  nowMs: number,
+  todayLabel: string,
+): string {
+  const start = zonedFromEpochMs(startMs);
+  const day = isSameZonedDay(start, zonedFromEpochMs(nowMs))
+    ? todayLabel
+    : `${md(start)}(${weekdayShortName(start)})`;
+  return `${day} ${hm(start)} – ${formatHm(endMs)}`;
+}
+
 /** その時刻が属する「時」の先頭（分以下を 0 にした）epoch ms。 */
 export function startOfHourEpochMs(epochMs: number): number {
   return zonedFromEpochMs(epochMs).with({

@@ -6,7 +6,7 @@ import liveComment from "./live-comment.ts";
 import nav from "./nav.ts";
 import notification from "./notification.ts";
 import program from "./program.ts";
-import recording from "./recording.ts";
+import recordings from "./recordings.ts";
 import search from "./search.ts";
 import settings from "./settings.ts";
 import watch from "./watch.ts";
@@ -20,7 +20,7 @@ export default {
   nav,
   notification,
   program,
-  recording,
+  recordings,
   search,
   settings,
   watch,

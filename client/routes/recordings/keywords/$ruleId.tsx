@@ -12,7 +12,7 @@ import { buildChannelGroups } from "../../../lib/service.ts";
 import { useNow } from "../../../hooks/use-now.ts";
 import RuleFormModal from "../../../components/organisms/KeywordRules/RuleFormModal.tsx";
 
-export const Route = createFileRoute("/settings/keywords/$ruleId")({
+export const Route = createFileRoute("/recordings/keywords/$ruleId")({
   component: EditKeywordRuleModal,
 });
 
@@ -38,7 +38,7 @@ function EditKeywordRuleModal() {
 
   const rule = (rules.data ?? []).find((r) => r.id === ruleId);
 
-  const close = () => navigate({ to: "/settings/keywords" });
+  const close = () => navigate({ to: "/recordings/keywords" });
 
   // 読み込み完了後も対象が無い (削除済み等) なら一覧へ戻す。
   useEffect(() => {

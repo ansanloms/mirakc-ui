@@ -8,7 +8,7 @@ import ProgramSearchModal, {
 
 type Program = components["schemas"]["MirakurunProgram"];
 
-// ?q=<キーワード> / ?filter=<絞り込み>。?d= はレイアウトから継承する。
+// ?q=<キーワード> / ?filter=<絞り込み>。?d= と ?program= はレイアウトから継承する。
 // filter は既定 (all) のとき URL から省くため optional にし、読み出し側で "all" に
 // 寄せる。
 type SearchSearch = { q?: string; filter?: FilterId };
@@ -29,7 +29,7 @@ function ProgramSearchModalRoute() {
 
   const { services, programs, recordingSchedules } = useProgramQueries();
 
-  // 閉じる = 番組表 (レイアウト) へ戻る。?q= / ?filter= は落とし ?d= は保つ。
+  // 閉じる = 番組表 (レイアウト) へ戻る。?q= / ?filter= / ?program= は落とし ?d= は保つ。
   const handleClose = () => {
     navigate({
       to: "/program/$channelType",
@@ -42,9 +42,9 @@ function ProgramSearchModalRoute() {
     const service = serviceOfProgram(services.data ?? [], program);
     const nextChannelType = service?.channel.type ?? channelType;
     navigate({
-      to: "/program/$channelType/$programId",
-      params: { channelType: nextChannelType, programId: String(program.id) },
-      search: { d },
+      to: "/program/$channelType",
+      params: { channelType: nextChannelType },
+      search: { d, program: program.id },
     });
   };
 

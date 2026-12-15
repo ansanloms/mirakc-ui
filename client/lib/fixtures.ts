@@ -209,6 +209,39 @@ export const sampleSchedules: Schedule[] = [
   },
 ];
 
+/**
+ * 予約の一覧のサンプル。「現在」起点で、これから (録画中・予約済み・再スケジューリング) と
+ * 終了 (録画済み・失敗) を、日をまたいで並べる。順序は開始時刻に依らない (並べ替えは template の仕事)。
+ */
+export function buildRecordingSchedules(now = nowEpochMs()): Schedule[] {
+  const entries: [Schedule["state"], string, number, number, number][] = [
+    ["scheduled", "クローズアップ現代", 3273601024, 26 * HOUR, 30 * MIN],
+    ["recording", "ニュース７", 3273601024, -20 * MIN, HOUR],
+    ["finished", "ドキュメント72時間", 3273701032, -5 * HOUR, 50 * MIN],
+    ["scheduled", "サッカー中継", 3274001040, 2 * HOUR, 2 * HOUR],
+    ["tracking", "報道ステーション", 3274101048, 50 * HOUR, HOUR],
+    ["failed", "BSドキュメンタリー", 4100101000, -30 * HOUR, HOUR],
+    ["rescheduling", "ミュージックステーション", 3274101048, 75 * HOUR, HOUR],
+  ];
+  return entries.map(([state, name, serviceId, offset, duration], i) => {
+    const service = sampleServices.find((s) => s.id === serviceId)!;
+    return {
+      program: makeProgram({
+        id: serviceId * 10 + 5 + i,
+        name,
+        networkId: service.networkId,
+        serviceId: service.serviceId,
+        startAt: now + offset,
+        duration,
+        genreLv1: 0,
+      }),
+      state,
+      options: { contentPath: `sample_${i}.m2ts` },
+      tags: [],
+    };
+  });
+}
+
 /** 実況コメントのサンプル。index 3 (「あなた」) のみ自分の投稿 (me=true)。 */
 export const sampleLiveComments: LiveComment[] = [
   {

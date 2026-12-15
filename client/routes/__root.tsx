@@ -19,6 +19,8 @@ function titleOf(current: AppCurrent): string {
       return t("nav.program");
     case "watch":
       return t("nav.watch");
+    case "recordings":
+      return t("nav.recordings");
     case "settings":
       return t("nav.settings");
     default:

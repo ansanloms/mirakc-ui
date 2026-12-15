@@ -43,7 +43,6 @@ export const Settings: Story = {
     return (
       <AppShell {...args}>
         <SettingsTemplate
-          onOpenKeywords={() => {}}
           onOpenNotification={() => {}}
           onOpenLiveComments={() => {}}
           colorScheme={scheme}

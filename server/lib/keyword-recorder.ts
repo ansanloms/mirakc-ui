@@ -60,7 +60,7 @@ export type KeywordRecorderDeps = {
 };
 
 /**
- * 録画ファイルの保存パス。手動予約 (client/routes/program/.../$programId.tsx)
+ * 録画ファイルの保存パス。手動予約 (client/islands/ProgramDetail.tsx)
  * と同じ `{開始日時}_{番組ID}_{番組名}.m2ts` 形式に揃える。
  */
 export function buildContentPath(program: ProgramLike, timeZone?: string): string {

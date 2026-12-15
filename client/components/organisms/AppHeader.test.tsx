@@ -16,7 +16,7 @@ describe("AppHeader", () => {
   });
 
   it("h1 は current に依らず常に DOM にある", async () => {
-    for (const current of ["program", "watch", "settings", null] as const) {
+    for (const current of ["program", "watch", "recordings", "settings", null] as const) {
       const { unmount } = renderWithRouter(<AppHeader current={current} title="画面名" />);
       expect(await screen.findAllByRole("heading", { level: 1 })).toHaveLength(1);
       unmount();
@@ -34,6 +34,13 @@ describe("AppHeader", () => {
     const settings = screen.getByRole("link", { name: t("nav.settings") });
     expect(settings.getAttribute("href")).toBe("/settings");
     expect(nav.contains(settings)).toBe(false);
+  });
+
+  it("nav に録画の入口を並べる", async () => {
+    const nav = await setup("recordings");
+    const link = within(nav).getByRole("link", { name: t("nav.recordings") });
+    expect(link.getAttribute("href")).toBe("/recordings");
+    expect(link.getAttribute("aria-current")).toBe("page");
   });
 
   it("番組表は既定の放送波の番組表へ向かう", async () => {

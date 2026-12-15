@@ -22,6 +22,8 @@ export const Program: Story = {};
 
 export const Watch: Story = { args: { current: "watch", title: "視聴" } };
 
+export const Recordings: Story = { args: { current: "recordings", title: "録画" } };
+
 /** 設定の配下。右端の設定ボタンが選択中の見た目になる。 */
 export const Settings: Story = { args: { current: "settings", title: "設定" } };
 
