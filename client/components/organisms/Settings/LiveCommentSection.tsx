@@ -31,8 +31,15 @@ export type LiveCommentSectionProps = {
   /** デフォルト一括登録の処理中。 */
   applyingDefaults?: boolean;
 
-  /** 選択地域のデフォルトを一括登録する (既存の設定はそのままにして、追加で登録する)。 */
-  onApplyDefaults: (regionId: string) => void;
+  /** mirakc のチャンネルの一覧が取れていない。true の間は既定値を追加せず、その旨をトーストで出す。 */
+  defaultsUnavailable?: boolean;
+
+  /**
+   * 選択地域の既定値を一括登録し、追加できた件数を返す (既存の設定はそのままにして、追加で登録する)。
+   * 途中で追加に失敗したら、そこで止めて failed: true で返す。結果は節がトーストで出す。
+   * 想定外の例外は reject で届く。そのときも失敗のトーストを出す。
+   */
+  onApplyDefaults: (regionId: string) => Promise<{ added: number; failed: boolean }>;
 
   /** 新規登録モーダル (/settings/live-comments/new) へ遷移する。 */
   onAdd: () => void;
@@ -69,6 +76,41 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
         show(t(mapping.enabled ? "common.toast.disabled" : "common.toast.enabled"), "success"),
       )
       .catch(() => show(t("common.toast.toggleFailed"), "error"));
+  };
+
+  // 取得できないなら、既定値の枠を開く前に知らせる。true なら開いてよい。
+  const checkDefaultsAvailable = () => {
+    if (props.defaultsUnavailable) {
+      show(t("liveComment.defaults.toast.unavailable"), "error");
+      return false;
+    }
+    return true;
+  };
+
+  const applyDefaults = (regionId: string) => {
+    if (!checkDefaultsAvailable()) {
+      return;
+    }
+    props
+      .onApplyDefaults(regionId)
+      .then(({ added, failed }) => {
+        if (failed) {
+          show(
+            added > 0
+              ? t("liveComment.defaults.toast.partial", { count: added })
+              : t("liveComment.defaults.toast.failed"),
+            "error",
+          );
+          return;
+        }
+        show(
+          added > 0
+            ? t("liveComment.defaults.toast.added", { count: added })
+            : t("liveComment.defaults.toast.none"),
+          "success",
+        );
+      })
+      .catch(() => show(t("liveComment.defaults.toast.failed"), "error"));
   };
 
   // 削除の確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
@@ -141,7 +183,8 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
           <DefaultsButton
             regions={props.regions}
             busy={props.applyingDefaults}
-            onApply={props.onApplyDefaults}
+            onBeforeOpen={checkDefaultsAvailable}
+            onApply={applyDefaults}
           />
         )}
       </div>

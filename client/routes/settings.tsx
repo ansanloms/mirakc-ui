@@ -89,19 +89,28 @@ function SettingsPage() {
 
   // デフォルトの一括登録。mirakc に存在する channel を、既存の設定とは別に新規
   // 追加する (上書きしない)。enable を切り替えて既存 / デフォルトを使い分けられる。
+  // 追加できた件数と、途中で失敗したかを返す (失敗したらそこで止める)。追加できた分を
+  // 一覧に出すため onSettled で取得し直す。
   const applyDefaults = useMutation({
     mutationFn: async (regionId: string) => {
       const region = LIVE_COMMENT_DEFAULT_REGIONS.find((r) => r.id === regionId);
       if (region === undefined) {
-        return;
+        return { added: 0, failed: false };
       }
       const existing = new Set(channelGroups.map((c) => c.id));
       const plan = planDefaultApply(region.mappings, existing);
+      let added = 0;
       for (const input of plan.adds) {
-        await addLiveCommentMapping(input);
+        try {
+          await addLiveCommentMapping(input);
+        } catch {
+          return { added, failed: true };
+        }
+        added += 1;
       }
+      return { added, failed: false };
     },
-    onSuccess: invalidate,
+    onSettled: invalidate,
   });
 
   // error にするのは mirakc-ui 自身の取得 (通知設定・対応) の失敗だけ。mirakc 由来の取得が
@@ -155,7 +164,8 @@ function SettingsPage() {
                 label,
               })),
               applyingDefaults: applyDefaults.isPending,
-              onApplyDefaults: (regionId) => applyDefaults.mutate(regionId),
+              defaultsUnavailable: services.data === undefined || channels.data === undefined,
+              onApplyDefaults: (regionId) => applyDefaults.mutateAsync(regionId),
               onAdd: () => navigate({ to: "/settings/live-comments/new" }),
               onEdit: (mapping) =>
                 navigate({

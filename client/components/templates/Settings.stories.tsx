@@ -51,7 +51,7 @@ const liveCommentReady: Extract<Props["liveComment"], { status: "ready" }> = {
   ],
   channels: sampleChannelGroups,
   regions: [{ id: "kanto", label: "関東" }],
-  onApplyDefaults: () => {},
+  onApplyDefaults: () => Promise.resolve({ added: 2, failed: false }),
   onAdd: () => {},
   onEdit: () => {},
   onToggle: () => Promise.resolve(),

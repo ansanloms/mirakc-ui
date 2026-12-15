@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 export type ToastVariant = "success" | "error";
 
@@ -67,4 +67,17 @@ export function useToast(
   }, []);
 
   return { toast, show };
+}
+
+/** トーストを出す関数。`useToast` の `show` と同じ型。 */
+export type ShowToast = (message: string, variant: ToastVariant, action?: ToastAction) => void;
+
+/** `templates/Settings` が `show` を子 (子ルートのダイアログ) へ渡すための context。 */
+export const ToastContext = createContext<ShowToast | null>(null);
+
+const showNothing: ShowToast = () => {};
+
+/** `ToastContext` の `show` を返す。provider の外では何もしない関数を返す。 */
+export function useShowToast(): ShowToast {
+  return useContext(ToastContext) ?? showNothing;
 }

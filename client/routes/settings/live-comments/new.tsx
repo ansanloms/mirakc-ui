@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useShowToast } from "../../../hooks/use-toast.ts";
+import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
 import {
   addLiveCommentMapping,
@@ -17,6 +19,7 @@ export const Route = createFileRoute("/settings/live-comments/new")({
 function NewLiveCommentMappingModal() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const show = useShowToast();
 
   const services = $api.useQuery("get", "/services");
   const channels = $api.useQuery("get", "/channels");
@@ -32,8 +35,10 @@ function NewLiveCommentMappingModal() {
     mutationFn: (input: LiveCommentMappingInput) => addLiveCommentMapping(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["live-comment-settings"] });
+      show(t("common.toast.added"), "success");
       close();
     },
+    // 失敗では閉じず、入力を残す。文言はダイアログの中に出す (isError から決める)。
   });
 
   return (
@@ -41,6 +46,7 @@ function NewLiveCommentMappingModal() {
       open
       channels={channelGroups}
       busy={add.isPending}
+      error={add.isError ? t("common.toast.addFailed") : undefined}
       onSave={(input) => add.mutate(input)}
       onClose={close}
     />

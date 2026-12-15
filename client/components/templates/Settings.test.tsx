@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import Settings from "./Settings.tsx";
+import { useShowToast } from "../../hooks/use-toast.ts";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "../../../server/lib/notification-settings.ts";
 import { sampleChannelGroups } from "../../lib/fixtures.ts";
 import { t } from "../../locales/i18n.ts";
@@ -33,7 +34,7 @@ function makeProps(override: Partial<Props> = {}): Props {
       ],
       channels: sampleChannelGroups,
       regions: [{ id: "kanto", label: "関東" }],
-      onApplyDefaults: vi.fn(),
+      onApplyDefaults: vi.fn(() => Promise.resolve({ added: 1, failed: false })),
       onAdd: vi.fn(),
       onEdit: vi.fn(),
       onToggle: vi.fn(() => Promise.resolve()),
@@ -192,5 +193,15 @@ describe("Settings template", () => {
     const list = screen.getByRole("heading", { name: t("liveComment.title") }).closest("section")!;
     fireEvent.click(within(list).getAllByRole("switch")[0]);
     await waitFor(() => expect(screen.getAllByText(t("common.toast.disabled"))).toHaveLength(1));
+  });
+
+  it("children (子ルート) が useShowToast で出したトーストを、ページのトーストに出す", () => {
+    function Child() {
+      const show = useShowToast();
+      return <button onClick={() => show("追加しました", "success")}>child</button>;
+    }
+    setup({ children: <Child /> });
+    fireEvent.click(screen.getByText("child"));
+    expect(screen.getAllByText("追加しました")).toHaveLength(1);
   });
 });

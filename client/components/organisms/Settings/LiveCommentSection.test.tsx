@@ -25,7 +25,7 @@ function setup(override: Partial<Parameters<typeof LiveCommentSection>[0]> = {})
     ],
     channels: sampleChannelGroups,
     regions: [{ id: "kanto", label: "関東" }],
-    onApplyDefaults: vi.fn(),
+    onApplyDefaults: vi.fn(() => Promise.resolve({ added: 3, failed: false })),
     onAdd: vi.fn(),
     onEdit: vi.fn(),
     onToggle: vi.fn(() => Promise.resolve()),
@@ -106,11 +106,79 @@ describe("LiveCommentSection", () => {
     expect(props.onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("デフォルト登録 (確認 → 実行) で onApplyDefaults に地域が渡る", () => {
-    const { props } = setup();
+  function applyDefaults() {
     fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
     fireEvent.click(screen.getByText(t("liveComment.defaults.apply")));
+  }
+
+  it("既定値の追加で onApplyDefaults に地域が渡り、追加できた件数をトーストで出す", async () => {
+    const { props } = setup();
+    applyDefaults();
     expect(props.onApplyDefaults).toHaveBeenCalledWith("kanto");
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(
+        t("liveComment.defaults.toast.added", { count: 3 }),
+        "success",
+      ),
+    );
+  });
+
+  it("追加するものが無ければ、その旨をトーストで出す", async () => {
+    const { props } = setup({
+      onApplyDefaults: vi.fn(() => Promise.resolve({ added: 0, failed: false })),
+    });
+    applyDefaults();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("liveComment.defaults.toast.none"), "success"),
+    );
+  });
+
+  it("既定値の追加が失敗すれば、失敗のトーストを出す", async () => {
+    const { props } = setup({ onApplyDefaults: vi.fn(() => Promise.reject(new Error("ng"))) });
+    applyDefaults();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("liveComment.defaults.toast.failed"), "error"),
+    );
+  });
+
+  it("途中で失敗したら、追加できた件数を添えて失敗のトーストを出す", async () => {
+    const { props } = setup({
+      onApplyDefaults: vi.fn(() => Promise.resolve({ added: 2, failed: true })),
+    });
+    applyDefaults();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(
+        t("liveComment.defaults.toast.partial", { count: 2 }),
+        "error",
+      ),
+    );
+  });
+
+  it("1 件も追加できずに失敗したら、失敗のトーストを出す", async () => {
+    const { props } = setup({
+      onApplyDefaults: vi.fn(() => Promise.resolve({ added: 0, failed: true })),
+    });
+    applyDefaults();
+    await waitFor(() =>
+      expect(props.onToast).toHaveBeenCalledWith(t("liveComment.defaults.toast.failed"), "error"),
+    );
+  });
+
+  it("チャンネルの一覧が取れていなければ、開くボタンでトーストを出し、枠を開かない", () => {
+    const { props } = setup({ defaultsUnavailable: true });
+    fireEvent.click(screen.getByText(t("liveComment.defaults.button")));
+    expect(screen.queryByLabelText(t("liveComment.defaults.regionLabel"))).toBeNull();
+    expect(props.onApplyDefaults).not.toHaveBeenCalled();
+    expect(props.onToast).toHaveBeenCalledWith(
+      t("liveComment.defaults.toast.unavailable"),
+      "error",
+    );
+  });
+
+  it("既定値の追加中は開くボタンを押せない", () => {
+    setup({ applyingDefaults: true });
+    const button = screen.getByText(t("liveComment.defaults.button")).closest("button")!;
+    expect(button.disabled).toBe(true);
   });
 
   it("編集ボタンで onEdit に割り当てが渡る", () => {

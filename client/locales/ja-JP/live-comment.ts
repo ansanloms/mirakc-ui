@@ -6,9 +6,16 @@ export default {
   defaults: {
     button: "地域の既定値を追加",
     regionLabel: "地域",
-    confirm: "既存の設定はそのまま、デフォルトを追加で登録します。",
-    apply: "追加登録する",
+    apply: "既定値を追加",
+    confirm: "既存の設定はそのまま、既定値を追加します",
     cancel: "キャンセル",
+    toast: {
+      added: "{{count}} 件を追加しました",
+      none: "追加できる既定値はありません",
+      failed: "既定値を追加できませんでした",
+      partial: "{{count}} 件を追加した後、失敗しました",
+      unavailable: "チャンネルを取得できないため、既定値を追加できません",
+    },
   },
 
   // 取得元 (視聴のフィルタチップ・コメントバッジ・設定で共有)
@@ -49,13 +56,10 @@ export default {
   modal: {
     titleNew: "チャンネルを追加",
     titleEdit: "割り当てを編集",
-    lead: "チャンネルを選び、取得元ごとの実況チャンネル ID を割り当てます。",
     channel: "チャンネル",
-    channelRequired: "必須",
-    channelHint: "実況コメントを割り当てるチャンネルを選びます",
-    assignments: "実況チャンネル ID",
-    assignmentsOptional: "0 個以上",
-    addAssignment: "割り当てを追加",
+    channelPlaceholder: "選んでください",
+    assignments: "取得元と ID",
+    addAssignment: "取得元を追加",
     sourceLabel: "取得元",
     idLabel: "実況チャンネル ID",
     idPlaceholder: {
@@ -63,22 +67,11 @@ export default {
       "nx-jikkyo": "jk1",
     },
     removeAssignment: "割り当てを削除",
-    assignmentsEmpty: "割り当てがありません。「割り当てを追加」から設定します。",
-    format: {
-      nicolive: "ch数字",
-      "nx-jikkyo": "jk数字",
-    },
     error: {
       format: "ID は正しい形式で入力してください（{{count}}件）",
       duplicate: "同じ取得元・ID が重複しています（{{ids}}）",
     },
-    hint: {
-      nicolive:
-        "例: NHK総合 → ch2646436。番組 URL https://live.nicovideo.jp/watch/ch2646436 の末尾の ID です。",
-      "nx-jikkyo": "例: NHK総合 → jk1、BS11 → jk211。実況チャンネルの番号です。",
-    },
-    save: "追加する",
-    saveEdit: "保存する",
+    save: "保存",
     cancel: "キャンセル",
   },
 };

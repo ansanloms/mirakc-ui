@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createElement, type ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
-import { useToast } from "./use-toast.ts";
+import { ToastContext, useShowToast, useToast } from "./use-toast.ts";
 
 describe("useToast", () => {
   beforeEach(() => {
@@ -111,5 +112,21 @@ describe("useToast", () => {
       result.current.show("ok", "success");
     });
     expect(result.current.toast?.action).toBeUndefined();
+  });
+});
+
+describe("useShowToast", () => {
+  it("provider の中では、渡された show を呼べる", () => {
+    const show = vi.fn();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(ToastContext.Provider, { value: show }, children);
+    const { result } = renderHook(() => useShowToast(), { wrapper });
+    result.current("保存しました", "success");
+    expect(show).toHaveBeenCalledWith("保存しました", "success");
+  });
+
+  it("provider の外では、呼んでも何も起きない", () => {
+    const { result } = renderHook(() => useShowToast());
+    expect(() => result.current("保存しました", "success")).not.toThrow();
   });
 });

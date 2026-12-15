@@ -55,8 +55,6 @@ export default {
         "client/components/atoms/ProgramMarks.module.css",
         "client/components/molecules/Loading.module.css",
         "client/components/organisms/KeywordRules/RuleFormModal.module.css",
-        "client/components/organisms/LiveComment/DefaultsButton.module.css",
-        "client/components/organisms/LiveComment/MappingFormModal.module.css",
         "client/components/templates/KeywordRules.module.css",
       ],
       rules: {
