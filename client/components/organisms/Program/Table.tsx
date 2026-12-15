@@ -4,7 +4,6 @@ import type { components } from "../../../lib/api/schema.d.ts";
 import { formatH, formatHm } from "../../../lib/datetime.ts";
 import { defaultWatchSearch } from "../../../lib/watch-search.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
-import ServiceLogo from "../../atoms/ServiceLogo.tsx";
 import Icon from "../../atoms/Icon.tsx";
 import ProgramCell from "../../molecules/Program/Cell.tsx";
 import { t } from "../../../locales/i18n.ts";
@@ -95,8 +94,7 @@ export default function ProgramTable(props: Props) {
               className={styles.serviceHeader}
               aria-label={t("program.watchService", { name: service.name })}
             >
-              <ChannelBadge service={service} size="sm" />
-              <ServiceLogo service={service} />
+              <ChannelBadge service={service} size="md" />
               <span className={styles.serviceName}>{service.name}</span>
               <span className={styles.serviceIcon}>
                 <Icon name="play" size={16} />
