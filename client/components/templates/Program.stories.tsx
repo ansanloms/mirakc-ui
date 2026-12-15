@@ -51,6 +51,9 @@ export const Empty: Story = { args: { services: [] } };
 /** 該当する放送局が無い (BS)。 */
 export const EmptyBS: Story = { args: { services: [], channelType: "BS" } };
 
+/** 局はあるが番組が 0 件 (mirakc の起動直後など)。ツールバーは残し、本体に空の表示を出す。 */
+export const NoPrograms: Story = { args: { programs: [] } };
+
 /** 取得中。表の骨組みを出す。 */
 export const Loading: Story = { args: { status: "loading" } };
 

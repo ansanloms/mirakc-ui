@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import ProgramTable from "./Table.tsx";
 import { renderWithRouter } from "../../../lib/test-router.tsx";
-import { formatHm, zonedFromEpochMs } from "../../../lib/datetime.ts";
+import { formatH, formatHm, zonedFromEpochMs } from "../../../lib/datetime.ts";
 import { buildSamplePrograms, sampleSchedules, sampleServices } from "../../../lib/fixtures.ts";
 import { serviceLogoUrl, serviceNumber } from "../../../lib/service.ts";
 import { t } from "../../../locales/i18n.ts";
@@ -36,6 +36,19 @@ function setup(props: Partial<Parameters<typeof ProgramTable>[0]> = {}) {
 }
 
 describe("ProgramTable", () => {
+  it("番組が 0 件なら空の表示を出し、局の見出しと時刻の目盛りを出さない", async () => {
+    setup({ programs: [] });
+    expect(await screen.findByText(t("program.noPrograms.title"))).toBeTruthy();
+    expect(screen.queryByText("NHK総合")).toBeNull();
+    expect(screen.queryByText(formatH(fromMs))).toBeNull();
+  });
+
+  it("全番組が表示範囲の外なら、番組が 0 件のときと同じ空の表示を出す", async () => {
+    setup({ displayFromMs: toMs + HOUR, displayToMs: toMs + 7 * HOUR });
+    expect(await screen.findByText(t("program.noPrograms.title"))).toBeTruthy();
+    expect(screen.queryByText("NHK総合")).toBeNull();
+  });
+
   it("番組名と局の見出し（Link）を描画する", async () => {
     setup();
     expect(await screen.findByText("ニュース７")).toBeTruthy();

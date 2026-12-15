@@ -80,6 +80,12 @@ export default {
     description: "mirakc のチャンネル設定に{{channelType}}が入っていません。",
   },
 
+  noPrograms: {
+    title: "番組情報がありません",
+    description:
+      "mirakc が番組情報を取得している途中かもしれません。しばらくしてから開き直してください。",
+  },
+
   toolbar: {
     prevDay: "前の日",
     nextDay: "次の日",

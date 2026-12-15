@@ -62,6 +62,12 @@ describe("Program template", () => {
     ).toBeTruthy();
   });
 
+  it("局はあるが番組が 0 件なら、ツールバーと空の表示を出す", async () => {
+    setup({ programs: [] });
+    expect(await screen.findByText(t("program.noPrograms.title"))).toBeTruthy();
+    expect(screen.getByText(t("program.channelType.GR"))).toBeTruthy();
+  });
+
   it("空の文言は放送波で変わる", async () => {
     setup({ services: [], channelType: "BS" });
     expect(await screen.findByText(t("program.empty.title", { channelType: "BS" }))).toBeTruthy();

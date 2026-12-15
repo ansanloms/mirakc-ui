@@ -6,6 +6,7 @@ import { defaultWatchSearch } from "../../../lib/watch-search.ts";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import Icon from "../../atoms/Icon.tsx";
 import ProgramCell from "../../molecules/Program/Cell.tsx";
+import State from "../../molecules/State.tsx";
 import { t } from "../../../locales/i18n.ts";
 import styles from "./Table.module.css";
 
@@ -74,6 +75,16 @@ export default function ProgramTable(props: Props) {
     "--now-above": nowRow - 1,
     "--now-below": maxEnd - nowRow + 1,
   } as CSSProperties;
+
+  if (services.length === 0) {
+    return (
+      <State
+        card={false}
+        title={t("program.noPrograms.title")}
+        description={t("program.noPrograms.description")}
+      />
+    );
+  }
 
   return (
     <div
