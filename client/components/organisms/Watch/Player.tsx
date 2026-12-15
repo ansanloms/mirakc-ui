@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { components } from "../../../lib/api/schema.d.ts";
 import type { LiveComment } from "../../../lib/live-comment.ts";
-import type { CommentSourceId } from "../../../../server/lib/comments/types.ts";
 import { t } from "../../../locales/i18n.ts";
 import Icon from "../../atoms/Icon.tsx";
 import Menu from "../../molecules/Menu.tsx";
@@ -59,9 +58,6 @@ type Props = {
    * 出る。undefined ならオーバーレイ自体を出さない。
    */
   comments?: LiveComment[];
-
-  /** 取得元一覧 (複数あると映像上のコメントに取得元バッジを出す)。 */
-  sources?: CommentSourceId[];
 
   /**
    * mpegts.js モジュールのローダー。既定は esm.sh からの動的 import。
@@ -573,11 +569,7 @@ export default function WatchPlayer(props: Props) {
               className={`${styles.comments} ${commentsOpen ? styles.commentsOpen : ""}`}
               aria-hidden={!commentsOpen}
             >
-              <CommentFeed
-                comments={props.comments}
-                onVideo
-                showSource={(props.sources?.length ?? 0) > 1}
-              />
+              <CommentFeed comments={props.comments} onVideo showSource />
             </div>
             <button
               type="button"

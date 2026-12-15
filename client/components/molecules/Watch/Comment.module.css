@@ -4,10 +4,10 @@
 
   /* 時刻列 | 本文領域。本文が長くても時刻列を巻き込んで折り返さない */
   grid-template-columns: auto 1fr;
-  column-gap: var(--space-3);
+  column-gap: var(--space-2);
   align-items: baseline;
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-body);
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--font-size-subheading);
   line-height: 1.5;
 
   /* 自分の投稿は accent 薄塗り */
@@ -16,7 +16,6 @@
   }
 
   .time {
-    font-family: var(--font-family-mono);
     font-variant-numeric: tabular-nums;
     font-size: var(--font-size-caption);
     color: var(--color-text-dim);
@@ -27,9 +26,24 @@
     min-width: 0;
   }
 
+  /* 取得元ごとの色 (--source-color をインラインで注入)。文字は地の上で
+     対比 5:1 以上になるよう --color-text へ寄せる (ライト 50%・ダーク 20%。
+     映像上は元の色) */
   .source {
-    margin-right: var(--space-2);
+    display: inline-block;
+    margin-right: var(--space-1);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-1);
+    font-size: var(--font-size-caption);
+    font-weight: 800;
+    letter-spacing: 0.03rem;
+    line-height: 1.6;
     vertical-align: middle;
+    background: color-mix(in srgb, var(--source-color) 20%, transparent);
+    color: light-dark(
+      color-mix(in oklab, var(--source-color), var(--color-text) 50%),
+      color-mix(in oklab, var(--source-color), var(--color-text) 20%)
+    );
   }
 
   .name {
@@ -45,32 +59,18 @@
 
   /* 映像上のオーバーレイ表示 (白文字 + 影) */
   &.onVideo {
-    column-gap: var(--space-2);
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-2);
-    font-size: var(--font-size-subheading);
 
     &.me {
       background: color-mix(in srgb, var(--color-on-video) 13%, transparent);
     }
 
     .time {
-      font-family: inherit;
       color: color-mix(in srgb, var(--color-on-video) 50%, transparent);
     }
 
-    /* 取得元ごとの色 (--source-color をインラインで注入) */
-    .videoSource {
-      display: inline-block;
-      margin-right: var(--space-1);
-      padding: 0 var(--space-1);
-      border-radius: var(--radius-1);
-      font-size: var(--font-size-caption);
-      font-weight: 800;
-      letter-spacing: 0.03rem;
-      line-height: 1.6;
-      vertical-align: middle;
-      background: color-mix(in srgb, var(--source-color) 20%, transparent);
+    .source {
       color: var(--source-color);
     }
 
