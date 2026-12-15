@@ -39,14 +39,13 @@ export default {
     enable: "{{channel}} の実況を有効にする",
     disable: "{{channel}} の実況を停止する",
     off: "停止中",
-    noAssignments: "割り当てなし",
     assignment: "{{source}} {{id}}",
     edit: "編集",
     remove: "削除",
   },
 
   removeDialog: {
-    title: "「{{channel}}」の対応を削除しますか？",
+    title: "「{{channel}}」の {{source}} の対応を削除しますか？",
   },
 
   modal: {
@@ -55,17 +54,14 @@ export default {
     channel: "チャンネル",
     channelPlaceholder: "選んでください",
     assignments: "取得元と ID",
-    addAssignment: "取得元を追加",
     sourceLabel: "取得元",
     idLabel: "実況チャンネル ID",
     idPlaceholder: {
       nicolive: "ch2646436",
       "nx-jikkyo": "jk1",
     },
-    removeAssignment: "割り当てを削除",
     error: {
-      format: "ID は正しい形式で入力してください（{{count}}件）",
-      duplicate: "同じ取得元・ID が重複しています（{{ids}}）",
+      format: "ID は正しい形式で入力してください",
     },
     save: "保存",
     cancel: "キャンセル",

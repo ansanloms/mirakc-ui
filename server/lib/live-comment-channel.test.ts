@@ -7,12 +7,14 @@ import { createChannelIdResolver } from "./live-comment-channel.ts";
 const mapping = (
   channel: string,
   enabled: boolean,
-  assignments: LiveCommentMapping["assignments"],
+  source: LiveCommentMapping["source"],
+  channelId: string,
 ): LiveCommentMapping => ({
   id: crypto.randomUUID(),
   channel,
   enabled,
-  assignments,
+  source,
+  channelId,
   createdAt: 0,
 });
 
@@ -35,15 +37,15 @@ test("createChannelIdResolver: channel が無ければ KV を読まず null", as
   assert.deepStrictEqual(reads, 0);
 });
 
-test("createChannelIdResolver: 無効・別チャンネル・別取得元は飛ばし、最初の有効な割り当てを返す", async () => {
+test("createChannelIdResolver: 無効・別チャンネル・別取得元は飛ばし、最初の有効なエントリを返す", async () => {
   const resolve = createChannelIdResolver({
     listMappings: () =>
       Promise.resolve([
-        mapping("27", false, [{ source: "nicolive", channelId: "ch1" }]),
-        mapping("28", true, [{ source: "nicolive", channelId: "ch2" }]),
-        mapping("27", true, [{ source: "nx-jikkyo", channelId: "jk1" }]),
-        mapping("27", true, [{ source: "nicolive", channelId: "ch3" }]),
-        mapping("27", true, [{ source: "nicolive", channelId: "ch4" }]),
+        mapping("27", false, "nicolive", "ch1"),
+        mapping("28", true, "nicolive", "ch2"),
+        mapping("27", true, "nx-jikkyo", "jk1"),
+        mapping("27", true, "nicolive", "ch3"),
+        mapping("27", true, "nicolive", "ch4"),
       ]),
   });
   assert.deepStrictEqual(await resolve("nicolive")(target("27")), "ch3");
@@ -55,6 +57,6 @@ test("createChannelIdResolver: 解決のたびに listMappings を読み直す",
   let list: LiveCommentMapping[] = [];
   const resolve = createChannelIdResolver({ listMappings: () => Promise.resolve(list) });
   assert.deepStrictEqual(await resolve("nicolive")(target("27")), null);
-  list = [mapping("27", true, [{ source: "nicolive", channelId: "ch1" }])];
+  list = [mapping("27", true, "nicolive", "ch1")];
   assert.deepStrictEqual(await resolve("nicolive")(target("27")), "ch1");
 });

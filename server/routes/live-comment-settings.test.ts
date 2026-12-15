@@ -7,7 +7,6 @@ import type { LiveCommentMapping, LiveCommentMappingInput } from "../lib/live-co
 function fakeStore(initial: LiveCommentMapping[] = []) {
   const fill = (input: LiveCommentMappingInput) => ({
     ...input,
-    assignments: input.assignments ?? [],
     enabled: input.enabled ?? true,
   });
   return fakeCollectionStore<LiveCommentMapping, LiveCommentMappingInput>(initial, {
@@ -24,7 +23,8 @@ function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapp
   return {
     id: "a",
     channel: "27",
-    assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+    source: "nx-jikkyo",
+    channelId: "jk1",
     enabled: true,
     createdAt: 1,
     ...overrides,
@@ -47,13 +47,15 @@ test("POST /: 割り当てを追加して 201、trim と既定値補完", async 
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       channel: " 27 ",
-      assignments: [{ source: "nx-jikkyo", channelId: " jk1 " }],
+      source: "nx-jikkyo",
+      channelId: " jk1 ",
     }),
   });
   assert.deepStrictEqual(res.status, 201);
   const body = await res.json();
   assert.deepStrictEqual(body.channel, "27");
-  assert.deepStrictEqual(body.assignments, [{ source: "nx-jikkyo", channelId: "jk1" }]);
+  assert.deepStrictEqual(body.source, "nx-jikkyo");
+  assert.deepStrictEqual(body.channelId, "jk1");
   assert.deepStrictEqual(body.enabled, true);
   assert.deepStrictEqual(store.records.length, 1);
 });
@@ -63,8 +65,10 @@ test("POST /: 不正な入力は 400", async () => {
   const bodies = [
     {},
     { channel: "" },
-    { channel: "27", assignments: [{ source: "nicolive", channelId: "jk1" }] },
-    { channel: "27", assignments: [{ source: "unknown", channelId: "ch1" }] },
+    { channel: "27", source: "nicolive", channelId: "jk1" },
+    { channel: "27", source: "unknown", channelId: "ch1" },
+    { channel: "27", source: "nicolive", channelId: "" },
+    { channel: "27", assignments: [{ source: "nicolive", channelId: "ch1" }] },
   ];
   for (const body of bodies) {
     const res = await app.request("/", {
@@ -85,7 +89,8 @@ test("POST /: 同一チャンネルでも重複登録できる (一意制約な�
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       channel: "27",
-      assignments: [{ source: "nicolive", channelId: "ch1" }],
+      source: "nicolive",
+      channelId: "ch1",
     }),
   });
   assert.deepStrictEqual(res.status, 201);
@@ -100,7 +105,7 @@ test("PUT /:id: 更新で 200、無ければ 404、不正は 400", async () => {
   const res = await app.request("/a", {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ channel: "27", assignments: [], enabled: false }),
+    body: JSON.stringify({ channel: "27", source: "nicolive", channelId: "ch1", enabled: false }),
   });
   assert.deepStrictEqual(res.status, 200);
   const body = await res.json();
@@ -111,7 +116,7 @@ test("PUT /:id: 更新で 200、無ければ 404、不正は 400", async () => {
   const missing = await app.request("/missing", {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ channel: "27" }),
+    body: JSON.stringify({ channel: "27", source: "nicolive", channelId: "ch1" }),
   });
   assert.deepStrictEqual(missing.status, 404);
   await missing.body?.cancel();

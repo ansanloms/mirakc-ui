@@ -20,12 +20,14 @@ function saveButton() {
   return screen.getByText(t("liveComment.modal.save")).closest("button")!;
 }
 
-function idInputs() {
-  return screen.queryAllByLabelText<HTMLInputElement>(t("liveComment.modal.idLabel"));
+function idInput() {
+  return screen.getByLabelText<HTMLInputElement>(t("liveComment.modal.idLabel"));
 }
 
-function addAssignment() {
-  fireEvent.click(screen.getByText(t("liveComment.modal.addAssignment")));
+function pickSource(source: string) {
+  fireEvent.change(screen.getByLabelText(t("liveComment.modal.sourceLabel")), {
+    target: { value: source },
+  });
 }
 
 function pickChannel(id: string) {
@@ -53,68 +55,28 @@ describe("MappingFormModal", () => {
     expect(saveButton().disabled).toBe(true);
   });
 
-  it("割り当てが 0 件でも保存でき、空 ID の行は送信前に捨てる", async () => {
+  it("ID が空のあいだは保存できず、エラーも出さない", () => {
     const { props, container } = setup();
-    expect(saveButton().disabled).toBe(true);
     pickChannel("27");
-    expect(saveButton().disabled).toBe(false);
-    // 行を足しただけ (ID 未入力) でも保存できる。
-    addAssignment();
-    expect(saveButton().disabled).toBe(false);
+    expect(idInput().value).toBe("");
+    expect(saveButton().disabled).toBe(true);
+    expect(screen.queryByText(t("liveComment.modal.error.format"))).toBeNull();
     submit(container);
-    await waitFor(() =>
-      expect(props.onSave).toHaveBeenCalledWith({
-        channel: "27",
-        assignments: [],
-        enabled: true,
-      }),
-    );
+    expect(props.onSave).not.toHaveBeenCalled();
   });
 
-  it("取得元が違えば同じ ID 文字列でも重複扱いしない", () => {
+  it("取得元に合わない ID は形式エラーにして保存できない", () => {
     setup();
     pickChannel("27");
-    addAssignment();
-    addAssignment();
-    fireEvent.change(screen.getAllByLabelText(t("liveComment.modal.sourceLabel"))[1], {
-      target: { value: "nx-jikkyo" },
-    });
-    // ch1 は nicolive では有効、nx-jikkyo では形式不正。ID 文字列は同じ。
-    fireEvent.change(idInputs()[0], { target: { value: "ch1" } });
-    fireEvent.change(idInputs()[1], { target: { value: "ch1" } });
-    expect(screen.queryByText(/重複/)).toBeNull();
-    expect(screen.getByText(t("liveComment.modal.error.format", { count: 1 }))).toBeTruthy();
-    const bad = idInputs().map((input) => input.getAttribute("aria-invalid") === "true");
-    expect(bad).toEqual([false, true]);
+    // 既定の取得元 (nicolive) に jk 形式を入れる。
+    fireEvent.change(idInput(), { target: { value: "jk999" } });
+    expect(screen.getByText(t("liveComment.modal.error.format"))).toBeTruthy();
+    expect(idInput().getAttribute("aria-invalid")).toBe("true");
     expect(saveButton().disabled).toBe(true);
-  });
-
-  it("同じ取得元と ID の重複行をハイライトし、保存できない", () => {
-    setup();
-    pickChannel("27");
-    addAssignment();
-    addAssignment();
-    addAssignment();
-    fireEvent.change(idInputs()[0], { target: { value: "ch1" } });
-    // 空行を挟んでも、元の行番号で重複行を指す。
-    fireEvent.change(idInputs()[2], { target: { value: " ch1 " } });
-    expect(saveButton().disabled).toBe(true);
-    expect(screen.getByText(t("liveComment.modal.error.duplicate", { ids: "ch1" }))).toBeTruthy();
-    const bad = idInputs().map((input) => input.getAttribute("aria-invalid") === "true");
-    expect(bad).toEqual([true, false, true]);
-  });
-
-  it("形式不正の行を元の行番号でハイライトする", () => {
-    setup();
-    pickChannel("27");
-    addAssignment();
-    addAssignment();
-    addAssignment();
-    fireEvent.change(idInputs()[1], { target: { value: "ch1" } });
-    fireEvent.change(idInputs()[2], { target: { value: "jk9" } });
-    expect(screen.getByText(t("liveComment.modal.error.format", { count: 1 }))).toBeTruthy();
-    const bad = idInputs().map((input) => input.getAttribute("aria-invalid") === "true");
-    expect(bad).toEqual([false, false, true]);
+    // 取得元を合わせると解消する。
+    pickSource("nx-jikkyo");
+    expect(screen.queryByText(t("liveComment.modal.error.format"))).toBeNull();
+    expect(saveButton().disabled).toBe(false);
   });
 
   it("チャンネルは放送波ごとに束ね、局番号と局名を項目にする", () => {
@@ -136,61 +98,42 @@ describe("MappingFormModal", () => {
     expect(props.onSave).not.toHaveBeenCalled();
   });
 
-  it("割り当てを手動で追加して送信する", async () => {
+  it("取得元と ID を入力して送信する", async () => {
     const { props, container } = setup();
     pickChannel("27");
-    addAssignment();
-    // 追加行の取得元は既定で nicolive。ID を手入力する。
-    fireEvent.change(idInputs()[0], { target: { value: " ch2646436 " } });
+    fireEvent.change(idInput(), { target: { value: " ch2646436 " } });
+    expect(saveButton().disabled).toBe(false);
     submit(container);
     await waitFor(() =>
       expect(props.onSave).toHaveBeenCalledWith({
         channel: "27",
-        assignments: [{ source: "nicolive", channelId: "ch2646436" }],
+        source: "nicolive",
+        channelId: "ch2646436",
         enabled: true,
       }),
     );
-  });
-
-  it("ID 形式が不正だと保存できない", () => {
-    setup();
-    pickChannel("27");
-    addAssignment();
-    // nicolive 行に jk 形式を入れる
-    fireEvent.change(idInputs()[0], { target: { value: "jk999" } });
-    expect(saveButton().disabled).toBe(true);
-  });
-
-  it("割り当てを追加・削除できる", () => {
-    setup();
-    pickChannel("27");
-    expect(idInputs()).toHaveLength(0);
-    addAssignment();
-    expect(idInputs()).toHaveLength(1);
-    addAssignment();
-    expect(idInputs()).toHaveLength(2);
-    fireEvent.click(screen.getAllByLabelText(t("liveComment.modal.removeAssignment"))[1]);
-    expect(idInputs()).toHaveLength(1);
   });
 
   it("編集: 既存値をプリフィルし enabled を維持する", async () => {
     const initial: LiveCommentMapping = {
       id: "a",
       channel: "27",
-      assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+      source: "nx-jikkyo",
+      channelId: "jk1",
       enabled: false,
       createdAt: 0,
     };
     const { props, container } = setup({ initial });
     expect(screen.getByText(t("liveComment.modal.titleEdit"))).toBeTruthy();
-    expect(idInputs()[0].value).toBe("jk1");
+    expect(idInput().value).toBe("jk1");
     expect(saveButton()).toBeTruthy();
 
     submit(container);
     await waitFor(() =>
       expect(props.onSave).toHaveBeenCalledWith({
         channel: "27",
-        assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+        source: "nx-jikkyo",
+        channelId: "jk1",
         enabled: false,
       }),
     );

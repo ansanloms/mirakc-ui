@@ -6,8 +6,14 @@ import {
   updateLiveCommentMapping,
 } from "./live-comment-settings.ts";
 
-const mapping = { id: "m1", channel: "GR_1", assignments: [], enabled: true };
-const input = { channel: "GR_1", assignments: [], enabled: true };
+const mapping = {
+  id: "m1",
+  channel: "GR_1",
+  source: "nicolive",
+  channelId: "ch1",
+  enabled: true,
+};
+const input = { channel: "GR_1", source: "nicolive" as const, channelId: "ch1", enabled: true };
 
 describe("live-comment-settings api client", () => {
   it("fetchLiveCommentMappings: GET の JSON を返す", async () => {

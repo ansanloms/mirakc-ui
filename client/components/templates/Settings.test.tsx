@@ -27,7 +27,8 @@ function makeProps(override: Partial<Props> = {}): Props {
         {
           id: "a",
           channel: "26",
-          assignments: [{ source: "nx-jikkyo" as const, channelId: "jk1" }],
+          source: "nx-jikkyo" as const,
+          channelId: "jk1",
           enabled: true,
           createdAt: 0,
         },

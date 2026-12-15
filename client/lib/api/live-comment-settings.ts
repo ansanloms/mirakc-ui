@@ -4,8 +4,7 @@
  * このエンドポイントは mirakc ではなく mirakc-ui 自身の Hono が提供するため、
  * mirakc の OpenAPI から生成する $api (openapi-react-query) には含まれない。
  * Hono RPC (internal.ts) を薄くラップする。型は server の route から得る。
- * LiveCommentMappingInput は入力の型で、既定値つきのキー (assignments / enabled)
- * は省略できる。
+ * LiveCommentMappingInput は入力の型で、既定値つきのキー (enabled) は省略できる。
  */
 import type { InferRequestType, InferResponseType } from "hono/client";
 import { ensureOk, internalApi } from "./internal.ts";
@@ -14,9 +13,7 @@ type Api = ReturnType<typeof internalApi>["live-comment-settings"];
 
 export type LiveCommentMapping = InferResponseType<Api["$get"], 200>[number];
 
-export type LiveCommentAssignment = LiveCommentMapping["assignments"][number];
-
-/** 既定値つきのキー (assignments / enabled) は省略できる。 */
+/** 既定値つきのキー (enabled) は省略できる。 */
 export type LiveCommentMappingInput = InferRequestType<Api["$post"]>["json"];
 
 /** 割り当て一覧を取得する。 */

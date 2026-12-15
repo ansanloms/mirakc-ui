@@ -1,5 +1,6 @@
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../../lib/service.ts";
+import { COMMENT_SOURCE_ORDER, commentSourceLabel } from "../../../lib/comment-source.ts";
 import Button from "../../atoms/Button.tsx";
 import SectionTitle from "../../atoms/SectionTitle.tsx";
 import ConfirmDialog from "../../molecules/ConfirmDialog.tsx";
@@ -123,6 +124,7 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
   );
 
   // 表示は選局番号順。サービスが引けない行は末尾に置き、channel の昇順で並べる。
+  // 同じ局の行は取得元の表示順に並べる。
   // 数値混じり ("9" < "16") と BS ("BS15_0") を素直に並べるため numeric 比較を使う。
   const rankOf = new Map(
     sortChannelGroups(channels.filter((channel) => channel.services.length > 0)).map(
@@ -135,7 +137,11 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
     if (rankA !== rankB) {
       return rankA < rankB ? -1 : 1;
     }
-    return a.channel.localeCompare(b.channel, undefined, { numeric: true });
+    const byChannel = a.channel.localeCompare(b.channel, undefined, { numeric: true });
+    if (byChannel !== 0) {
+      return byChannel;
+    }
+    return COMMENT_SOURCE_ORDER.indexOf(a.source) - COMMENT_SOURCE_ORDER.indexOf(b.source);
   });
 
   return (
@@ -183,6 +189,7 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
           channel: removal.target
             ? (channelOf(removal.target)?.name ?? removal.target.channel)
             : "",
+          source: removal.target ? commentSourceLabel(removal.target.source) : "",
         })}
         confirmLabel={t("liveComment.card.remove")}
         cancelLabel={t("common.cancel")}

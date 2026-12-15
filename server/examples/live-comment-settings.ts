@@ -2,10 +2,8 @@ import type { LiveCommentMapping, LiveCommentMappingInput } from "../lib/live-co
 
 export const liveCommentMappingInputExample: LiveCommentMappingInput = {
   channel: "27",
-  assignments: [
-    { source: "nicolive", channelId: "ch2646436" },
-    { source: "nx-jikkyo", channelId: "jk1" },
-  ],
+  source: "nicolive",
+  channelId: "ch2646436",
   enabled: true,
 };
 

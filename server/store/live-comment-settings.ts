@@ -4,9 +4,9 @@
  * (server/store/kv.ts) に prefix と型ガードを渡すだけの薄い構成。並び順は
  * collectionStore の既定 (createdAt 降順 → id = 登録の新しい順) をそのまま使う。
  *
- * keyword-rules と同じ id レベル CRUD。旧シングルトン形状 (取得元キーの配列)
- * が KV に残っていても isLiveCommentMapping (構造検証) で弾かれ list から除かれる
- * ため、読み戻しでクラッシュしない。
+ * keyword-rules と同じ id レベル CRUD。現在のスキーマに合わない値が KV に残って
+ * いても isLiveCommentMapping (構造検証) で弾かれ list から除かれるため、読み戻しで
+ * クラッシュしない。除かれた値は KV に残り、API からは見えず削除もできない。
  */
 
 import {

@@ -27,28 +27,22 @@ export const Edit: Story = {
     initial: {
       id: "a",
       channel: "27",
-      assignments: [
-        { source: "nicolive", channelId: "ch2646436" },
-        { source: "nx-jikkyo", channelId: "jk1" },
-      ],
+      source: "nicolive",
+      channelId: "ch2646436",
       enabled: true,
       createdAt: 0,
     },
   },
 };
 
-/** 行が複数。形式が不正な行と重複した行を含む。 */
-export const ManyRows: Story = {
+/** 形式が不正な ID。 */
+export const InvalidId: Story = {
   args: {
     initial: {
       id: "a",
       channel: "27",
-      assignments: [
-        { source: "nicolive", channelId: "ch2646436" },
-        { source: "nx-jikkyo", channelId: "jk1" },
-        { source: "nx-jikkyo", channelId: "jk1" },
-        { source: "nicolive", channelId: "jk9" },
-      ],
+      source: "nicolive",
+      channelId: "jk9",
       enabled: true,
       createdAt: 0,
     },
@@ -62,7 +56,8 @@ export const SaveError: Story = {
     initial: {
       id: "a",
       channel: "27",
-      assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+      source: "nx-jikkyo",
+      channelId: "jk1",
       enabled: true,
       createdAt: 0,
     },
@@ -76,7 +71,8 @@ export const Busy: Story = {
     initial: {
       id: "a",
       channel: "27",
-      assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+      source: "nx-jikkyo",
+      channelId: "jk1",
       enabled: true,
       createdAt: 0,
     },

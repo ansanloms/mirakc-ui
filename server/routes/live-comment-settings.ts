@@ -46,7 +46,7 @@ const {
     schema: responsePutLiveCommentSettingsIdSchema,
     examples: { succeeded: liveCommentMappingExample },
   },
-  invalidExample: "assignments.0.channelId: invalid channel id for nx-jikkyo: ch2646436",
+  invalidExample: "channelId: invalid channel id for nx-jikkyo: ch2646436",
   notFound: { description: "対象の割り当てが存在しない場合。", example: "mapping not found" },
 });
 
@@ -70,7 +70,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
         operationId: "getApiLiveCommentSettings",
         summary: "実況コメント割り当て一覧の取得。",
         description:
-          "登録済みの実況コメント割り当ての一覧を取得する。\n\nチャンネルごとに、取得元 (ニコニコ実況/NX-Jikkyo) と実況チャンネル ID の割り当てを返す。",
+          "登録済みの実況コメント割り当ての一覧を取得する。\n\n1 件ごとに、チャンネルと、取得元 (ニコニコ実況/NX-Jikkyo) およびその実況チャンネル ID の割り当てを返す。",
         tags,
         responses: getResponses,
       }),
@@ -84,7 +84,7 @@ export function createLiveCommentSettingsRoutes(store: LiveCommentMappingStoreLi
         operationId: "postApiLiveCommentSettings",
         summary: "実況コメント割り当ての登録。",
         description:
-          "実況コメントのチャンネル割り当てを登録する。\n\n有効な割り当ては実況チャンネル ID の形式を検証する。同じチャンネルの割り当てを複数登録できる。その場合は取得元ごとに、有効な割り当てのうち一覧 (作成日時の新しい順) で最初のものを使う。",
+          "実況コメントのチャンネル割り当てを登録する。\n\n有効な割り当ては実況チャンネル ID の形式を検証する。同じチャンネルに別の取得元を割り当てるときは別の割り当てとして登録する。同じチャンネルと取得元の割り当てを複数登録した場合は、有効な割り当てのうち一覧 (作成日時の新しい順) で最初のものを使う。",
         tags,
         requestBody: body(requestPostLiveCommentSettingsSchema, "登録する割り当て。", {
           normal: liveCommentMappingInputExample,

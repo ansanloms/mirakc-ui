@@ -16,7 +16,8 @@ test("isLiveCommentMapping: 構造が合えば true、欠ければ false", () =>
   const valid = {
     id: "0f9a1b2c-3d4e-4f60-8182-93a4b5c6d7e8",
     channel: "27",
-    assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+    source: "nx-jikkyo",
+    channelId: "jk1",
     enabled: true,
     createdAt: 1767225600000,
   };
@@ -25,6 +26,12 @@ test("isLiveCommentMapping: 構造が合えば true、欠ければ false", () =>
   assert.deepStrictEqual(isLiveCommentMapping({ ...valid, id: undefined }), false);
   // 旧シングルトン形状 (取得元キーの配列)
   assert.deepStrictEqual(isLiveCommentMapping({ nicolive: [], "nx-jikkyo": [] }), false);
+  // 旧形状 (assignments 配列を持つ)
+  const { source: _source, channelId: _channelId, ...rest } = valid;
+  assert.deepStrictEqual(
+    isLiveCommentMapping({ ...rest, assignments: [{ source: "nx-jikkyo", channelId: "jk1" }] }),
+    false,
+  );
   // id が uuid でない
   assert.deepStrictEqual(isLiveCommentMapping({ ...valid, id: "not-a-uuid" }), false);
 });

@@ -5,8 +5,8 @@
  * IO (取得と追加) は引数で受ける。route が注入する。テスト可能性のため分離する。
  *
  * 登録済みの対応と同じ (channel, source, channelId) は追加しない。取得元や ID が違えば
- * 足す。コメント解決側 (server/main.ts の resolveChannelId) が、取得元ごとに最初の
- * 有効な割り当てだけを使うので、違う ID を足しても enable の切り替えで使い分けられる。
+ * 足す。コメント解決側 (server/main.ts の resolveChannelId) が、(チャンネル, 取得元) ごとに
+ * 最初の有効な割り当てだけを使うので、違う ID を足しても enable の切り替えで使い分けられる。
  */
 import type { LiveCommentDefaultMapping } from "../assets/datas/live-comment-defaults.ts";
 import type { LiveCommentMapping, LiveCommentMappingInput } from "./api/live-comment-settings.ts";
@@ -23,16 +23,16 @@ export type DefaultApplyPlan = {
  *
  * - mirakc に存在しない channel (existingChannelIds に無い) は skip する
  *   (例: BS を設定していない環境の BS チャンネル)。
- * - 存在する channel は、registered (登録済み) の同じ channel が持つ
- *   (source, channelId) と一致する割り当てを除く。enabled が false の登録済みも数える。
+ * - 存在する channel は、registered (登録済み) に同じ (channel, source, channelId) が
+ *   あるものを除く。enabled が false の登録済みも数える。
  *   無効にしただけの対応を、再び足さないため。
- * - 除いて空になった channel は、adds にも skipped にも入れない (対応済み)。
+ * - 除かれたものは、adds にも skipped にも入れない (対応済み)。
  * - 残りは新規追加。enabled は常に true。
  */
 export function planDefaultApply(
   defaults: LiveCommentDefaultMapping[],
   existingChannelIds: Set<string>,
-  registered: readonly Pick<LiveCommentMapping, "channel" | "assignments">[],
+  registered: readonly Pick<LiveCommentMapping, "channel" | "source" | "channelId">[],
 ): DefaultApplyPlan {
   const adds: LiveCommentMappingInput[] = [];
   const skipped: string[] = [];
@@ -42,18 +42,18 @@ export function planDefaultApply(
       skipped.push(def.channel);
       continue;
     }
-    const taken = new Set(
-      registered
-        .filter((m) => m.channel === def.channel)
-        .flatMap((m) => m.assignments.map((a) => `${a.source}:${a.channelId}`)),
+    const registeredAlready = registered.some(
+      (m) => m.channel === def.channel && m.source === def.source && m.channelId === def.channelId,
     );
-    const assignments = def.assignments
-      .filter((a) => !taken.has(`${a.source}:${a.channelId}`))
-      .map((a) => ({ ...a }));
-    if (assignments.length === 0) {
+    if (registeredAlready) {
       continue;
     }
-    adds.push({ channel: def.channel, assignments, enabled: true });
+    adds.push({
+      channel: def.channel,
+      source: def.source,
+      channelId: def.channelId,
+      enabled: true,
+    });
   }
 
   return { adds, skipped };
@@ -74,10 +74,12 @@ export type DefaultApplyResult = {
 export async function applyDefaultMappings(params: {
   defaults: LiveCommentDefaultMapping[];
   existingChannelIds: Set<string>;
-  fetchRegistered: () => Promise<readonly Pick<LiveCommentMapping, "channel" | "assignments">[]>;
+  fetchRegistered: () => Promise<
+    readonly Pick<LiveCommentMapping, "channel" | "source" | "channelId">[]
+  >;
   add: (input: LiveCommentMappingInput) => Promise<unknown>;
 }): Promise<DefaultApplyResult> {
-  let registered: readonly Pick<LiveCommentMapping, "channel" | "assignments">[];
+  let registered: readonly Pick<LiveCommentMapping, "channel" | "source" | "channelId">[];
   try {
     registered = await params.fetchRegistered();
   } catch (error) {

@@ -10,7 +10,8 @@ function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapp
   return {
     id: "a",
     channel: "27",
-    assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+    source: "nx-jikkyo",
+    channelId: "jk1",
     enabled: true,
     createdAt: 0,
     ...overrides,
@@ -30,21 +31,10 @@ function setup(override: Partial<Parameters<typeof MappingRow>[0]> = {}) {
 }
 
 describe("MappingRow", () => {
-  it("チャンネル名と取得元ごとの実況 ID を表示する", () => {
-    setup({
-      mapping: mappingOf({
-        assignments: [
-          { source: "nicolive", channelId: "ch2646436" },
-          { source: "nx-jikkyo", channelId: "jk1" },
-        ],
-      }),
-    });
+  it("チャンネル名と取得元・実況 ID を表示する", () => {
+    setup({ mapping: mappingOf({ source: "nicolive", channelId: "ch2646436" }) });
     expect(screen.getByText("NHK総合")).toBeTruthy();
-    expect(
-      screen.getByText(
-        `${commentSourceLabel("nicolive")} ch2646436・${commentSourceLabel("nx-jikkyo")} jk1`,
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText(`${commentSourceLabel("nicolive")} ch2646436`)).toBeTruthy();
   });
 
   it("channel が解決できなければ channel 文字列を出す", () => {
@@ -56,18 +46,6 @@ describe("MappingRow", () => {
     setup({ mapping: mappingOf({ enabled: false }) });
     expect(
       screen.getByText(`${commentSourceLabel("nx-jikkyo")} jk1・${t("liveComment.card.off")}`),
-    ).toBeTruthy();
-  });
-
-  it("割り当てが無ければ案内文を出す", () => {
-    setup({ mapping: mappingOf({ assignments: [] }) });
-    expect(screen.getByText(t("liveComment.card.noAssignments"))).toBeTruthy();
-  });
-
-  it("割り当てが無く停止中なら案内の後ろに停止中を出す", () => {
-    setup({ mapping: mappingOf({ assignments: [], enabled: false }) });
-    expect(
-      screen.getByText(`${t("liveComment.card.noAssignments")}・${t("liveComment.card.off")}`),
     ).toBeTruthy();
   });
 

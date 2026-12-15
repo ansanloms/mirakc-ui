@@ -34,17 +34,16 @@ const liveCommentReady: Extract<Props["liveComment"], { status: "ready" }> = {
     {
       id: "a",
       channel: "27",
-      assignments: [
-        { source: "nicolive", channelId: "ch2646436" },
-        { source: "nx-jikkyo", channelId: "jk1" },
-      ],
+      source: "nicolive",
+      channelId: "ch2646436",
       enabled: true,
       createdAt: 0,
     },
     {
       id: "b",
       channel: "26",
-      assignments: [{ source: "nx-jikkyo", channelId: "jk2" }],
+      source: "nx-jikkyo",
+      channelId: "jk2",
       enabled: false,
       createdAt: 0,
     },
