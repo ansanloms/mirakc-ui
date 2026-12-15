@@ -11,7 +11,8 @@ import { withMemoryKv } from "../test-helpers.ts";
 function input(overrides: Partial<LiveCommentMappingInput> = {}): LiveCommentMappingInput {
   return {
     channel: "27",
-    assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+    source: "nx-jikkyo",
+    channelId: "jk1",
     enabled: true,
     ...overrides,
   };
@@ -67,6 +68,13 @@ test("list: 壊れた保存値は除外する", async () => {
     const a = await store.add(input());
     // prefix 配下に旧形状・壊れた値を直接置く。
     await kv.set(["settings", "live-comment", "broken"], { nicolive: [] });
+    await kv.set(["settings", "live-comment", "legacy"], {
+      id: crypto.randomUUID(),
+      channel: "27",
+      assignments: [{ source: "nicolive", channelId: "ch1" }],
+      enabled: true,
+      createdAt: 1,
+    });
     const list = await store.list();
     assert.deepStrictEqual(
       list.map((m) => m.id),

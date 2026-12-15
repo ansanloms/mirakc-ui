@@ -10,10 +10,6 @@
   min-width: 0;
 }
 
-.add {
-  align-self: flex-start;
-}
-
 .error {
   margin: 0;
   font-size: var(--font-size-caption);

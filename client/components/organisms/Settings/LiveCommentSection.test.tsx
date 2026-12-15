@@ -3,13 +3,15 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import LiveCommentSection from "./LiveCommentSection.tsx";
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
+import { commentSourceLabel } from "../../../lib/comment-source.ts";
 import { t } from "../../../locales/i18n.ts";
 
 function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapping {
   return {
     id: "a",
     channel: "27",
-    assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+    source: "nx-jikkyo",
+    channelId: "jk1",
     enabled: true,
     createdAt: 0,
     ...overrides,
@@ -63,6 +65,19 @@ describe("LiveCommentSection", () => {
     expect(
       order[1].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("同じ局の行は取得元の順に並べる", () => {
+    setup({
+      mappings: [
+        mappingOf({ id: "b", channel: "27", source: "nx-jikkyo", channelId: "jk1" }),
+        mappingOf({ id: "a", channel: "27", source: "nicolive", channelId: "ch1" }),
+      ],
+    });
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0].textContent).toContain(commentSourceLabel("nicolive"));
+    expect(items[1].textContent).toContain(commentSourceLabel("nx-jikkyo"));
   });
 
   it("サービスが引けない行は末尾に channel の昇順で置く", () => {

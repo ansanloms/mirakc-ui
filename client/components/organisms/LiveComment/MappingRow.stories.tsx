@@ -21,10 +21,8 @@ const meta = {
     mapping: {
       id: "a",
       channel: "27",
-      assignments: [
-        { source: "nicolive", channelId: "ch2646436" },
-        { source: "nx-jikkyo", channelId: "jk1" },
-      ],
+      source: "nicolive",
+      channelId: "ch2646436",
       enabled: true,
       createdAt: 0,
     },
@@ -41,13 +39,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** 取得元 1 つだけ。 */
-export const SingleSource: Story = {
+/** NX-Jikkyo。 */
+export const NxJikkyo: Story = {
   args: {
     mapping: {
       id: "b",
       channel: "27",
-      assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+      source: "nx-jikkyo",
+      channelId: "jk1",
       enabled: true,
       createdAt: 0,
     },
@@ -60,21 +59,9 @@ export const Disabled: Story = {
     mapping: {
       id: "c",
       channel: "27",
-      assignments: [{ source: "nicolive", channelId: "ch2646436" }],
+      source: "nicolive",
+      channelId: "ch2646436",
       enabled: false,
-      createdAt: 0,
-    },
-  },
-};
-
-/** 割り当てなし (チャンネルだけ登録)。 */
-export const NoAssignments: Story = {
-  args: {
-    mapping: {
-      id: "d",
-      channel: "27",
-      assignments: [],
-      enabled: true,
       createdAt: 0,
     },
   },

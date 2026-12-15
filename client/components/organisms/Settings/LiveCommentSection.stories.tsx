@@ -19,17 +19,24 @@ const meta = {
       {
         id: "a",
         channel: "27",
-        assignments: [
-          { source: "nicolive", channelId: "ch2646436" },
-          { source: "nx-jikkyo", channelId: "jk1" },
-        ],
+        source: "nicolive",
+        channelId: "ch2646436",
+        enabled: true,
+        createdAt: 0,
+      },
+      {
+        id: "c",
+        channel: "27",
+        source: "nx-jikkyo",
+        channelId: "jk1",
         enabled: true,
         createdAt: 0,
       },
       {
         id: "b",
         channel: "26",
-        assignments: [{ source: "nx-jikkyo", channelId: "jk2" }],
+        source: "nx-jikkyo",
+        channelId: "jk2",
         enabled: false,
         createdAt: 0,
       },
@@ -63,10 +70,8 @@ export const LongName: Story = {
       {
         id: "x",
         channel: "99",
-        assignments: [
-          { source: "nicolive", channelId: "ch2646436" },
-          { source: "nx-jikkyo", channelId: "jk1" },
-        ],
+        source: "nicolive",
+        channelId: "ch2646436",
         enabled: true,
         createdAt: 0,
       },

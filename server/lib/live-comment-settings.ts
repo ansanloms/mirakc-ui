@@ -6,10 +6,9 @@
  * server/store/live-comment-settings.ts (SQLite) が担う。
  *
  * 型は schemas/live-comment-settings.ts の valibot スキーマを単一ソースとする。
- * 入力の検証 (型・必須・enum・channel の非空・取得元ごとのチャンネル ID 形式・
- * エントリ内の割り当て重複) は入力スキーマが担う。チャンネル単位の重複は
- * 検査しない。同一 channel を複数エントリに登録でき、どれを使うかはコメント
- * 解決側 (server/lib/live-comment-channel.ts の createChannelIdResolver) が決める。
+ * 入力の検証 (型・必須・enum・channel の非空・取得元ごとのチャンネル ID 形式) は
+ * 入力スキーマが担う。(channel, source) の重複は検査しない。同じ組を複数
+ * エントリに登録でき、どれを使うかはコメント解決側 (server/lib/live-comment-channel.ts の createChannelIdResolver) が決める。
  *
  * 取得元 (source) ごとに ID 形式が違う:
  *   - nicolive  : ニコ生チャンネル ID "ch2646436" (watch URL 末尾)
@@ -17,23 +16,18 @@
  */
 import * as v from "valibot";
 import {
-  duplicateAssignments,
   isValidChannelId,
   LIVE_COMMENT_SOURCE_IDS,
   type LiveCommentSourceId,
-  liveCommentAssignmentSchema,
   liveCommentMappingInputSchema,
   liveCommentMappingSchema,
   storedLiveCommentMappingSchema,
 } from "./schemas/live-comment-settings.ts";
 
-export { duplicateAssignments, isValidChannelId, LIVE_COMMENT_SOURCE_IDS };
+export { isValidChannelId, LIVE_COMMENT_SOURCE_IDS };
 export type { LiveCommentSourceId };
 
-/** 1 件の割り当て: 取得元 + その取得元での実況チャンネル ID。 */
-export type LiveCommentAssignment = v.InferOutput<typeof liveCommentAssignmentSchema>;
-
-/** 1 チャンネル分の割り当て (id / createdAt を含む保存形)。 */
+/** 1 件の割り当て: チャンネル + 取得元 + 実況チャンネル ID (id / createdAt を含む保存形)。 */
 export type LiveCommentMapping = v.InferOutput<typeof liveCommentMappingSchema>;
 
 /** 割り当ての登録・更新入力 (id / createdAt を除く)。 */

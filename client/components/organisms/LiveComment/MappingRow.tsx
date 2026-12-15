@@ -1,6 +1,6 @@
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import type { ChannelGroup } from "../../../lib/service.ts";
-import { COMMENT_SOURCE_ORDER, commentSourceLabel } from "../../../lib/comment-source.ts";
+import { commentSourceLabel } from "../../../lib/comment-source.ts";
 import ToggleSwitch from "../../atoms/ToggleSwitch.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
 import ListRow from "../../molecules/ListRow.tsx";
@@ -27,24 +27,14 @@ type Props = {
   disabled?: boolean;
 };
 
-/**
- * 一覧の補足の文。「<取得元> <ID>」を「・」(common.separator.caption) でつなぎ、割り当てが無ければ案内、
- * 停止なら「停止中」を後ろに付ける。
- */
+/** 一覧の補足の文。「<取得元> <ID>」に、停止なら「停止中」を「・」(common.separator.caption) でつなぐ。 */
 function mappingCaption(mapping: LiveCommentMapping): string {
-  // 取得元の表示順に並べる (保存順に依存しない安定表示)。
-  const assignments = [...mapping.assignments].sort(
-    (a, b) => COMMENT_SOURCE_ORDER.indexOf(a.source) - COMMENT_SOURCE_ORDER.indexOf(b.source),
-  );
-  const parts =
-    assignments.length === 0
-      ? [t("liveComment.card.noAssignments")]
-      : assignments.map((assignment) =>
-          t("liveComment.card.assignment", {
-            source: commentSourceLabel(assignment.source),
-            id: assignment.channelId,
-          }),
-        );
+  const parts = [
+    t("liveComment.card.assignment", {
+      source: commentSourceLabel(mapping.source),
+      id: mapping.channelId,
+    }),
+  ];
   if (!mapping.enabled) {
     parts.push(t("liveComment.card.off"));
   }
@@ -53,7 +43,7 @@ function mappingCaption(mapping: LiveCommentMapping): string {
 
 /**
  * 実況コメント割り当ての行。有効/停止スイッチ・チャンネル (バッジ + 名前)・
- * 取得元ごとの実況チャンネル ID の補足文・編集・削除 (確認は template のダイアログ) を持つ。
+ * 取得元と実況チャンネル ID の補足文・編集・削除 (確認は template のダイアログ) を持つ。
  * RuleRow (キーワード録画) と同じ構成。
  */
 export default function MappingRow(props: Props) {
