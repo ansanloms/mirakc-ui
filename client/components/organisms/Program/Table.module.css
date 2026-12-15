@@ -131,6 +131,7 @@
   background: var(--color-surface);
   color: var(--color-text-dim);
   font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-subheading);
   text-align: center;
 }
@@ -194,6 +195,7 @@
   background: var(--color-now);
   color: var(--color-on-now);
   font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-caption);
   line-height: var(--chip-height);
   text-align: center;
