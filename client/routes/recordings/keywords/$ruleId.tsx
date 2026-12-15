@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
+import { useShowToast } from "../../../hooks/use-toast.ts";
+import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
 import {
   fetchKeywordRules,
@@ -21,6 +23,7 @@ function EditKeywordRuleModal() {
   const { ruleId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const show = useShowToast();
 
   const currentEpochMs = useNow(60_000);
   const rules = useQuery({
@@ -51,8 +54,10 @@ function EditKeywordRuleModal() {
     mutationFn: (input: KeywordRuleInput) => updateKeywordRule(ruleId, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["keyword-rules"] });
+      show(t("common.toast.saved"), "success");
       close();
     },
+    // 失敗では閉じず、入力を残す。文言はダイアログの中に出す (isError から決める)。
   });
 
   const upcoming = useMemo(
@@ -71,6 +76,7 @@ function EditKeywordRuleModal() {
       channels={channelGroups}
       upcoming={upcoming}
       busy={update.isPending}
+      error={update.isError ? t("common.toast.saveFailed") : undefined}
       onSave={(input) => update.mutate(input)}
       onClose={close}
     />

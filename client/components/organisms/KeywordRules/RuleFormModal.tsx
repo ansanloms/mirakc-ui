@@ -19,7 +19,6 @@ import Icon from "../../atoms/Icon.tsx";
 import Button from "../../atoms/Button.tsx";
 import Input from "../../atoms/Input.tsx";
 import Chip from "../../atoms/Chip.tsx";
-import Badge from "../../atoms/Badge.tsx";
 import Dialog from "../../molecules/Dialog.tsx";
 import Field from "../../molecules/Field.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
@@ -44,6 +43,9 @@ type Props = {
 
   /** 保存処理中などで送信を受け付けない状態。 */
   busy?: boolean;
+
+  /** 保存の失敗の文言。渡すとフッタの上に出す (トーストはダイアログの下に隠れるため)。 */
+  error?: string;
 
   /** 入力内容で保存する。 */
   onSave: (input: KeywordRuleInput) => void;
@@ -98,6 +100,9 @@ function validate(value: FormValue) {
 export default function RuleFormModal(props: Props) {
   const initial = props.initial;
   const periodErrorId = useId();
+  const periodLabelId = useId();
+  const channelsLabelId = useId();
+  const genresLabelId = useId();
 
   const form = useForm({
     defaultValues: {
@@ -129,40 +134,134 @@ export default function RuleFormModal(props: Props) {
         },
       }}
       footer={
-        <>
-          <Button onClick={props.onClose}>{t("keyword.modal.cancel")}</Button>
-          <form.Subscribe selector={(s) => s.values}>
-            {(values) => (
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={!validate(values).valid || props.busy}
-              >
-                {initial ? t("keyword.modal.saveEdit") : t("keyword.modal.save")}
-              </Button>
-            )}
-          </form.Subscribe>
-        </>
+        <div className={styles.footer}>
+          {props.error !== undefined && (
+            <p className={styles.saveError} role="alert">
+              {props.error}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <Button onClick={props.onClose}>{t("keyword.modal.cancel")}</Button>
+            <form.Subscribe selector={(s) => s.values}>
+              {(values) => (
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={!validate(values).valid || props.busy}
+                >
+                  {t("keyword.modal.save")}
+                </Button>
+              )}
+            </form.Subscribe>
+          </div>
+        </div>
       }
     >
-      <p className={styles.lead}>{t("keyword.modal.lead")}</p>
-
       <form.Field name="keyword">
         {(field) => (
-          <div>
-            <Field label={t("keyword.modal.keyword")}>
-              {(control) => (
-                <Input
-                  {...control}
-                  type="text"
-                  value={field.state.value}
-                  placeholder={t("keyword.modal.keywordPlaceholder")}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                />
-              )}
-            </Field>
-          </div>
+          <Field label={t("keyword.modal.keyword")} hint={t("keyword.modal.lead")}>
+            {(control) => (
+              <Input
+                {...control}
+                type="text"
+                value={field.state.value}
+                placeholder={t("keyword.modal.keywordPlaceholder")}
+                onChange={(event) => field.handleChange(event.target.value)}
+              />
+            )}
+          </Field>
         )}
+      </form.Field>
+
+      <form.Field name="channels">
+        {(field) => {
+          const selected = field.state.value;
+          const toggle = (id: string) =>
+            field.handleChange(
+              selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
+            );
+          return (
+            <div className={styles.group} role="group" aria-labelledby={channelsLabelId}>
+              <div className={styles.fieldHead}>
+                <span id={channelsLabelId} className={styles.label}>
+                  {t("keyword.modal.channels")}
+                </span>
+                {selected.length > 0 && (
+                  <Button variant="quiet" size="sm" onClick={() => field.handleChange([])}>
+                    {t("keyword.modal.clearSelection")}
+                  </Button>
+                )}
+              </div>
+              {CHANNEL_TYPES.map((channelType) => {
+                const group = props.channels.filter((channel) => channel.type === channelType);
+                if (group.length === 0) {
+                  return null;
+                }
+                return (
+                  <div key={channelType} className={styles.bandGroup}>
+                    <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
+                    <div className={styles.channelGrid}>
+                      {group.map((channel) => (
+                        <Chip
+                          key={channel.id}
+                          selected={selected.includes(channel.id)}
+                          onClick={() => toggle(channel.id)}
+                        >
+                          {channel.services[0] && (
+                            <ChannelBadge service={channel.services[0]} size="xs" />
+                          )}
+                          <span className={styles.channelName}>{channel.name}</span>
+                        </Chip>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              <p className={styles.hint}>{t("keyword.modal.channelsHint")}</p>
+            </div>
+          );
+        }}
+      </form.Field>
+
+      <form.Field name="genres">
+        {(field) => {
+          const selected = field.state.value;
+          const toggle = (lv1: number) =>
+            field.handleChange(
+              selected.includes(lv1) ? selected.filter((x) => x !== lv1) : [...selected, lv1],
+            );
+          return (
+            <div className={styles.group} role="group" aria-labelledby={genresLabelId}>
+              <div className={styles.fieldHead}>
+                <span id={genresLabelId} className={styles.label}>
+                  {t("keyword.modal.genres")}
+                </span>
+                {selected.length > 0 && (
+                  <Button variant="quiet" size="sm" onClick={() => field.handleChange([])}>
+                    {t("keyword.modal.clearSelection")}
+                  </Button>
+                )}
+              </div>
+              <div className={styles.genrePick}>
+                {GENRES.map((genre) => {
+                  const on = selected.includes(genre.lv1);
+                  const v = genreVars(genre.key);
+                  return (
+                    <Chip
+                      key={genre.lv1}
+                      selected={on}
+                      dotColor={v.strong}
+                      onClick={() => toggle(genre.lv1)}
+                    >
+                      {t(`genre.${genre.key}`)}
+                    </Chip>
+                  );
+                })}
+              </div>
+              <p className={styles.hint}>{t("keyword.modal.genresHint")}</p>
+            </div>
+          );
+        }}
       </form.Field>
 
       <form.Subscribe selector={(s) => s.values}>
@@ -170,15 +269,15 @@ export default function RuleFormModal(props: Props) {
           const { from, to } = values;
           const { periodBad } = validate(values);
           return (
-            <div>
+            <div className={styles.group} role="group" aria-labelledby={periodLabelId}>
               <div className={styles.fieldHead}>
-                <span className={styles.fieldLabel}>{t("keyword.modal.period")}</span>
-                <Badge>{t("keyword.modal.optional")}</Badge>
+                <span id={periodLabelId} className={styles.label}>
+                  {t("keyword.modal.period")}
+                </span>
                 {(from !== "" || to !== "") && (
                   <Button
                     variant="quiet"
                     size="sm"
-                    className={styles.fieldClear}
                     onClick={() => {
                       form.setFieldValue("from", "");
                       form.setFieldValue("to", "");
@@ -217,116 +316,17 @@ export default function RuleFormModal(props: Props) {
                   )}
                 </form.Field>
               </div>
-              {periodBad && (
-                <p id={periodErrorId} className={styles.periodError}>
+              {periodBad ? (
+                <p id={periodErrorId} className={styles.error}>
                   {t("keyword.modal.periodError")}
                 </p>
+              ) : (
+                <p className={styles.hint}>{t("keyword.modal.periodHint")}</p>
               )}
             </div>
           );
         }}
       </form.Subscribe>
-
-      <form.Field name="channels">
-        {(field) => {
-          const selected = field.state.value;
-          const toggle = (id: string) =>
-            field.handleChange(
-              selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
-            );
-          return (
-            <div>
-              <div className={styles.fieldHead}>
-                <span className={styles.fieldLabel}>{t("keyword.modal.channels")}</span>
-                <Badge>{t("keyword.modal.optionalMulti")}</Badge>
-                {selected.length > 0 ? (
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    className={styles.fieldClear}
-                    onClick={() => field.handleChange([])}
-                  >
-                    {t("keyword.modal.clearSelection")}
-                  </Button>
-                ) : (
-                  <span className={styles.fieldHint}>{t("keyword.modal.channelsHint")}</span>
-                )}
-              </div>
-              {CHANNEL_TYPES.map((channelType) => {
-                const group = props.channels.filter((channel) => channel.type === channelType);
-                if (group.length === 0) {
-                  return null;
-                }
-                return (
-                  <div key={channelType} className={styles.bandGroup}>
-                    <div className={styles.bandLabel}>{channelTypeLabel(channelType)}</div>
-                    <div className={styles.channelGrid}>
-                      {group.map((channel) => (
-                        <Chip
-                          key={channel.id}
-                          selected={selected.includes(channel.id)}
-                          onClick={() => toggle(channel.id)}
-                        >
-                          {channel.services[0] && (
-                            <ChannelBadge service={channel.services[0]} size="xs" />
-                          )}
-                          <span className={styles.channelName}>{channel.name}</span>
-                        </Chip>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        }}
-      </form.Field>
-
-      <form.Field name="genres">
-        {(field) => {
-          const selected = field.state.value;
-          const toggle = (lv1: number) =>
-            field.handleChange(
-              selected.includes(lv1) ? selected.filter((x) => x !== lv1) : [...selected, lv1],
-            );
-          return (
-            <div>
-              <div className={styles.fieldHead}>
-                <span className={styles.fieldLabel}>{t("keyword.modal.genres")}</span>
-                <Badge>{t("keyword.modal.optionalMulti")}</Badge>
-                {selected.length > 0 ? (
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    className={styles.fieldClear}
-                    onClick={() => field.handleChange([])}
-                  >
-                    {t("keyword.modal.clearSelection")}
-                  </Button>
-                ) : (
-                  <span className={styles.fieldHint}>{t("keyword.modal.genresHint")}</span>
-                )}
-              </div>
-              <div className={styles.genrePick}>
-                {GENRES.map((genre) => {
-                  const on = selected.includes(genre.lv1);
-                  const v = genreVars(genre.key);
-                  return (
-                    <Chip
-                      key={genre.lv1}
-                      selected={on}
-                      dotColor={v.strong}
-                      onClick={() => toggle(genre.lv1)}
-                    >
-                      {t(`genre.${genre.key}`)}
-                    </Chip>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        }}
-      </form.Field>
 
       <form.Subscribe selector={(s) => s.values}>
         {(values) => {

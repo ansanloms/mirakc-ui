@@ -166,7 +166,7 @@ describe("RuleFormModal", () => {
 
     expect(screen.getByText(t("keyword.modal.titleEdit"))).toBeTruthy();
     expect(keywordInput().value).toBe("ドラマ");
-    expect(screen.getByText(t("keyword.modal.saveEdit"))).toBeTruthy();
+    expect(saveButton()).toBeTruthy();
 
     submit(container);
     // form.handleSubmit は非同期のため onSave 呼び出しを待つ。
@@ -180,5 +180,41 @@ describe("RuleFormModal", () => {
         enabled: false,
       }),
     );
+  });
+
+  it("error を渡すとフッタの上に alert で出し、渡さなければ出さない", () => {
+    const { rerender, props } = setup({ defaultKeyword: "ニュース" });
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    rerender(<RuleFormModal {...props} defaultKeyword="ニュース" error="保存できませんでした" />);
+    expect(screen.getByRole("alert").textContent).toBe("保存できませんでした");
+    // 失敗しても入力は残る。
+    expect(keywordInput().value).toBe("ニュース");
+  });
+
+  it("保存中は保存を押せず、送信しても onSave を呼ばない", async () => {
+    const { props, container } = setup({ defaultKeyword: "ニュース", busy: true });
+    expect(saveButton().disabled).toBe(true);
+    submit(container);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(props.onSave).not.toHaveBeenCalled();
+  });
+
+  it("チャンネルを選ぶと選択解除が出て、押すと外れる", () => {
+    setup({ defaultKeyword: "ニュース" });
+    expect(screen.queryByRole("button", { name: t("keyword.modal.clearSelection") })).toBeNull();
+    fireEvent.click(screen.getByText("BS NHK"));
+    fireEvent.click(screen.getByRole("button", { name: t("keyword.modal.clearSelection") }));
+    expect(screen.getByText("ニュース７")).toBeTruthy();
+  });
+
+  it("期間を入れるとクリアが出て、押すと両方の日付が空になる", () => {
+    setup();
+    fireEvent.change(screen.getByLabelText(t("keyword.modal.from")), {
+      target: { value: "2026-06-01" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t("keyword.modal.clear") }));
+    expect((screen.getByLabelText(t("keyword.modal.from")) as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText(t("keyword.modal.to")) as HTMLInputElement).value).toBe("");
   });
 });
