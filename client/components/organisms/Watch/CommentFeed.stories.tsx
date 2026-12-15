@@ -29,7 +29,6 @@ function FastFeed({ intervalMs }: { intervalMs: number }) {
         return {
           id: `fast-${n}`,
           name: `視聴者${n % 7}`,
-          colorHue: (n * 37) % 360,
           text: `${n} ${texts[n % texts.length]}`,
           at: now,
           time: "21:00",
@@ -76,7 +75,7 @@ export const Burst: Story = {
   render: () => <FastFeed intervalMs={40} />,
 };
 
-/** 映像上のオーバーレイ表示 (白文字 + 影)。プレイヤーから使う。 */
+/** 映像上のオーバーレイ表示 (白文字 + 影)。行の余白と大きさはタブ側と同じ。プレイヤーから使う。 */
 export const OnVideo: Story = {
   args: {
     onVideo: true,

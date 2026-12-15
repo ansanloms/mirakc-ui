@@ -57,11 +57,8 @@
     overflow-wrap: anywhere;
   }
 
-  /* 映像上のオーバーレイ表示 (白文字 + 影) */
+  /* 映像上のオーバーレイ表示 (白文字 + 影)。余白・大きさ・並びはタブ側と同じ */
   &.onVideo {
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-2);
-
     &.me {
       background: color-mix(in srgb, var(--color-on-video) 13%, transparent);
     }
@@ -75,8 +72,7 @@
     }
 
     .name {
-      font-size: var(--font-size-caption);
-      filter: brightness(1.35) saturate(0.92);
+      color: color-mix(in srgb, var(--color-on-video) 70%, transparent);
       text-shadow: 0 1px 3px color-mix(in srgb, var(--color-video-bg) 60%, transparent);
     }
 

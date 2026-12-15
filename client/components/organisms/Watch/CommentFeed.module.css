@@ -45,8 +45,8 @@
 .onVideo {
   .feed {
     /* controls とは z-index で重なる (UI が上) ため、下部に UI 用の余白は
-       設けない */
-    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+       設けない。左右の余白は各行の padding が持つ */
+    padding: var(--space-4) 0;
     overflow: hidden;
   }
 }
