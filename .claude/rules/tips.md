@@ -4,7 +4,7 @@
 
 - サーバー状態は `$api.useQuery`・`$api.useMutation`（TanStack Query, `client/lib/api/client.ts`）で扱う。分岐には `{ data, isPending, isError, error }` を使う。自前の loading・initialized フラグは持たない。mutation 後の再取得は `queryClient.invalidateQueries({ queryKey: ["get", "/x"] })`。
 - URL 状態は TanStack Router の `validateSearch` + `useNavigate` に寄せる。`history.pushState` の手書きはしない。
-- 非同期初期化の stale closure 対策には `useRef` を使う。`Player.tsx` の mpegts・aribb24 初期化では `destroyed` フラグと ref で cleanup タイミングを管理する。React StrictMode の double-effect（effect が 2 回走る）に注意し、cleanup を冪等にする。
+- 非同期初期化の stale closure 対策には `useRef` を使う。`client/components/organisms/Watch/useStreamPlayer.ts` の mpegts・aribb24 初期化では `destroyed` フラグと ref で cleanup タイミングを管理する。React StrictMode の double-effect（effect が 2 回走る）に注意し、cleanup を冪等にする。
 
 ## 子プロセスの管理 (stream を Response に流す場合)
 
