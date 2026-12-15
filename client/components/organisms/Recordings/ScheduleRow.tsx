@@ -1,5 +1,6 @@
 import type { components } from "../../../lib/api/schema.d.ts";
 import { formatDayTimeRange } from "../../../lib/datetime.ts";
+import { failedReasonText } from "../../../lib/recording-schedules.ts";
 import { t } from "../../../locales/i18n.ts";
 import Button from "../../atoms/Button.tsx";
 import ChannelBadge from "../../atoms/ChannelBadge.tsx";
@@ -30,9 +31,11 @@ type Props = {
 /** 予約済みは既定の状態なのでバッジを出さない。 */
 const PLAIN_STATES: readonly Schedule["state"][] = ["scheduled", "tracking"];
 
-/** 予約の 1 行。番組名・局・時刻を押せる行にし、状態のバッジと「取り消す」を末尾に置く。 */
+/** 予約の 1 行。番組名・局・時刻を押せる行にし、状態のバッジと「取り消す」を末尾に置く。
+ * 失敗した予約には、題の下に理由を 1 行で出す。 */
 export default function ScheduleRow(props: Props) {
   const { program, state } = props.schedule;
+  const reason = state === "failed" ? failedReasonText(props.schedule.failedReason) : undefined;
   const range = formatDayTimeRange(
     program.startAt,
     program.startAt + program.duration,
@@ -44,15 +47,18 @@ export default function ScheduleRow(props: Props) {
     <ListRow
       title={program.name || t("recordings.noName")}
       caption={
-        <span className={styles.caption}>
-          {props.service && (
-            <span className={styles.service}>
-              <ChannelBadge service={props.service} size="xs" />
-              {props.service.name}
-            </span>
-          )}
-          <span className={styles.time}>{range}</span>
-        </span>
+        <>
+          <span className={styles.caption}>
+            {props.service && (
+              <span className={styles.service}>
+                <ChannelBadge service={props.service} size="xs" />
+                {props.service.name}
+              </span>
+            )}
+            <span className={styles.time}>{range}</span>
+          </span>
+          {reason && <span className={styles.reason}>{reason}</span>}
+        </>
       }
       onSelect={props.onSelect}
       trailing={

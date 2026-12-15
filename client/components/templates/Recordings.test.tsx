@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import RecordingsTemplate from "./Recordings.tsx";
-import { buildRecordingSchedules, sampleServices } from "../../lib/fixtures.ts";
+import {
+  buildRecordingHistory,
+  buildRecordingSchedules,
+  sampleServices,
+} from "../../lib/fixtures.ts";
 import { renderWithRouter } from "../../lib/test-router.tsx";
 import { t } from "../../locales/i18n.ts";
 
@@ -54,6 +58,31 @@ describe("Recordings template", () => {
     expect(finished.map((s) => s.slice(0, 4))).toEqual(
       [nameOf("finished"), nameOf("failed")].map((s) => s.slice(0, 4)),
     );
+  });
+
+  it("履歴を「終了」に足し、予約と同じ番組は 1 つにして、新しい順に並べる", async () => {
+    await setup({ history: buildRecordingHistory(now) });
+    const names = titlesIn(t("recordings.section.finished")).map((s) => s.slice(0, 4));
+    expect(names).toEqual(
+      [nameOf("finished"), nameOf("failed"), "プロ野球ハイライト", "世界ふれあい紀行"].map((s) =>
+        s.slice(0, 4),
+      ),
+    );
+    // 重なった番組は履歴の理由が出る (予約側の理由は出ない)。
+    expect(screen.getByText(t("recordings.failedReason.start-recording-failed"))).toBeTruthy();
+    expect(screen.queryByText(t("recordings.failedReason.removed-from-epg"))).toBeNull();
+    expect(screen.getByText(t("recordings.failedReason.io-error"))).toBeTruthy();
+  });
+
+  it("履歴が無ければ予約の理由を出す", async () => {
+    await setup();
+    expect(screen.getByText(t("recordings.failedReason.removed-from-epg"))).toBeTruthy();
+  });
+
+  it("予約が 0 件でも履歴があれば空の表示を出さず、「終了」を出す", async () => {
+    await setup({ schedules: [], history: buildRecordingHistory(now) });
+    expect(screen.queryByText(t("recordings.empty.title"))).toBeNull();
+    expect(screen.getByRole("heading", { name: t("recordings.section.finished") })).toBeTruthy();
   });
 
   it("終了が無ければ「終了」の節を出さず、「これから」が無ければ「これから」を出さない", async () => {

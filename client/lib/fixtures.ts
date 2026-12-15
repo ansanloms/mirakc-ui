@@ -236,10 +236,39 @@ export function buildRecordingSchedules(now = nowEpochMs()): Schedule[] {
         genreLv1: 0,
       }),
       state,
+      ...(state === "failed" ? { failedReason: { type: "removed-from-epg" as const } } : {}),
       options: { contentPath: `sample_${i}.m2ts` },
       tags: [],
     };
   });
+}
+
+/**
+ * mirakc の録画の履歴のサンプル。buildRecordingSchedules の失敗の予約と同じ番組 (理由は別) と、
+ * 予約には無い失敗 (io-error)・録画済みを返す。新しい mirakc の応答の形。
+ */
+export function buildRecordingHistory(now = nowEpochMs()): Schedule[] {
+  const [failed] = buildRecordingSchedules(now).filter((s) => s.state === "failed");
+  const base = (id: number, name: string, startAt: number): Schedule["program"] => ({
+    ...failed.program,
+    id,
+    name,
+    startAt,
+  });
+  return [
+    { ...failed, failedReason: { type: "start-recording-failed", message: "no tuner" } },
+    {
+      ...failed,
+      program: base(failed.program.id + 1, "プロ野球ハイライト", now - 50 * HOUR),
+      failedReason: { type: "io-error", message: "disk full" },
+    },
+    {
+      ...failed,
+      program: base(failed.program.id + 2, "世界ふれあい紀行", now - 60 * HOUR),
+      state: "finished",
+      failedReason: undefined,
+    },
+  ];
 }
 
 /** 実況コメントのサンプル。index 3 (「あなた」) のみ自分の投稿 (me=true)。 */

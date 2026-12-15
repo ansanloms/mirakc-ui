@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { $api } from "../../lib/api/client.ts";
+import { fetchRecordingHistory } from "../../lib/api/recording-history.ts";
 import { DEFAULT_CHANNEL_TYPE, parseProgramId } from "../../lib/service.ts";
 import { resolvePageStatus } from "../../lib/query-status.ts";
 import { useNow } from "../../hooks/use-now.ts";
@@ -36,6 +37,11 @@ function RecordingsPage() {
 
   const schedules = $api.useQuery("get", "/recording/schedules");
   const services = $api.useQuery("get", "/services");
+  // mirakc の録画の履歴。失敗・取得中は履歴なしで出し、画面の状態には入れない。
+  const history = useQuery({
+    queryKey: ["get", "/recording/history"],
+    queryFn: () => fetchRecordingHistory(),
+  });
   const removeSchedule = $api.useMutation("delete", "/recording/schedules/{program_id}");
 
   // error にするのは予約の取得の失敗だけ。局の一覧が失敗したときは、局名なしで一覧を出す。
@@ -48,6 +54,7 @@ function RecordingsPage() {
         void schedules.refetch();
       }}
       schedules={status === "ready" ? schedules.data : undefined}
+      history={status === "ready" ? history.data : undefined}
       services={status === "ready" ? services.data : undefined}
       currentEpochMs={currentEpochMs}
       onSelect={(schedule) =>
@@ -57,7 +64,10 @@ function RecordingsPage() {
         await removeSchedule.mutateAsync({
           params: { path: { program_id: schedule.program.id } },
         });
-        await queryClient.invalidateQueries({ queryKey: ["get", "/recording/schedules"] });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["get", "/recording/schedules"] }),
+          queryClient.invalidateQueries({ queryKey: ["get", "/recording/history"] }),
+        ]);
       }}
       onOpenProgramGuide={() =>
         navigate({
@@ -69,6 +79,7 @@ function RecordingsPage() {
       {program !== undefined && (
         <ProgramDetail
           programId={program}
+          fallbackPrograms={history.data?.map((s) => s.program)}
           onClose={() => navigate({ search: (prev) => ({ ...prev, program: undefined }) })}
         />
       )}

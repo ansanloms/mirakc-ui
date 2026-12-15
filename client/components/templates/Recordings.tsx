@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useState } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
+import { FINISHED_STATES, mergeFinished } from "../../lib/recording-schedules.ts";
 import { serviceOfProgram } from "../../lib/service.ts";
 import { t } from "../../locales/i18n.ts";
 import { useToast } from "../../hooks/use-toast.ts";
@@ -20,9 +21,6 @@ type Service = components["schemas"]["MirakurunService"];
 const NO_SCHEDULES: Schedule[] = [];
 const NO_SERVICES: Service[] = [];
 
-/** 「終了」の節に出す状態。それ以外は「これから」に出す。 */
-const FINISHED_STATES: readonly Schedule["state"][] = ["finished", "failed"];
-
 /** 取り消せるのは、まだ録画が始まっていない予約だけ。録画中と終了した予約には出さない。 */
 function canCancel(schedule: Schedule): boolean {
   return schedule.state !== "recording" && !FINISHED_STATES.includes(schedule.state);
@@ -37,6 +35,12 @@ type Props = {
 
   /** 録画の予約。ready のときに渡す。 */
   schedules?: Schedule[];
+
+  /**
+   * mirakc の録画の履歴。「終了」の節に、予約の finished・failed と合わせて出す (同じ番組は 1 つ)。
+   * 取得中・失敗・履歴を持たない mirakc では渡さない。
+   */
+  history?: Schedule[];
 
   /** 局名とバッジの解決に使う局の一覧。取得に失敗したときは渡さず、局名なしで出す。 */
   services?: Service[];
@@ -67,15 +71,17 @@ export default function Recordings(props: Props) {
   const schedules = props.schedules ?? NO_SCHEDULES;
   const services = props.services ?? NO_SERVICES;
 
-  const { upcoming, finished } = useMemo(() => {
-    const byStart = (a: Schedule, b: Schedule) => a.program.startAt - b.program.startAt;
-    return {
-      upcoming: schedules.filter((s) => !FINISHED_STATES.includes(s.state)).sort(byStart),
-      finished: schedules
-        .filter((s) => FINISHED_STATES.includes(s.state))
-        .sort((a, b) => byStart(b, a)),
-    };
-  }, [schedules]);
+  const upcoming = useMemo(
+    () =>
+      schedules
+        .filter((s) => !FINISHED_STATES.includes(s.state))
+        .sort((a, b) => a.program.startAt - b.program.startAt),
+    [schedules],
+  );
+  const finished = useMemo(
+    () => mergeFinished(schedules, props.history),
+    [schedules, props.history],
+  );
 
   // 取り消しの確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
   const [removing, setRemoving] = useState<Schedule | null>(null);
@@ -129,7 +135,7 @@ export default function Recordings(props: Props) {
               }
             />
           )}
-          {props.status === "ready" && schedules.length === 0 && (
+          {props.status === "ready" && upcoming.length === 0 && finished.length === 0 && (
             <State
               title={t("recordings.empty.title")}
               description={t("recordings.empty.description")}

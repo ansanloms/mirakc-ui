@@ -22,6 +22,15 @@ export default {
   cancelDialog: {
     title: "「{{name}}」の予約を取り消しますか？",
   },
+  failedReason: {
+    "start-recording-failed": "録画を開始できませんでした。",
+    "io-error": "録画ファイルを書き込めませんでした。",
+    "pipeline-error": "録画の処理が途中で止まりました。",
+    "need-rescheduling": "放送時刻が変わり、予約し直せませんでした。",
+    "program-ended": "番組がすでに終わっていました。",
+    "schedule-expired": "開始時刻を過ぎていました。",
+    "removed-from-epg": "番組表から番組がなくなりました。",
+  },
   toast: {
     cancelled: "予約を取り消しました",
     cancelFailed: "予約を取り消せませんでした",

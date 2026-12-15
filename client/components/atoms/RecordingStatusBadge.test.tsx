@@ -20,13 +20,12 @@ describe("RecordingStatusBadge", () => {
     }
   });
 
-  it("rescheduling と failed は同じ種類 (warn) で表示する", () => {
+  it("rescheduling は warn、failed は fail の種類で表示する", () => {
     const a = render(<RecordingStatusBadge state="rescheduling" />);
-    const v = a.container.querySelector("span")?.getAttribute("data-variant");
+    expect(a.container.querySelector("span")?.getAttribute("data-variant")).toBe("warn");
     a.unmount();
     const b = render(<RecordingStatusBadge state="failed" />);
-    expect(v).toBe("warn");
-    expect(b.container.querySelector("span")?.getAttribute("data-variant")).toBe("warn");
+    expect(b.container.querySelector("span")?.getAttribute("data-variant")).toBe("fail");
   });
 
   it("size を Badge に通す", () => {

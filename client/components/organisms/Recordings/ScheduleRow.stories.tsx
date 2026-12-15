@@ -60,9 +60,21 @@ export const Finished: Story = {
   args: { schedule: { ...schedule, state: "finished" }, onCancel: undefined },
 };
 
-/** 失敗した予約。 */
+/** 失敗した予約。理由が無いので、理由の行は出ない。 */
 export const Failed: Story = {
   args: { schedule: { ...schedule, state: "failed" }, onCancel: undefined },
+};
+
+/** 失敗した予約で、理由がある。題の下に 1 行で出る。 */
+export const FailedWithReason: Story = {
+  args: {
+    schedule: {
+      ...schedule,
+      state: "failed",
+      failedReason: { type: "start-recording-failed", message: "no tuner" },
+    },
+    onCancel: undefined,
+  },
 };
 
 /** 番組名が長い。折り返しても「取り消す」が行からはみ出さない。 */
