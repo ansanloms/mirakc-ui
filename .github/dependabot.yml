@@ -27,6 +27,8 @@ updates:
       # hono 5 は hono-openapi が対応するまで上げない。1.6.0 は hono 5 で export が消えた checkOptionalParameter を import する。
       - dependency-name: "hono"
         update-types: ["version-update:semver-major"]
+      # git 依存はタグを手で書き換えて上げる (.claude/rules/project.md)。dependabot に任せると 0.5.0 を 0.4.0 へ巻き戻す。
+      - dependency-name: "@ansanloms/textlint-plugin-yaml-keys"
 
   - package-ecosystem: "github-actions"
     directory: "/"
