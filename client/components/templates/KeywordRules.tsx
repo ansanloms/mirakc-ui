@@ -5,9 +5,8 @@ import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
 import type { ChannelGroup } from "../../lib/service.ts";
 import { buildUpcoming } from "../../lib/keyword-preview.ts";
 import Button from "../atoms/Button.tsx";
-import PageHeader from "../organisms/PageHeader.tsx";
+import BackToSettings from "../molecules/BackToSettings.tsx";
 import RuleCard from "../organisms/KeywordRules/RuleCard.tsx";
-import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
 import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
@@ -61,15 +60,6 @@ type Props = {
 
   /** ルールを削除する。失敗は reject。結果は template がトーストで出す。 */
   onRemove: (rule: KeywordRule) => Promise<void>;
-
-  /** 設定ポータル (/settings) へ戻る。 */
-  onBackToSettings: () => void;
-
-  /** 番組表へ戻る。 */
-  onBack: () => void;
-
-  /** 視聴画面 (/watch) へ遷移する。 */
-  onOpenWatch: () => void;
 
   /** モーダル用のスロット (子ルートの Outlet を流し込む)。 */
   children?: ReactNode;
@@ -159,34 +149,10 @@ export default function KeywordRules(props: Props) {
   };
 
   return (
-    <div className="app-root">
-      <PageHeader
-        icon="tag"
-        title={t("keyword.title")}
-        subtitle={t("keyword.subtitle")}
-        links={[
-          {
-            icon: "table-2",
-            label: t("keyword.toolbar.epg"),
-            onClick: props.onBack,
-          },
-          {
-            icon: "tv",
-            label: t("watch.open"),
-            onClick: props.onOpenWatch,
-          },
-          {
-            icon: "settings",
-            label: t("keyword.toolbar.settings"),
-            onClick: props.onBackToSettings,
-          },
-        ]}
-      >
-        <ColorSchemeToggle />
-      </PageHeader>
-
+    <>
       <main className={styles.page}>
         <div className={styles.pageInner}>
+          <BackToSettings />
           <div className={styles.pageHead}>
             <div className={styles.pageHeadText}>
               <h2 className={styles.pageTitle}>{t("keyword.head.title")}</h2>
@@ -269,6 +235,6 @@ export default function KeywordRules(props: Props) {
           action={toast.action}
         />
       )}
-    </div>
+    </>
   );
 }

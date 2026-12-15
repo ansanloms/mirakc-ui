@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import AppHeader from "./AppHeader.tsx";
+import { renderWithRouter } from "../../lib/test-router.tsx";
+import { t } from "../../locales/i18n.ts";
+
+async function setup(current: Parameters<typeof AppHeader>[0]["current"], title = "画面名") {
+  renderWithRouter(<AppHeader current={current} title={title} />);
+  return await screen.findByRole("navigation", { name: t("nav.label") });
+}
+
+describe("AppHeader", () => {
+  it("画面の名前を h1 に出す", async () => {
+    await setup("program", "番組表");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("番組表");
+  });
+
+  it("h1 は current に依らず常に DOM にある", async () => {
+    for (const current of ["program", "watch", "settings", null] as const) {
+      const { unmount } = renderWithRouter(<AppHeader current={current} title="画面名" />);
+      expect(await screen.findAllByRole("heading", { level: 1 })).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it("nav に番組表と視聴の入口を並べ、設定の入口は nav の外に置く", async () => {
+    const nav = await setup("program");
+    expect(within(nav).getByRole("link", { name: t("nav.program") })).toBeTruthy();
+    expect(
+      within(nav)
+        .getByRole("link", { name: t("nav.watch") })
+        .getAttribute("href"),
+    ).toBe("/watch");
+    const settings = screen.getByRole("link", { name: t("nav.settings") });
+    expect(settings.getAttribute("href")).toBe("/settings");
+    expect(nav.contains(settings)).toBe(false);
+  });
+
+  it("番組表は既定の放送波の番組表へ向かう", async () => {
+    const nav = await setup("watch");
+    expect(
+      within(nav)
+        .getByRole("link", { name: t("nav.program") })
+        .getAttribute("href"),
+    ).toMatch(/^\/program\/[A-Z]+$/);
+  });
+
+  it("current の入口にだけ aria-current=page を付ける", async () => {
+    const nav = await setup("watch");
+    expect(
+      within(nav)
+        .getByRole("link", { name: t("nav.watch") })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      within(nav)
+        .getByRole("link", { name: t("nav.program") })
+        .getAttribute("aria-current"),
+    ).toBeNull();
+    expect(
+      screen.getByRole("link", { name: t("nav.settings") }).getAttribute("aria-current"),
+    ).toBeNull();
+  });
+
+  it("current が settings なら設定の入口が選択中になる", async () => {
+    const nav = await setup("settings");
+    expect(screen.getByRole("link", { name: t("nav.settings") }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(
+      within(nav)
+        .queryAllByRole("link")
+        .filter((a) => a.hasAttribute("aria-current")),
+    ).toEqual([]);
+  });
+
+  it("current が null ならどの入口も選択中にしない", async () => {
+    await setup(null);
+    expect(screen.getAllByRole("link").filter((a) => a.hasAttribute("aria-current"))).toEqual([]);
+  });
+});

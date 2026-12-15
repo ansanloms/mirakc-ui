@@ -4,11 +4,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import KeywordRulesTemplate from "./KeywordRules.tsx";
 import { sampleChannelGroups, samplePrograms, sampleServices } from "../../lib/fixtures.ts";
 import { nowEpochMs } from "../../lib/datetime.ts";
+import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 
 const meta = {
   title: "templates/KeywordRules",
   component: KeywordRulesTemplate,
   parameters: { layout: "fullscreen" },
+  decorators: [withContentFrame, withRouter],
   args: {
     status: "ready",
     onRetry: () => {},
@@ -48,9 +50,6 @@ const meta = {
     onEdit: () => {},
     onToggle: () => Promise.resolve(),
     onRemove: () => Promise.resolve(),
-    onBackToSettings: () => {},
-    onOpenWatch: () => {},
-    onBack: () => {},
   },
 } satisfies Meta<typeof KeywordRulesTemplate>;
 

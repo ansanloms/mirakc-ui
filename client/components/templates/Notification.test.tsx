@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import Notification from "./Notification.tsx";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "../../../server/lib/notification-settings.ts";
+import { renderWithRouter } from "../../lib/test-router.tsx";
 import { t } from "../../locales/i18n.ts";
 
-function setup(override: Partial<Parameters<typeof Notification>[0]> = {}) {
+async function setup(override: Partial<Parameters<typeof Notification>[0]> = {}) {
   const props = {
     status: "ready" as const,
     onRetry: vi.fn(),
@@ -13,12 +14,11 @@ function setup(override: Partial<Parameters<typeof Notification>[0]> = {}) {
     testing: false,
     onSave: vi.fn(() => Promise.resolve()),
     onTestDiscord: vi.fn(() => Promise.resolve()),
-    onBackToSettings: vi.fn(),
-    onOpenWatch: vi.fn(),
-    onBack: vi.fn(),
     ...override,
   };
-  return { ...render(<Notification {...props} />), props };
+  const view = renderWithRouter(<Notification {...props} />);
+  await screen.findByRole("link", { name: t("settings.title") });
+  return { ...view, props };
 }
 
 function discordUrlInput() {
@@ -32,24 +32,24 @@ function saveButton() {
 const WEBHOOK = "https://discord.com/api/webhooks/123456789012345678/abc";
 
 describe("Notification template", () => {
-  it("タイトル・リード文・Discord/イベントの各カードを描画する", () => {
-    setup();
+  it("タイトル・リード文・Discord/イベントの各カードを描画する", async () => {
+    await setup();
     expect(screen.getAllByText(t("notification.title")).length).toBeGreaterThan(0);
     expect(screen.getByText(t("notification.lead"))).toBeTruthy();
     expect(screen.getByText(t("notification.discord.title"))).toBeTruthy();
     expect(screen.getByText(t("notification.events.title"))).toBeTruthy();
   });
 
-  it("loading は見出しを出して入力欄を骨組みにする", () => {
-    setup({ status: "loading", settings: undefined });
+  it("loading は見出しを出して入力欄を骨組みにする", async () => {
+    await setup({ status: "loading", settings: undefined });
     expect(screen.getByText(t("notification.lead"))).toBeTruthy();
     expect(screen.getByRole("status", { name: t("common.loading") })).toBeTruthy();
     expect(screen.queryByPlaceholderText(t("notification.discord.urlPlaceholder"))).toBeNull();
     expect(screen.queryByText(t("notification.save"))).toBeNull();
   });
 
-  it("error は入力欄と保存を出さず、再試行で onRetry が発火する", () => {
-    const { props } = setup({ status: "error", settings: undefined });
+  it("error は入力欄と保存を出さず、再試行で onRetry が発火する", async () => {
+    const { props } = await setup({ status: "error", settings: undefined });
     expect(screen.getByRole("alert").textContent).toContain(t("notification.loadFailed"));
     expect(screen.queryByPlaceholderText(t("notification.discord.urlPlaceholder"))).toBeNull();
     expect(screen.queryByText(t("notification.save"))).toBeNull();
@@ -58,8 +58,8 @@ describe("Notification template", () => {
     expect(props.onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it("変更が無ければ保存不可、変更で dirty ピルが出る", () => {
-    setup();
+  it("変更が無ければ保存不可、変更で dirty ピルが出る", async () => {
+    await setup();
     expect(saveButton().disabled).toBe(true);
     expect(screen.queryByText(t("notification.dirty"))).toBeNull();
 
@@ -68,8 +68,8 @@ describe("Notification template", () => {
     expect(saveButton().disabled).toBe(false);
   });
 
-  it("イベント有効で URL 空なら必須エラーで保存できない", () => {
-    setup();
+  it("イベント有効で URL 空なら必須エラーで保存できない", async () => {
+    await setup();
     fireEvent.click(
       screen.getByRole("switch", {
         name: t("notification.events.items.onStart.label"),
@@ -79,8 +79,8 @@ describe("Notification template", () => {
     expect(saveButton().disabled).toBe(true);
   });
 
-  it("新イベント (録画失敗) のトグルだけでも URL 必須になる", () => {
-    setup();
+  it("新イベント (録画失敗) のトグルだけでも URL 必須になる", async () => {
+    await setup();
     fireEvent.click(
       screen.getByRole("switch", {
         name: t("notification.events.items.onFail.label"),
@@ -89,8 +89,8 @@ describe("Notification template", () => {
     expect(screen.getByText(t("notification.discord.urlRequired"))).toBeTruthy();
   });
 
-  it("Discord Webhook を入力すれば保存できる", () => {
-    setup();
+  it("Discord Webhook を入力すれば保存できる", async () => {
+    await setup();
     fireEvent.click(
       screen.getByRole("switch", {
         name: t("notification.events.items.onStart.label"),
@@ -105,8 +105,8 @@ describe("Notification template", () => {
     expect(saveButton().disabled).toBe(false);
   });
 
-  it("不正な Discord Webhook URL はエラーを出し保存できない", () => {
-    setup();
+  it("不正な Discord Webhook URL はエラーを出し保存できない", async () => {
+    await setup();
     fireEvent.change(discordUrlInput(), {
       target: { value: "https://example.com/not-a-webhook" },
     });
@@ -114,8 +114,8 @@ describe("Notification template", () => {
     expect(saveButton().disabled).toBe(true);
   });
 
-  it("Discord のテスト送信が onTestDiscord に渡る", () => {
-    const { props } = setup({
+  it("Discord のテスト送信が onTestDiscord に渡る", async () => {
+    const { props } = await setup({
       settings: {
         ...DEFAULT_NOTIFICATION_SETTINGS,
         discordWebhookUrl: WEBHOOK,
@@ -127,7 +127,7 @@ describe("Notification template", () => {
   });
 
   it("保存成功で onSave に trim 済みの値が渡りトーストが出る", async () => {
-    const { props } = setup();
+    const { props } = await setup();
     fireEvent.change(discordUrlInput(), { target: { value: ` ${WEBHOOK} ` } });
     fireEvent.click(saveButton());
 
@@ -140,14 +140,14 @@ describe("Notification template", () => {
   });
 
   it("保存失敗で失敗トーストが出る", async () => {
-    setup({ onSave: vi.fn(() => Promise.reject(new Error("ng"))) });
+    await setup({ onSave: vi.fn(() => Promise.reject(new Error("ng"))) });
     fireEvent.change(discordUrlInput(), { target: { value: WEBHOOK } });
     fireEvent.click(saveButton());
     expect(await screen.findByText(t("notification.toast.saveFailed"))).toBeTruthy();
   });
 
   it("テスト送信が成功するとトーストが出る", async () => {
-    setup({
+    await setup({
       settings: {
         ...DEFAULT_NOTIFICATION_SETTINGS,
         discordWebhookUrl: WEBHOOK,
@@ -158,21 +158,10 @@ describe("Notification template", () => {
     expect(await screen.findByText(t("notification.toast.testSent"))).toBeTruthy();
   });
 
-  it("番組表へ戻るリンクで onBack が発火する", () => {
-    const { props } = setup();
-    fireEvent.click(screen.getByLabelText(t("notification.epg")));
-    expect(props.onBack).toHaveBeenCalledTimes(1);
-  });
-
-  it("設定へ戻るリンクで onBackToSettings が発火する", () => {
-    const { props } = setup();
-    fireEvent.click(screen.getByLabelText(t("notification.settings")));
-    expect(props.onBackToSettings).toHaveBeenCalledTimes(1);
-  });
-
-  it("視聴画面へのリンクで onOpenWatch が発火する", () => {
-    const { props } = setup();
-    fireEvent.click(screen.getByLabelText(t("watch.open")));
-    expect(props.onOpenWatch).toHaveBeenCalledTimes(1);
+  it("設定へ戻るリンクを描画する", async () => {
+    await setup();
+    expect(screen.getByRole("link", { name: t("settings.title") }).getAttribute("href")).toBe(
+      "/settings",
+    );
   });
 });

@@ -1,7 +1,7 @@
-/* 画面（ビューポート）中央にローディングを表示する。祖先の高さに依存しないよう
-   100dvh を基準にする。 */
+/* root の骨組みの中身の枠 (縦の flex) いっぱいに広げ、その中央にローディングを表示する。 */
 .container {
-  min-height: 100dvh;
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   place-content: center;
   padding: 1.6rem;

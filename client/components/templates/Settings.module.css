@@ -33,6 +33,31 @@
   font-weight: 500;
 }
 
+/* ---- 表示 ---- */
+.display {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.displayRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  background-color: var(--color-surface);
+}
+
+.displayLabel {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+}
+
 /* ---- ナビゲーションカード ---- */
 .grid {
   display: grid;

@@ -2,12 +2,11 @@ import { type ReactNode, useState } from "react";
 import type { LiveCommentMapping } from "../../lib/api/live-comment-settings.ts";
 import { type ChannelGroup, sortChannelGroups } from "../../lib/service.ts";
 import Button from "../atoms/Button.tsx";
-import PageHeader from "../organisms/PageHeader.tsx";
+import BackToSettings from "../molecules/BackToSettings.tsx";
 import MappingCard from "../organisms/LiveComment/MappingCard.tsx";
 import DefaultsButton, {
   type DefaultRegionOption,
 } from "../organisms/LiveComment/DefaultsButton.tsx";
-import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { t } from "../../locales/i18n.ts";
 import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
@@ -56,15 +55,6 @@ type Props = {
 
   /** 割り当てを削除する。失敗は reject。結果は template がトーストで出す。 */
   onRemove: (mapping: LiveCommentMapping) => Promise<void>;
-
-  /** 設定ポータル (/settings) へ戻る。 */
-  onBackToSettings: () => void;
-
-  /** 番組表へ戻る。 */
-  onBack: () => void;
-
-  /** 視聴画面 (/watch) へ遷移する。 */
-  onOpenWatch: () => void;
 
   /** モーダル用のスロット (子ルートの Outlet を流し込む)。 */
   children?: ReactNode;
@@ -137,34 +127,10 @@ export default function LiveCommentSettings(props: Props) {
   });
 
   return (
-    <div className="app-root">
-      <PageHeader
-        icon="message-square"
-        title={t("liveComment.title")}
-        subtitle={t("liveComment.subtitle")}
-        links={[
-          {
-            icon: "table-2",
-            label: t("liveComment.toolbar.epg"),
-            onClick: props.onBack,
-          },
-          {
-            icon: "tv",
-            label: t("watch.open"),
-            onClick: props.onOpenWatch,
-          },
-          {
-            icon: "settings",
-            label: t("liveComment.toolbar.settings"),
-            onClick: props.onBackToSettings,
-          },
-        ]}
-      >
-        <ColorSchemeToggle />
-      </PageHeader>
-
+    <>
       <main className={styles.page}>
         <div className={styles.pageInner}>
+          <BackToSettings />
           <div className={styles.pageHead}>
             <div className={styles.pageHeadText}>
               <h2 className={styles.pageTitle}>{t("liveComment.head.title")}</h2>
@@ -257,6 +223,6 @@ export default function LiveCommentSettings(props: Props) {
           action={toast.action}
         />
       )}
-    </div>
+    </>
   );
 }

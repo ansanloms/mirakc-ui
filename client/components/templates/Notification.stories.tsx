@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import Notification from "./Notification.tsx";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "../../../server/lib/notification-settings.ts";
+import { withContentFrame, withRouter } from "../../lib/storybook.tsx";
 
 const meta = {
   title: "templates/Notification",
   component: Notification,
   parameters: { layout: "fullscreen" },
+  decorators: [withContentFrame, withRouter],
   args: {
     status: "ready",
     onRetry: () => {},
@@ -21,9 +23,6 @@ const meta = {
     testing: false,
     onSave: () => Promise.resolve(),
     onTestDiscord: () => Promise.resolve(),
-    onBackToSettings: () => {},
-    onOpenWatch: () => {},
-    onBack: () => {},
   },
 } satisfies Meta<typeof Notification>;
 

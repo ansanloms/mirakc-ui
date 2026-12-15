@@ -1,12 +1,7 @@
 export default {
   title: "実況連携",
-  subtitle: "チャンネルごとの実況コメント割り当て。",
   loadFailed: "実況コメントの対応を取得できません",
   add: "チャンネルを追加",
-  toolbar: {
-    epg: "番組表へ",
-    settings: "設定へ",
-  },
 
   // デフォルト設定の一括登録
   defaults: {

@@ -3,10 +3,13 @@ import { createRoot } from "react-dom/client";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen.ts";
+import { applyColorScheme, getColorSchemeStorage, readColorScheme } from "./lib/color-scheme.ts";
 
 import "./assets/styles/palette.css";
 import "./assets/styles/general.css";
-import "./assets/styles/layout.css";
+
+// 配色は描画の前に当てる。localStorage が使えない環境では auto (OS の設定) のまま。
+applyColorScheme(document.documentElement, readColorScheme(getColorSchemeStorage()));
 
 const queryClient = new QueryClient({
   defaultOptions: {

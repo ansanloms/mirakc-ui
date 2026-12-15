@@ -45,12 +45,6 @@ type Props = {
   /** 検索モーダルへ遷移する。 */
   onOpenSearch: () => void;
 
-  /** 設定ポータル (/settings) へ遷移する。 */
-  onOpenSettings: () => void;
-
-  /** 視聴画面 (/watch) へ遷移する。 */
-  onOpenWatch: () => void;
-
   /** 重なり (詳細のパネル・検索) 用のスロット (子ルートの Outlet を流し込む)。表と同じ枠に入る。 */
   children?: ReactNode;
 };
@@ -75,15 +69,13 @@ export default function Program(props: Props) {
   );
 
   return (
-    <div className="app-root">
+    <>
       <ProgramToolbar
         targetDate={props.targetDate}
         onChangeDate={props.setTargetDate}
         channelType={channelType}
         onChangeChannelType={props.onChangeChannelType}
         onOpenSearch={props.onOpenSearch}
-        onOpenWatch={props.onOpenWatch}
-        onOpenSettings={props.onOpenSettings}
       />
       <div className={styles.stage}>
         {filteredServices.length === 0 ? (
@@ -109,6 +101,6 @@ export default function Program(props: Props) {
         )}
         {props.children}
       </div>
-    </div>
+    </>
   );
 }

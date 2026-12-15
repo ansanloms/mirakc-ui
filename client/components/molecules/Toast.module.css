@@ -1,3 +1,5 @@
+@import url("../../assets/styles/media.css");
+
 /* 反転色。地と文字をテーマの逆にするので、ライトでもダークでも読める。 */
 .toast {
   position: fixed;
@@ -21,6 +23,11 @@
   font-size: var(--font-size-body);
   color: var(--color-surface);
   animation: toast-in 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  /* 下のナビの上に出す。 */
+  @media (--mobile) {
+    bottom: calc(2.4rem + var(--bottom-nav-height));
+  }
 
   /* 操作ボタンが無いときは右も左と同じ余白。 */
   &.plain {

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
@@ -21,7 +21,6 @@ export const Route = createFileRoute("/settings/notification")({
  * mirakc-ui 自身の API のため $api ではなく素の TanStack Query を使う。
  */
 function NotificationSettingsPage() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -58,9 +57,6 @@ function NotificationSettingsPage() {
       onTestDiscord={async (target) => {
         await testDiscord.mutateAsync(target);
       }}
-      onBackToSettings={() => navigate({ to: "/settings" })}
-      onOpenWatch={() => navigate({ to: "/watch" })}
-      onBack={() => navigate({ to: "/" })}
     />
   );
 }

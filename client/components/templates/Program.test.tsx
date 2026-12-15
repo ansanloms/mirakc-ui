@@ -26,8 +26,6 @@ function setup(overrides: Partial<Parameters<typeof Program>[0]> = {}) {
       onChangeChannelType={() => {}}
       onSelectProgram={() => {}}
       onOpenSearch={() => {}}
-      onOpenWatch={() => {}}
-      onOpenSettings={() => {}}
       {...overrides}
     />,
   );

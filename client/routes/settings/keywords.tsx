@@ -102,9 +102,6 @@ function KeywordRulesPage() {
       onRemove={async (rule) => {
         await remove.mutateAsync(rule);
       }}
-      onBackToSettings={() => navigate({ to: "/settings" })}
-      onOpenWatch={() => navigate({ to: "/watch" })}
-      onBack={() => navigate({ to: "/" })}
     >
       <Outlet />
     </KeywordRulesTemplate>

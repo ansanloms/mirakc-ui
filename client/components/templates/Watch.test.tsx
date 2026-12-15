@@ -45,8 +45,6 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
       liveConnected={false}
       liveSources={[]}
       onPostComment={() => {}}
-      onBack={() => {}}
-      onOpenSettings={() => {}}
       {...overrides}
     />,
   );
@@ -54,18 +52,10 @@ function setup(overrides: Partial<Parameters<typeof Watch>[0]> = {}) {
 }
 
 describe("Watch template", () => {
-  it("戻るリンクと右パネルのタブを描画する", async () => {
+  it("右パネルのタブを描画する", async () => {
     setup();
-    expect(await screen.findByLabelText(t("watch.back"))).toBeTruthy();
-    expect(screen.getByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: t("watch.tab.select") })).toBeTruthy();
     expect(screen.getByRole("button", { name: t("watch.tab.info") })).toBeTruthy();
-  });
-
-  it("設定ポータルへの歯車ボタンで onOpenSettings が発火する", async () => {
-    const onOpenSettings = vi.fn();
-    setup({ onOpenSettings });
-    fireEvent.click(await screen.findByLabelText(t("settings.open")));
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
   it("streamUrl 未指定なら Player は placeholder を出す (esm.sh を読まない)", async () => {

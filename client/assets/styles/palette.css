@@ -26,6 +26,10 @@
   --control-height: 4rem;
   --control-height-sm: 3.2rem;
 
+  /* ヘッダと下のナビの高さ (モバイルのヘッダは 52px) */
+  --header-height: 5.6rem;
+  --bottom-nav-height: 6rem;
+
   /* duration */
   --duration-fast: 120ms;
 
@@ -306,5 +310,6 @@
   :root {
     --control-height: 4.4rem;
     --control-height-sm: 4.4rem;
+    --header-height: 5.2rem;
   }
 }

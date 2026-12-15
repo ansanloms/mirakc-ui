@@ -8,15 +8,14 @@ import {
   requestPutNotificationSettingsSchema,
 } from "../../../server/lib/schemas/notification-settings.ts";
 import type { NotificationSettings } from "../../lib/api/notification-settings.ts";
-import PageHeader from "../organisms/PageHeader.tsx";
 import Toast from "../molecules/Toast.tsx";
 import State from "../molecules/State.tsx";
 import Skeleton from "../atoms/Skeleton.tsx";
 import Button from "../atoms/Button.tsx";
+import BackToSettings from "../molecules/BackToSettings.tsx";
 import DiscordCard from "../organisms/Notification/DiscordCard.tsx";
 import EventToggles from "../organisms/Notification/EventToggles.tsx";
 import SaveBar from "../organisms/Notification/SaveBar.tsx";
-import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
 import { type ToastVariant, useToast } from "../../hooks/use-toast.ts";
 import { t } from "../../locales/i18n.ts";
 import styles from "./Notification.module.css";
@@ -42,15 +41,6 @@ type Props = {
 
   /** draft の webhookUrl で Discord へテスト通知を送る。失敗は reject。 */
   onTestDiscord: (target: { webhookUrl: string }) => Promise<void>;
-
-  /** 設定ポータル (/settings) へ戻る。 */
-  onBackToSettings: () => void;
-
-  /** 番組表へ戻る。 */
-  onBack: () => void;
-
-  /** 視聴画面 (/watch) へ遷移する。 */
-  onOpenWatch: () => void;
 };
 
 type FormProps = {
@@ -157,34 +147,10 @@ export default function Notification(props: Props) {
   const { toast, show } = useToast();
 
   return (
-    <div className="app-root">
-      <PageHeader
-        icon="bell"
-        title={t("notification.title")}
-        subtitle={t("notification.subtitle")}
-        links={[
-          {
-            icon: "table-2",
-            label: t("notification.epg"),
-            onClick: props.onBack,
-          },
-          {
-            icon: "tv",
-            label: t("watch.open"),
-            onClick: props.onOpenWatch,
-          },
-          {
-            icon: "settings",
-            label: t("notification.settings"),
-            onClick: props.onBackToSettings,
-          },
-        ]}
-      >
-        <ColorSchemeToggle />
-      </PageHeader>
-
+    <>
       <main className={styles.page}>
         <div className={styles.pageInner}>
+          <BackToSettings />
           <div className={styles.pageHead}>
             <h2 className={styles.pageTitle}>{t("notification.title")}</h2>
             <p className={styles.pageLead}>{t("notification.lead")}</p>
@@ -229,6 +195,6 @@ export default function Notification(props: Props) {
           action={toast.action}
         />
       )}
-    </div>
+    </>
   );
 }

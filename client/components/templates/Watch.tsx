@@ -14,9 +14,6 @@ import InfoTab from "../organisms/Watch/InfoTab.tsx";
 import LiveCommentTab from "../organisms/Watch/LiveCommentTab.tsx";
 import ChannelBadge from "../atoms/ChannelBadge.tsx";
 import ProgramMarks from "../atoms/ProgramMarks.tsx";
-import PageHeader from "../organisms/PageHeader.tsx";
-import ColorSchemeToggle from "../../islands/ColorSchemeToggle.tsx";
-import { t } from "../../locales/i18n.ts";
 import styles from "./Watch.module.css";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -24,13 +21,6 @@ type Program = components["schemas"]["MirakurunProgram"];
 type PlayerProps = ComponentProps<typeof WatchPlayer>;
 
 type Props = {
-  // header
-  /** 番組表へ戻る。 */
-  onBack: () => void;
-
-  /** 設定ポータル (/settings) へ遷移する。 */
-  onOpenSettings: () => void;
-
   // player
   streamUrl: PlayerProps["streamUrl"];
   audioTrackIndex: PlayerProps["audioTrackIndex"];
@@ -66,7 +56,7 @@ type Props = {
   onPostComment?: (text: string) => void;
 };
 
-/** 番組視聴ページ。トップバー + プレイヤー + 右パネル(3 タブ)。 */
+/** 番組視聴ページ。プレイヤー + 右パネル(3 タブ)。 */
 export default function Watch(props: Props) {
   const { program, service } = props;
   // program.name からステータス記号 ([字] 等) を抽出し、表示名から除去する。
@@ -76,23 +66,7 @@ export default function Watch(props: Props) {
   );
 
   return (
-    <div className="app-root">
-      <PageHeader
-        icon="tv"
-        title={t("watch.title")}
-        subtitle={t("watch.subtitle")}
-        links={[
-          { icon: "table-2", label: t("watch.back"), onClick: props.onBack },
-          {
-            icon: "settings",
-            label: t("settings.open"),
-            onClick: props.onOpenSettings,
-          },
-        ]}
-      >
-        <ColorSchemeToggle />
-      </PageHeader>
-
+    <>
       <div className={styles.grid}>
         <main className={styles.main}>
           <WatchPlayer
@@ -152,6 +126,6 @@ export default function Watch(props: Props) {
           )}
         </TabPanel>
       </div>
-    </div>
+    </>
   );
 }
