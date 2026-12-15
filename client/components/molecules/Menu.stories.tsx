@@ -56,7 +56,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** 開いている。選択中の行にチェックが付く。幅 640px 未満では下のシートと幕になる。 */
+/** 開いている。選択中の行にチェックが付く。幅 640px 以下では下のシートと幕になる。 */
 export const Default: Story = {};
 
 /** 補足の文字が無い。 */
@@ -110,7 +110,7 @@ export const Grouped: Story = {
   ),
 };
 
-/** 映像の上に浮く暗いすりガラス (幅 640px 以上)。配色に依らず同じ見た目。背面は色と縞の絵。 */
+/** 映像の上に浮く暗いすりガラス (幅 640px より大きい)。配色に依らず同じ見た目。背面は色と縞の絵。 */
 export const Video: Story = {
   args: { tone: "video", placement: "top", align: "end", label: "音声と画質" },
   parameters: { backdrop: "color" },
