@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { matchesKeywordRule } from "../../../server/lib/keyword-rules.ts";
 import type { KeywordRule } from "../../lib/api/keyword-rules.ts";
@@ -12,6 +12,7 @@ import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
 import ListSkeleton from "../molecules/ListSkeleton.tsx";
 import State from "../molecules/State.tsx";
+import { useConfirmAction } from "../../hooks/use-confirm-action.ts";
 import { ToastContext } from "../../hooks/use-toast.ts";
 import { useToastView } from "../../hooks/use-toast-view.tsx";
 import type { PageStatus } from "../../lib/page-status.ts";
@@ -109,27 +110,13 @@ export default function KeywordRules(props: Props) {
   };
 
   // 削除の確認。閉じる動き中も題を出せるよう、対象は閉じても残す。
-  const [removing, setRemoving] = useState<KeywordRule | null>(null);
-  const [removeOpen, setRemoveOpen] = useState(false);
-  const [removePending, setRemovePending] = useState(false);
-
-  const askRemove = (rule: KeywordRule) => {
-    setRemoving(rule);
-    setRemoveOpen(true);
-  };
-
   // 結果はトーストで伝わるので、成功でも失敗でも確認は閉じる。
-  const remove = (rule: KeywordRule) => {
-    setRemovePending(true);
+  const removal = useConfirmAction((rule: KeywordRule) =>
     props
       .onRemove(rule)
       .then(() => show(t("common.toast.removed"), "success"))
-      .catch(() => show(t("common.toast.removeFailed"), "error"))
-      .finally(() => {
-        setRemovePending(false);
-        setRemoveOpen(false);
-      });
-  };
+      .catch(() => show(t("common.toast.removeFailed"), "error")),
+  );
 
   return (
     <>
@@ -168,7 +155,7 @@ export default function KeywordRules(props: Props) {
                   disabled={props.busy}
                   onToggle={() => toggle(rule)}
                   onEdit={() => props.onEdit(rule)}
-                  onRemove={() => askRemove(rule)}
+                  onRemove={() => removal.ask(rule)}
                 />
               ))}
             </List>
@@ -177,14 +164,14 @@ export default function KeywordRules(props: Props) {
       </main>
 
       <ConfirmDialog
-        open={removeOpen}
+        open={removal.open}
         danger
-        pending={removePending}
-        title={t("keyword.removeDialog.title", { keyword: removing?.keyword ?? "" })}
+        pending={removal.pending}
+        title={t("keyword.removeDialog.title", { keyword: removal.target?.keyword ?? "" })}
         confirmLabel={t("keyword.card.remove")}
         cancelLabel={t("common.cancel")}
-        onConfirm={() => removing && remove(removing)}
-        onCancel={() => setRemoveOpen(false)}
+        onConfirm={removal.confirm}
+        onCancel={removal.close}
       >
         {t("keyword.removeDialog.description")}
       </ConfirmDialog>
