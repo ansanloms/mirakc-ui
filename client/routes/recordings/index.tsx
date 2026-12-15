@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { $api } from "../../lib/api/client.ts";
-import { fetchRecordingHistory } from "../../lib/api/recording-history.ts";
+import { recordingHistoryQuery } from "../../lib/api/queries.ts";
 import { DEFAULT_CHANNEL_TYPE, parseProgramId } from "../../lib/service.ts";
 import { resolvePageStatus } from "../../lib/query-status.ts";
+import { useDocumentTitle } from "../../hooks/use-document-title.ts";
 import { useNow } from "../../hooks/use-now.ts";
 import { t } from "../../locales/i18n.ts";
 import ProgramDetail from "../../islands/ProgramDetail.tsx";
@@ -29,19 +29,14 @@ function RecordingsPage() {
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    document.title = t("recordings.title");
-  }, []);
+  useDocumentTitle(t("recordings.title"));
 
   const currentEpochMs = useNow(60_000);
 
   const schedules = $api.useQuery("get", "/recording/schedules");
   const services = $api.useQuery("get", "/services");
   // mirakc の録画の履歴。失敗・取得中は履歴なしで出し、画面の状態には入れない。
-  const history = useQuery({
-    queryKey: ["get", "/recording/history"],
-    queryFn: () => fetchRecordingHistory(),
-  });
+  const history = useQuery(recordingHistoryQuery);
   const removeSchedule = $api.useMutation("delete", "/recording/schedules/{program_id}");
 
   // error にするのは予約の取得の失敗だけ。局の一覧が失敗したときは、局名なしで一覧を出す。
@@ -66,7 +61,7 @@ function RecordingsPage() {
         });
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["get", "/recording/schedules"] }),
-          queryClient.invalidateQueries({ queryKey: ["get", "/recording/history"] }),
+          queryClient.invalidateQueries({ queryKey: recordingHistoryQuery.queryKey }),
         ]);
       }}
       onOpenProgramGuide={() =>

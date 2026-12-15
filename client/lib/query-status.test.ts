@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { resolvePageStatus } from "./query-status.ts";
+import { describe, expect, it, vi } from "vitest";
+import { refetchFailed, resolvePageStatus } from "./query-status.ts";
 
 const ok = { data: [1], isError: false, isPending: false };
 const pending = { data: undefined, isError: false, isPending: true };
@@ -33,5 +33,15 @@ describe("resolvePageStatus", () => {
 
   it("自前の失敗は mirakc 由来の取得中より優先する", () => {
     expect(resolvePageStatus([failedNoData], [pending])).toBe("error");
+  });
+});
+
+describe("refetchFailed", () => {
+  it("失敗している query だけ refetch する", () => {
+    const failed = { isError: true, refetch: vi.fn() };
+    const healthy = { isError: false, refetch: vi.fn() };
+    refetchFailed([failed, healthy]);
+    expect(failed.refetch).toHaveBeenCalledTimes(1);
+    expect(healthy.refetch).not.toHaveBeenCalled();
   });
 });
