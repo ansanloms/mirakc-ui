@@ -69,7 +69,7 @@ export type DefaultApplyResult = {
 /**
  * デフォルトデータを一括登録する。登録済みは取り直した最新を使い、取り直しに失敗したら
  * 何も追加しない。追加は plan の順に 1 件ずつ行い、失敗したらそこで止める (残りは試さない)。
- * 取得と追加は呼び出し側が渡す (この関数は IO を持たない)。
+ * 取得と追加は呼び出し側が渡す。この関数が出す IO は、失敗の原因の console.error だけ。
  */
 export async function applyDefaultMappings(params: {
   defaults: LiveCommentDefaultMapping[];
@@ -80,7 +80,8 @@ export async function applyDefaultMappings(params: {
   let registered: readonly Pick<LiveCommentMapping, "channel" | "assignments">[];
   try {
     registered = await params.fetchRegistered();
-  } catch {
+  } catch (error) {
+    console.error("failed to fetch live comment mappings:", error);
     return { added: 0, failed: true };
   }
   const plan = planDefaultApply(params.defaults, params.existingChannelIds, registered);
@@ -88,7 +89,8 @@ export async function applyDefaultMappings(params: {
   for (const input of plan.adds) {
     try {
       await params.add(input);
-    } catch {
+    } catch (error) {
+      console.error("failed to add live comment mapping:", error);
       return { added, failed: true };
     }
     added += 1;
