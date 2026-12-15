@@ -66,3 +66,13 @@ export const WithActions: Story = {
 export const NoDescriptionNoExtended: Story = {
   args: { program: { ...sampleProgram, description: undefined, extended: {} } as Program },
 };
+
+/** 3 行に折り返す長い番組名。行末の空きと最後の行の短さを見る。 */
+export const LongTitle: Story = {
+  args: {
+    program: {
+      ...sampleProgram,
+      name: "ｅｖｅｒｙ．　大臣への報告は「格闘技イベント」…陸自隊員死亡▽大型犬かみ大けが",
+    },
+  },
+};
