@@ -675,6 +675,7 @@ export default function WatchPlayer(props: Props) {
                 label={t("watch.settings.label")}
                 placement="top"
                 align="end"
+                tone="video"
                 anchorRef={menuAnchorRef}
                 groups={[
                   {

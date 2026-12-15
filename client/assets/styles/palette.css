@@ -88,6 +88,11 @@
   --color-on-video: #fff;
   --color-on-video-dim: rgb(255 255 255 / 80%);
   --color-video-scrim: rgb(0 0 0 / 60%);
+  --color-video-scrim-strong: rgb(0 0 0 / 72%);
+  --color-video-scrim-solid: rgb(0 0 0 / 92%);
+  --color-video-line: rgb(255 255 255 / 20%);
+  --color-video-hover: rgb(255 255 255 / 12%);
+  --color-video-selected: rgb(255 255 255 / 24%);
 
   /* 映画記号 [映] 用。genre-movie とは別の専用トーン。 */
   --color-mark-movie: light-dark(oklch(55.9% 0.205 291.272deg), oklch(71.3% 0.166 293.675deg));

@@ -48,6 +48,14 @@ describe("Menu", () => {
     expect(screen.getByText("補足")).toBeTruthy();
   });
 
+  it("tone=video のときだけ映像用のクラスが付く", () => {
+    const { unmount } = setup();
+    expect(screen.getByRole("menu").className).not.toMatch(/video/);
+    unmount();
+    setup({ tone: "video" });
+    expect(screen.getByRole("menu").className).toMatch(/video/);
+  });
+
   it("open=false では何も描かない", () => {
     setup({ open: false });
     expect(screen.queryByRole("menu")).toBeNull();
