@@ -182,7 +182,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0 var(--space-1);
+  padding: var(--space-1);
   border-radius: var(--radius-3);
 
   /* すりガラスは疑似要素に置く。本体に backdrop-filter を付けると、配下の
