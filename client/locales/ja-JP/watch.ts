@@ -2,6 +2,7 @@ export default {
   title: "視聴",
   noProgram: "番組情報なし",
   selectService: "チャンネルを選択してください",
+  loadFailed: "局の一覧を取得できませんでした",
 
   buffering: {
     label: "映像を準備しています",

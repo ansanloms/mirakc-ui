@@ -57,6 +57,18 @@
   }
 }
 
+/* 局の一覧の取得に失敗。視聴ページの高さいっぱいに State を中央寄せする。 */
+.error {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: var(--space-5);
+
+  @media (--mobile) {
+    padding: var(--space-3);
+  }
+}
+
 /* 映像の枠。高さが .grid の高さを超えないよう、幅に上限を付ける。モバイルは幅で決まる。 */
 .playerSlot {
   flex: none;
