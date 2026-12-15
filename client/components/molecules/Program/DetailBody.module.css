@@ -14,7 +14,7 @@
   font-weight: 700;
   line-height: 2.8rem;
   overflow-wrap: anywhere;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .meta {
