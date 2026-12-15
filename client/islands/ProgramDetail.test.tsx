@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import ProgramDetail from "./ProgramDetail.tsx";
 import { buildRecordingSchedules, buildSamplePrograms, sampleServices } from "../lib/fixtures.ts";
 import { renderWithRouter } from "../lib/test-router.tsx";
@@ -13,13 +14,24 @@ const schedules = buildRecordingSchedules(now);
 const queries = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }));
+const media = vi.hoisted(() => ({ wide: true }));
+const mutations = vi.hoisted(() => ({
+  add: vi.fn(),
+  remove: vi.fn(),
+}));
 
 vi.mock("../hooks/use-program-queries.ts", () => ({
   useProgramQueries: () => queries.value,
 }));
-vi.mock("../hooks/use-media-query.ts", () => ({ useMediaQuery: () => true }));
+vi.mock("../hooks/use-now.ts", () => ({ useNow: () => now }));
+vi.mock("../hooks/use-media-query.ts", () => ({ useMediaQuery: () => media.wide }));
 vi.mock("../lib/api/client.ts", () => ({
-  $api: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+  $api: {
+    useMutation: (method: string) => ({
+      mutateAsync: method === "post" ? mutations.add : mutations.remove,
+      isPending: false,
+    }),
+  },
 }));
 
 function setQueries(data: { programs: unknown[]; schedules: unknown[] }) {
@@ -32,17 +44,35 @@ function setQueries(data: { programs: unknown[]; schedules: unknown[] }) {
 
 function setup(programId: number | undefined, fallbackPrograms?: (typeof programs)[number][]) {
   const onClose = vi.fn();
+  const queryClient = new QueryClient();
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
   renderWithRouter(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <ProgramDetail programId={programId} onClose={onClose} fallbackPrograms={fallbackPrograms} />
     </QueryClientProvider>,
   );
-  return { onClose };
+  return { onClose, invalidate };
+}
+
+/** route が URL の program を外して閉じるのと同じ形で、外のボタンから programId を外す。 */
+function WithCloseButton(props: { programId: number }) {
+  const [programId, setProgramId] = useState<number | undefined>(props.programId);
+  return (
+    <>
+      <button type="button" onClick={() => setProgramId(undefined)}>
+        外から閉じる
+      </button>
+      <ProgramDetail programId={programId} onClose={() => setProgramId(undefined)} />
+    </>
+  );
 }
 
 describe("ProgramDetail", () => {
   beforeEach(() => {
     setQueries({ programs, schedules: [] });
+    media.wide = true;
+    mutations.add.mockReset().mockResolvedValue(undefined);
+    mutations.remove.mockReset().mockResolvedValue(undefined);
   });
 
   it("programId が無ければ開かない", async () => {
@@ -80,5 +110,105 @@ describe("ProgramDetail", () => {
     const { onClose } = setup(programs[0].id);
     fireEvent.click(await screen.findByRole("button", { name: t("common.close") }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe("トースト", () => {
+    // 録画予約は未開始の番組だけにできる。
+    const unreserved = programs.find(
+      (p) => p.startAt > now && !schedules.some((s) => s.program.id === p.id),
+    )!;
+    const reserved = schedules.find((s) => s.program.startAt > now)!.program;
+
+    async function clickReserve() {
+      const view = setup(unreserved.id);
+      fireEvent.click(await screen.findByRole("button", { name: t("program.detail.reserve") }));
+      return view;
+    }
+
+    async function clickCancel() {
+      setQueries({ programs: [], schedules });
+      const view = setup(reserved.id);
+      fireEvent.click(
+        await screen.findByRole("button", { name: t("program.detail.cancelReserve") }),
+      );
+      return view;
+    }
+
+    const schedulesKey = { queryKey: ["get", "/recording/schedules"] };
+
+    it("予約できたら成功のトーストを出し、予約の一覧を取り直す", async () => {
+      const { invalidate } = await clickReserve();
+      const toast = await screen.findByRole("status");
+      expect(toast.textContent).toContain(t("program.detail.toast.reserved"));
+      await waitFor(() => expect(invalidate).toHaveBeenCalledWith(schedulesKey));
+    });
+
+    it("予約できなかったら失敗のトーストを出し、取り直さず、原因を console.error に残す", async () => {
+      const error = new Error("x");
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      mutations.add.mockRejectedValue(error);
+      const { invalidate } = await clickReserve();
+      const toast = await screen.findByRole("alert");
+      expect(toast.textContent).toContain(t("program.detail.toast.reserveFailed"));
+      expect(spy).toHaveBeenCalledWith(expect.any(String), error);
+      expect(invalidate).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("取り消せたら成功のトーストを出し、予約の一覧を取り直す", async () => {
+      const { invalidate } = await clickCancel();
+      const toast = await screen.findByRole("status");
+      expect(toast.textContent).toContain(t("program.detail.toast.cancelled"));
+      await waitFor(() => expect(invalidate).toHaveBeenCalledWith(schedulesKey));
+    });
+
+    it("取り消せなかったら失敗のトーストを出し、取り直さず、原因を console.error に残す", async () => {
+      const error = new Error("x");
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      mutations.remove.mockRejectedValue(error);
+      const { invalidate } = await clickCancel();
+      const toast = await screen.findByRole("alert");
+      expect(toast.textContent).toContain(t("program.detail.toast.cancelFailed"));
+      expect(spy).toHaveBeenCalledWith(expect.any(String), error);
+      expect(invalidate).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("シート (狭い幅) では、トーストが dialog の中に出る", async () => {
+      media.wide = false;
+      await clickReserve();
+      const toast = await screen.findByRole("status");
+      expect(toast.closest("dialog")).not.toBeNull();
+    });
+
+    describe.each([
+      { name: "パネル (広い幅)", wide: true, container: "aside" },
+      { name: "シート (狭い幅)", wide: false, container: "dialog" },
+    ])("閉じた後 ($name)", ({ wide, container }) => {
+      async function reserveThenClose() {
+        media.wide = wide;
+        renderWithRouter(
+          <QueryClientProvider client={new QueryClient()}>
+            <WithCloseButton programId={unreserved.id} />
+          </QueryClientProvider>,
+        );
+        fireEvent.click(await screen.findByRole("button", { name: t("program.detail.reserve") }));
+        const open = await screen.findByRole("status");
+        // 開いている間は 1 つで、パネルの中にある。
+        expect(screen.getAllByRole("status")).toHaveLength(1);
+        expect(open.closest(container)).not.toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "外から閉じる" }));
+      }
+
+      it("トーストは残り、パネルの外に 1 つだけ描かれる", async () => {
+        await reserveThenClose();
+        await waitFor(() => {
+          const toasts = screen.getAllByRole("status");
+          expect(toasts).toHaveLength(1);
+          expect(toasts[0].textContent).toContain(t("program.detail.toast.reserved"));
+          expect(toasts[0].closest(container)).toBeNull();
+        });
+      });
+    });
   });
 });

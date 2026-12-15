@@ -250,6 +250,16 @@ describe("Panel (シート)", () => {
   });
 });
 
+describe("Panel (overlay)", () => {
+  it("シートでは dialog の中、パネルでは aside の中に描く", () => {
+    const sheet = setup({ modal: true, overlay: <p>最前面</p> });
+    expect(screen.getByText("最前面").closest("dialog")).not.toBeNull();
+    sheet.unmount();
+    setup({ overlay: <p>最前面</p> });
+    expect(screen.getByText("最前面").closest("aside")).not.toBeNull();
+  });
+});
+
 describe("Panel (閉じる動き)", () => {
   afterEach(() => {
     vi.useRealTimers();

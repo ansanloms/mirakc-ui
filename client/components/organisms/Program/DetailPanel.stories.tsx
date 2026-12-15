@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import Toast from "../../molecules/Toast.tsx";
 import ProgramDetailPanel from "./DetailPanel.tsx";
 import { withRouter } from "../../../lib/storybook.tsx";
 import { nowEpochMs } from "../../../lib/datetime.ts";
@@ -114,3 +115,11 @@ export const SheetAiring: Story = { args: { modal: true, program: airing } };
 
 /** 狭い画面のシート。内容が長い。 */
 export const SheetLongContent: Story = { args: { ...longContent, modal: true } };
+
+const toast = <Toast message="録画を予約しました" variant="success" />;
+
+/** パネルの最前面にトースト (overlay)。 */
+export const WithToast: Story = { args: { overlay: toast } };
+
+/** シートの `<dialog>` の中にトースト。幕とシートの上に見える (幅 820 と 390 で見る)。 */
+export const SheetWithToast: Story = { args: { modal: true, overlay: toast } };
