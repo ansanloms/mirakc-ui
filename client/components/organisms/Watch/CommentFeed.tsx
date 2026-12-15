@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { LiveComment } from "../../../lib/live-comment.ts";
 import { t } from "../../../locales/i18n.ts";
 import Button from "../../atoms/Button.tsx";
@@ -36,12 +36,17 @@ export default function CommentFeed({
   const feedRef = useRef<HTMLDivElement>(null);
   // 最下部付近に居るときだけ自動スクロールで追従する (stick 判定)。
   const stick = useRef(true);
+  // 前に見た scrollTop。上へ動いたか (= 手で離れたか) の判定に使う。
+  const lastTop = useRef(0);
   const [away, setAway] = useState(false);
 
-  useEffect(() => {
+  // DOM が伸びたのと同じ処理の中で末尾へ送る。useEffect だと、伸びた後・送る前に
+  // scroll イベントが処理され、末尾から離れたと誤判定する。
+  useLayoutEffect(() => {
     const el = feedRef.current;
     if (el && (onVideo || stick.current)) {
       el.scrollTop = el.scrollHeight;
+      lastTop.current = el.scrollTop;
       setAway(false);
     }
   }, [comments, onVideo]);
@@ -49,9 +54,15 @@ export default function CommentFeed({
   const onScroll = () => {
     const el = feedRef.current;
     if (el) {
-      const stuck = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
-      stick.current = stuck;
-      setAway(!stuck);
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) {
+        stick.current = true;
+        setAway(false);
+      } else if (el.scrollTop < lastTop.current) {
+        // 追加や自動スクロールでは scrollTop は小さくならない。上へ動いたときだけ離脱。
+        stick.current = false;
+        setAway(true);
+      }
+      lastTop.current = el.scrollTop;
     }
   };
 
