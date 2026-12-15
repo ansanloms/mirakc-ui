@@ -1,12 +1,9 @@
-/* 表の列の中に置く 1 枠。大きさは親の枠が決め、セルは親いっぱいに広がる。 */
+/* 表の列の中に置く 1 枠。親の枠いっぱいに広がり、中身が入るまで親の枠 (表の行) を伸ばす。 */
 .cell {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
+  flex: 1 1 auto;
   padding: 0.4rem 0.8rem;
-  overflow: hidden;
-  overflow: clip;
   border: none;
   border-radius: var(--radius-1);
   font: inherit;
@@ -31,17 +28,6 @@
     box-shadow: inset 0 0 0 2px var(--color-now);
   }
 
-  &[data-tier="short"] {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0 0.8rem;
-  }
-
-  &[data-tier="tiny"] {
-    padding: 0;
-  }
-
   /* 終わった番組はジャンルの色をやめる。ジャンルの class より強くする。 */
   &[data-past="true"] {
     background-color: var(--color-surface-2);
@@ -55,8 +41,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  min-height: 0;
-  max-height: 100%;
 }
 
 .head {
@@ -80,19 +64,12 @@
 }
 
 .title {
-  min-height: 0;
+  display: -webkit-box;
   overflow: hidden;
   font-weight: 600;
   line-height: 1.35;
-}
-
-.titleShort {
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--font-size-caption);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 
 .genreNews {

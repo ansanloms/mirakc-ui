@@ -22,9 +22,6 @@ type Props = {
   /** 現在時刻 (epoch ms)。終わった番組の判定に使う。 */
   now: number;
 
-  /** 表に出る長さ (分)。表の範囲で切られた番組に渡す。既定は番組の長さ。 */
-  visibleMinutes?: number;
-
   /** 番組を選ぶ (詳細のパネルを開く)。 */
   onSelect: () => void;
 };
@@ -45,12 +42,6 @@ const GENRE_CLASS: Record<GenreKey, string> = {
   other: styles.genreOther,
 };
 
-/** これ未満 (分) は中身を出さない。 */
-const TINY_UNDER = 6;
-
-/** これ未満 (分) は 1 行にする。 */
-const SHORT_UNDER = 16;
-
 /** 予約か録画中か。録画済み・失敗は表に印を出さない。 */
 function markOf(state?: RecordingScheduleState): "reserved" | "recording" | undefined {
   switch (state) {
@@ -65,11 +56,9 @@ function markOf(state?: RecordingScheduleState): "reserved" | "recording" | unde
   }
 }
 
-/** 番組表のセル。長さで通常・短い・ごく短いの 3 段階に出し分ける。 */
-export default function ProgramCell({ program, state, now, visibleMinutes, onSelect }: Props) {
+/** 番組表のセル。番組の長さによらず、同じ中身を出す。 */
+export default function ProgramCell({ program, state, now, onSelect }: Props) {
   const { name, marks } = useMemo(() => extractProgramMarks(program.name), [program.name]);
-  const minutes = visibleMinutes ?? program.duration / 60000;
-  const tier = minutes < TINY_UNDER ? "tiny" : minutes < SHORT_UNDER ? "short" : "normal";
   const mark = markOf(state);
   const past = program.startAt + program.duration <= now;
   const time = formatHm(program.startAt);
@@ -85,35 +74,26 @@ export default function ProgramCell({ program, state, now, visibleMinutes, onSel
     <button
       type="button"
       className={`${styles.cell} ${GENRE_CLASS[genreOf(program).key]}`}
-      data-tier={tier}
       data-mark={mark}
       data-past={past}
       aria-label={label}
       title={label}
       onClick={onSelect}
     >
-      {tier === "normal" && (
-        <span className={styles.body}>
-          <span className={styles.head}>
-            <span className={styles.time}>{time}</span>
-            <ProgramMarks marks={marks} variant="grid" max={4} />
-            {mark && (
-              <Badge size="sm" variant={mark} className={styles.badge}>
-                {mark === "reserved"
-                  ? t("program.cell.reserved")
-                  : t("program.recordingStatus.recording")}
-              </Badge>
-            )}
-          </span>
-          <span className={styles.title}>{name}</span>
-        </span>
-      )}
-      {tier === "short" && (
-        <>
+      <span className={styles.body}>
+        <span className={styles.head}>
           <span className={styles.time}>{time}</span>
-          <span className={styles.titleShort}>{name}</span>
-        </>
-      )}
+          <ProgramMarks marks={marks} variant="grid" max={4} />
+          {mark && (
+            <Badge size="sm" variant={mark} className={styles.badge}>
+              {mark === "reserved"
+                ? t("program.cell.reserved")
+                : t("program.recordingStatus.recording")}
+            </Badge>
+          )}
+        </span>
+        <span className={styles.title}>{name}</span>
+      </span>
     </button>
   );
 }
