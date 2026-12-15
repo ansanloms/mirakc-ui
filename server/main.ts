@@ -13,11 +13,12 @@ import { hasEnabledDestination, type NotificationEventKey } from "./lib/notifica
 import type { NotificationPayload } from "./lib/notification.ts";
 import { sendDiscord } from "./lib/discord.ts";
 import {
-  notifyProgramEvent,
   type RecordingEventKind,
   recordingEventOf,
   subscribeMirakcEvents,
 } from "./lib/mirakc-events.ts";
+import { notifyProgramEvent } from "./lib/program-notification.ts";
+import { currentTimeZone } from "./lib/datetime.ts";
 import { type KeywordRecordingJob, startKeywordRecordingJob } from "./lib/keyword-recorder.ts";
 import { apiPortOf } from "./lib/api-port.ts";
 import { mirakcApiUrlOf, mirakcEventsUrlOf } from "./lib/mirakc.ts";
@@ -37,7 +38,7 @@ const apiUrl = mirakcUrl === undefined ? undefined : mirakcApiUrlOf(mirakcUrl);
 // 日付表示のタイムゾーン。プロセスの TZ 環境変数を反映する (未設定なら
 // 実行環境の既定で、Docker では UTC)。サーバの録画通知・録画ファイル名の整形が
 // この 1 つの値に依存する (クライアントの日時表示はブラウザのローカル TZ で別管理)。
-const timeZone = Temporal.Now.timeZoneId();
+const timeZone = currentTimeZone();
 
 // キーワード自動録画ジョブ。ルート定義より後 (MIRAKC_URL がある場合のみ)
 // に生成されるため、ルートのフックからは nullable 経由で参照する。
