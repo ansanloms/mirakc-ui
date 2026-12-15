@@ -76,27 +76,18 @@ describe("Watch template", () => {
   });
 
   it("局があれば番組情報 (NowPlaying) を出し、h1 は出さない", async () => {
-    const onOpenProgramDetail = vi.fn();
     setup({
       service: sampleServices[0],
       program: samplePrograms[0],
-      onOpenProgramDetail,
     });
     expect(await screen.findByRole("heading", { level: 2 })).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    fireEvent.click(screen.getByTitle(t("watch.nowPlaying.open")));
-    expect(onOpenProgramDetail).toHaveBeenCalledTimes(1);
   });
 
   it("局が未選択なら番組情報を出さない", async () => {
     setup();
     await screen.findByRole("button", { name: t("watch.tab.select") });
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
-  });
-
-  it("children を載せる", async () => {
-    setup({ children: <p>詳細パネル</p> });
-    expect(await screen.findByText("詳細パネル")).toBeTruthy();
   });
 
   it("streamUrl 未指定なら Player は placeholder を出す (esm.sh を読まない)", async () => {

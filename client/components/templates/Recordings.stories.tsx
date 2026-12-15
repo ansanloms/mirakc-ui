@@ -90,7 +90,7 @@ export const CancelPending: Story = {
   },
 };
 
-/** 番組詳細のパネルを開いた状態 (幅 1440)。一覧の右端に付く。 */
+/** 番組詳細のパネルを開いた状態 (幅 1440)。一覧の右に並ぶ。 */
 export const PanelOpen: Story = {
   render: (args) => (
     <RecordingsTemplate {...args}>

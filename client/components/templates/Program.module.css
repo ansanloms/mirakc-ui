@@ -1,11 +1,10 @@
 @import url("../../assets/styles/media.css");
 
-/* 表 (または空の表示) と、その右端に付く詳細のパネルを包む。残りの高さを占め、パネルの基準になる。 */
+/* 表 (または空の表示) と、その右に並ぶ詳細のパネルを包む。残りの高さを占める。 */
 .stage {
-  position: relative;
   display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
+  flex-direction: row;
   min-height: 0;
 }
 
@@ -13,6 +12,7 @@
 .skeleton {
   display: flex;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   background: var(--color-surface);

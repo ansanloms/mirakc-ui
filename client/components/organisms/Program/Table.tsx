@@ -147,6 +147,7 @@ export default function ProgramTable(props: Props) {
                   <div
                     key={program.id}
                     className={styles.slot}
+                    data-program-id={program.id}
                     style={{ gridColumn: index + 2, gridRow: `${start + 1} / ${end + 1}` }}
                   >
                     <ProgramCell

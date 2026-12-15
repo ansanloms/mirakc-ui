@@ -1,16 +1,16 @@
 @import url("../../assets/styles/media.css");
 
-/* 結果と、その右端に付く番組詳細のパネルを包む。残りの高さを占め、パネルの基準になる。 */
+/* 結果と、その右に並ぶ番組詳細のパネルを包む。残りの高さを占める。 */
 .frame {
-  position: relative;
   display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
+  flex-direction: row;
   min-height: 0;
 }
 
 .page {
   flex: 1 1 auto;
+  min-width: 0;
   overflow-y: auto;
 }
 

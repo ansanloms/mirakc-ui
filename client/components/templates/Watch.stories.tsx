@@ -10,8 +10,7 @@ import {
   samplePrograms,
   sampleServices,
 } from "../../lib/fixtures.ts";
-import { nowEpochMs, programProgress, zonedFromEpochMs } from "../../lib/datetime.ts";
-import ProgramDetailPanel from "../organisms/Program/DetailPanel.tsx";
+import { nowEpochMs, programProgress } from "../../lib/datetime.ts";
 import type { ChannelEntry } from "../organisms/Watch/SelectTab.tsx";
 
 type Service = components["schemas"]["MirakurunService"];
@@ -74,7 +73,6 @@ const meta = {
     program: activeProgram,
     service: activeService,
     now: nowEpochMs(),
-    onOpenProgramDetail: () => {},
     channelType: "GR",
     onChangeChannelType: () => {},
     channels,
@@ -122,26 +120,5 @@ export const Demo: Story = {
     activeServiceId: demoActiveService?.id,
     comments: sampleLiveComments,
     now: DEMO_BASE_MS,
-  },
-};
-
-/** README スクリーンショット用 (番組詳細のパネルを開いた形・架空の局/番組のみ)。 */
-export const DemoInfo: Story = {
-  args: {
-    ...Demo.args,
-    now: DEMO_BASE_MS,
-    children: demoActiveProgram && (
-      <ProgramDetailPanel
-        program={demoActiveProgram}
-        service={demoActiveService}
-        addRecordingSchedule={() => {}}
-        removeRecordingSchedule={() => {}}
-        loading={false}
-        open
-        modal={false}
-        onClose={() => {}}
-        currentDate={zonedFromEpochMs(DEMO_BASE_MS)}
-      />
-    ),
   },
 };

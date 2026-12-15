@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { components } from "../../lib/api/schema.d.ts";
 import { type ChannelType, channelTypeLabel, sortServices } from "../../lib/service.ts";
 import { startOfHourEpochMs } from "../../lib/datetime.ts";
@@ -61,17 +61,39 @@ type Props = {
   /** 番組を選択する (詳細へ遷移する)。 */
   onSelectProgram: (program: Program) => void;
 
-  /** 重なり (詳細のパネル) 用のスロット。表と同じ枠に入る。 */
+  /** 開いている番組の id (URL の ?program=)。そのセルが見える位置へ、番組ごとに 1 回だけ寄せる。 */
+  selectedProgramId?: number;
+
+  /** 詳細のパネル用のスロット。表と同じ枠の、右の列に入る。 */
   children?: ReactNode;
 };
 
 /**
- * 番組表ページ。ツールバー・凡例・グリッドを束ねる。重なり (詳細) は
- * route が描画し、`children` としてこの上に重なる。
+ * 番組表ページ。ツールバー・凡例・グリッドを束ねる。詳細のパネルは
+ * route が描画し、`children` として表の右に並ぶ。
  */
 export default function Program(props: Props) {
   const channelType = props.channelType;
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 選んだ番組のセルを、見える位置へ寄せる。寄せた id を覚え、番組の再取得では寄せ直さない。
+  // 直リンクでは番組の到着の後にセルが現れるので、番組の一覧を依存に入れる。
+  const scrolledIdRef = useRef<number | undefined>(undefined);
+  const { selectedProgramId, programs } = props;
+  useLayoutEffect(() => {
+    if (selectedProgramId === undefined) {
+      scrolledIdRef.current = undefined;
+      return;
+    }
+    if (scrolledIdRef.current === selectedProgramId) {
+      return;
+    }
+    const cell = scrollRef.current?.querySelector(`[data-program-id="${selectedProgramId}"]`);
+    if (cell && typeof cell.scrollIntoView === "function") {
+      cell.scrollIntoView({ block: "nearest", inline: "nearest" });
+      scrolledIdRef.current = selectedProgramId;
+    }
+  }, [selectedProgramId, programs, props.status]);
 
   // 「現在」= 表の縦のスクロールを先頭 (今の時の頭) へ戻す。横は動かさない。
   const handleNow = () => {

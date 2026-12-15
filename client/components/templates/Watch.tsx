@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import type { LinkProps } from "@tanstack/react-router";
 import type { components } from "../../lib/api/schema.d.ts";
 import type { ChannelType } from "../../lib/service.ts";
@@ -39,9 +39,6 @@ type Props = {
   /** 現在時刻 (epoch ms)。番組の進み具合の計算に使う。データ源 (route) が注入する。 */
   now: number;
 
-  /** プレイヤーの下の番組情報を押す (番組詳細を開く)。 */
-  onOpenProgramDetail?: () => void;
-
   // 番組選択タブ
   channelType: ChannelType;
   onChangeChannelType: (channelType: ChannelType) => void;
@@ -62,73 +59,60 @@ type Props = {
   onReconnectLive: () => void;
   /** 実況が未設定のときに開く設定画面へのリンク。 */
   settingsLinkProps: LinkProps;
-
-  /** 重なり (番組詳細のパネル) 用のスロット。 */
-  children?: ReactNode;
 };
 
-/** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(3 タブ)。番組詳細は `children` に route が流し込む。 */
+/** 番組視聴ページ。プレイヤー + 番組情報 + 右パネル(3 タブ)。 */
 export default function Watch(props: Props) {
   const { program, service } = props;
   return (
-    <>
-      <div className={styles.grid}>
-        <main className={styles.main}>
-          <WatchPlayer
-            streamUrl={props.streamUrl}
-            audioTrackIndex={props.audioTrackIndex}
-            onAudioTrackChange={props.onAudioTrackChange}
-            audios={props.audios}
-            quality={props.quality}
-            onQualityChange={props.onQualityChange}
-            captionVisible={props.captionVisible}
-            onCaptionToggle={props.onCaptionToggle}
-            serviceSelectedAt={props.serviceSelectedAt}
-            service={service}
-            comments={props.comments}
-            sources={props.liveSources}
-          />
-          {service && (
-            <NowPlaying
-              service={service}
-              program={program}
-              now={props.now}
-              onOpenDetail={program ? props.onOpenProgramDetail : undefined}
-            />
-          )}
-        </main>
+    <div className={styles.grid}>
+      <main className={styles.main}>
+        <WatchPlayer
+          streamUrl={props.streamUrl}
+          audioTrackIndex={props.audioTrackIndex}
+          onAudioTrackChange={props.onAudioTrackChange}
+          audios={props.audios}
+          quality={props.quality}
+          onQualityChange={props.onQualityChange}
+          captionVisible={props.captionVisible}
+          onCaptionToggle={props.onCaptionToggle}
+          serviceSelectedAt={props.serviceSelectedAt}
+          service={service}
+          comments={props.comments}
+          sources={props.liveSources}
+        />
+        {service && <NowPlaying service={service} program={program} now={props.now} />}
+      </main>
 
-        <TabPanel
-          tab={props.tab}
-          onChangeTab={props.onChangeTab}
-          liveCount={
-            props.liveStatus === "unconfigured" || props.liveStatus === "idle"
-              ? undefined
-              : props.comments.length
-          }
-        >
-          {props.tab === "select" && (
-            <SelectTab
-              channelType={props.channelType}
-              onChangeChannelType={props.onChangeChannelType}
-              channels={props.channels}
-              activeServiceId={props.activeServiceId}
-              onSelect={props.onSelectService}
-            />
-          )}
-          {props.tab === "live" && (
-            <LiveCommentTab
-              status={props.liveStatus}
-              sources={sortCommentSources(props.liveSources).map(commentSourceLabel)}
-              comments={props.comments}
-              onReconnect={props.onReconnectLive}
-              settingsLinkProps={props.settingsLinkProps}
-            />
-          )}
-          {props.tab === "info" && <InfoTab program={program} />}
-        </TabPanel>
-      </div>
-      {props.children}
-    </>
+      <TabPanel
+        tab={props.tab}
+        onChangeTab={props.onChangeTab}
+        liveCount={
+          props.liveStatus === "unconfigured" || props.liveStatus === "idle"
+            ? undefined
+            : props.comments.length
+        }
+      >
+        {props.tab === "select" && (
+          <SelectTab
+            channelType={props.channelType}
+            onChangeChannelType={props.onChangeChannelType}
+            channels={props.channels}
+            activeServiceId={props.activeServiceId}
+            onSelect={props.onSelectService}
+          />
+        )}
+        {props.tab === "live" && (
+          <LiveCommentTab
+            status={props.liveStatus}
+            sources={sortCommentSources(props.liveSources).map(commentSourceLabel)}
+            comments={props.comments}
+            onReconnect={props.onReconnectLive}
+            settingsLinkProps={props.settingsLinkProps}
+          />
+        )}
+        {props.tab === "info" && <InfoTab program={program} />}
+      </TabPanel>
+    </div>
   );
 }

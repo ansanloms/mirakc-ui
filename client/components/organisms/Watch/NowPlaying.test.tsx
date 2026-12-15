@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
 import NowPlaying from "./NowPlaying.tsx";
 import { t } from "../../../locales/i18n.ts";
 import { sampleProgram, sampleServices } from "../../../lib/fixtures.ts";
@@ -7,30 +7,15 @@ import { sampleProgram, sampleServices } from "../../../lib/fixtures.ts";
 const service = sampleServices[0];
 
 describe("NowPlaying", () => {
-  it("番組名を h2 で出し、押すと onOpenDetail を呼ぶ", () => {
-    const onOpenDetail = vi.fn();
-    render(
-      <NowPlaying
-        service={service}
-        program={sampleProgram}
-        now={sampleProgram.startAt}
-        onOpenDetail={onOpenDetail}
-      />,
-    );
+  it("番組名を h2 で出し、ボタンは出さない", () => {
+    render(<NowPlaying service={service} program={sampleProgram} now={sampleProgram.startAt} />);
     const heading = screen.getByRole("heading", { level: 2 });
     expect(heading.textContent).toContain(sampleProgram.name ?? "");
-    fireEvent.click(screen.getByRole("button"));
-    expect(onOpenDetail).toHaveBeenCalledTimes(1);
-  });
-
-  it("onOpenDetail が無ければボタンを出さない", () => {
-    render(<NowPlaying service={service} program={sampleProgram} now={sampleProgram.startAt} />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByRole("heading", { level: 2 })).toBeTruthy();
   });
 
   it("番組が無ければ「番組情報なし」と局名を出し、ボタンも見出しも出さない", () => {
-    render(<NowPlaying service={service} now={0} onOpenDetail={() => {}} />);
+    render(<NowPlaying service={service} now={0} />);
     expect(screen.getByText(t("watch.noProgram"))).toBeTruthy();
     expect(screen.getByText(service.name)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();

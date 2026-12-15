@@ -76,8 +76,8 @@ const demoArgs = {
 export const Demo: Story = { args: demoArgs };
 
 /**
- * README スクリーンショット用 (番組詳細ページ)。番組表の上に番組詳細のパネルを
- * 重ねた、実ページと同じ合成。放送中の番組 (あらすじ・出演者つき) を表示する。
+ * README スクリーンショット用 (番組詳細ページ)。番組表の横に番組詳細のパネルを
+ * 並べた、実ページと同じ合成。放送中の番組 (あらすじ・出演者つき) を表示する。
  */
 export const DemoDetail: Story = {
   args: demoArgs,
@@ -99,7 +99,7 @@ export const DemoDetail: Story = {
   ),
 };
 
-/** 番組詳細のパネルを開いた状態 (幅 1440)。表の右端に付き、ツールバーを覆わない。 */
+/** 番組詳細のパネルを開いた状態 (幅 1440)。表の右に並び、表はパネルの分だけ縮む。 */
 export const PanelOpen: Story = {
   args: { programs: samplePrograms },
   render: (args) => (

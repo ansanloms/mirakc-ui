@@ -28,10 +28,6 @@ export default {
     extended: "詳細情報",
   },
 
-  nowPlaying: {
-    open: "番組の詳細を開く",
-  },
-
   live: {
     status: {
       connected: "接続中　{{sources}}",

@@ -54,7 +54,7 @@ export const Route = createFileRoute("/program/$channelType")({
 
 /**
  * 番組表レイアウト。ツールバー + グリッド (番組表) を描画し、番組詳細は ?program= を受けた
- * `ProgramDetail` として、この上に重なる。
+ * `ProgramDetail` として、表の右に並ぶ。
  */
 function ProgramLayout() {
   const { channelType: rawChannelType } = Route.useParams();
@@ -150,6 +150,7 @@ function ProgramLayout() {
       channelType={channelType}
       onChangeChannelType={handleChangeChannelType}
       onSelectProgram={handleSelectProgram}
+      selectedProgramId={program}
     >
       <Outlet />
       <ProgramDetail programId={program} onClose={handleCloseDetail} />

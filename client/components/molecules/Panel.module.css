@@ -1,18 +1,13 @@
 @import url("../../assets/styles/media.css");
 
-/* パネル。親の position: relative の枠に対して右端へ付く。 */
+/* パネル。親の flex の行の右の列になり、本体はその分だけ縮む。 */
 .panel {
-  position: absolute;
-  z-index: var(--z-index-panel);
-  top: 0;
-  right: 0;
-  bottom: 0;
+  flex: none;
   width: 40rem;
-  max-width: 100%;
+  min-height: 0;
   border-left: 1px solid var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-dialog);
   overflow: hidden;
 
   &:focus {

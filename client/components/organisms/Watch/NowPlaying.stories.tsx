@@ -11,7 +11,6 @@ const meta = {
     service: sampleServices[0],
     program: sampleProgram,
     now,
-    onOpenDetail: () => {},
   },
   decorators: [
     (Story) => (

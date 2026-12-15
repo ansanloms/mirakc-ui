@@ -116,7 +116,7 @@ export const LongQuery: Story = {
 /** 検索語が長く、一致が無い。 */
 export const LongQueryNoResults: Story = { args: { ...LongQuery.args, groups: [] } };
 
-/** 番組詳細のパネルを開いた状態 (幅 1440)。結果の右端に付く。 */
+/** 番組詳細のパネルを開いた状態 (幅 1440)。結果の右に並ぶ。 */
 export const PanelOpen: Story = {
   render: (args) => (
     <SearchTemplate {...args}>
