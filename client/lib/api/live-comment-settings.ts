@@ -8,7 +8,7 @@
  * は省略できる。
  */
 import type { InferRequestType, InferResponseType } from "hono/client";
-import { internalApi } from "./internal.ts";
+import { ensureOk, internalApi } from "./internal.ts";
 
 type Api = ReturnType<typeof internalApi>["live-comment-settings"];
 
@@ -19,20 +19,14 @@ export type LiveCommentAssignment = LiveCommentMapping["assignments"][number];
 /** 既定値つきのキー (assignments / enabled) は省略できる。 */
 export type LiveCommentMappingInput = InferRequestType<Api["$post"]>["json"];
 
-// 成功 (ok: true) の応答だけに型を絞る。失敗は throw。
-async function ensureOk<R extends Response>(res: R): Promise<Extract<R, { ok: true }>> {
-  if (!res.ok) {
-    await res.body?.cancel();
-    throw new Error(`live-comment-settings api failed: ${res.status}`);
-  }
-  return res as Extract<R, { ok: true }>;
-}
-
 /** 割り当て一覧を取得する。 */
 export async function fetchLiveCommentMappings(
   fetchFn?: typeof fetch,
 ): Promise<LiveCommentMapping[]> {
-  const res = await ensureOk(await internalApi(fetchFn)["live-comment-settings"].$get());
+  const res = await ensureOk(
+    await internalApi(fetchFn)["live-comment-settings"].$get(),
+    "live-comment-settings",
+  );
   return await res.json();
 }
 
@@ -43,6 +37,7 @@ export async function addLiveCommentMapping(
 ): Promise<LiveCommentMapping> {
   const res = await ensureOk(
     await internalApi(fetchFn)["live-comment-settings"].$post({ json: input }),
+    "live-comment-settings",
   );
   return await res.json();
 }
@@ -58,6 +53,7 @@ export async function updateLiveCommentMapping(
       param: { id: encodeURIComponent(id) },
       json: input,
     }),
+    "live-comment-settings",
   );
   return await res.json();
 }
@@ -68,6 +64,7 @@ export async function removeLiveCommentMapping(id: string, fetchFn?: typeof fetc
     await internalApi(fetchFn)["live-comment-settings"][":id"].$delete({
       param: { id: encodeURIComponent(id) },
     }),
+    "live-comment-settings",
   );
   await res.body?.cancel();
 }

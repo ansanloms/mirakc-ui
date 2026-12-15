@@ -5,26 +5,20 @@
  * 含まれない。Hono RPC (internal.ts) を薄くラップする。型は server の route から得る。
  */
 import type { InferResponseType } from "hono/client";
-import { internalApi } from "./internal.ts";
+import { ensureOk, internalApi } from "./internal.ts";
 
 type Api = ReturnType<typeof internalApi>["notification-settings"];
 
 export type NotificationSettings = InferResponseType<Api["$get"], 200>;
 
-// 成功 (ok: true) の応答だけに型を絞る。失敗は throw。
-async function ensureOk<R extends Response>(res: R): Promise<Extract<R, { ok: true }>> {
-  if (!res.ok) {
-    await res.body?.cancel();
-    throw new Error(`notification-settings api failed: ${res.status}`);
-  }
-  return res as Extract<R, { ok: true }>;
-}
-
 /** 設定を取得する (未保存なら既定値が返る)。 */
 export async function fetchNotificationSettings(
   fetchFn?: typeof fetch,
 ): Promise<NotificationSettings> {
-  const res = await ensureOk(await internalApi(fetchFn)["notification-settings"].$get());
+  const res = await ensureOk(
+    await internalApi(fetchFn)["notification-settings"].$get(),
+    "notification-settings",
+  );
   return await res.json();
 }
 
@@ -35,6 +29,7 @@ export async function saveNotificationSettings(
 ): Promise<NotificationSettings> {
   const res = await ensureOk(
     await internalApi(fetchFn)["notification-settings"].$put({ json: settings }),
+    "notification-settings",
   );
   return await res.json();
 }
@@ -46,6 +41,7 @@ export async function sendTestDiscord(
 ): Promise<void> {
   const res = await ensureOk(
     await internalApi(fetchFn)["notification-settings"].test.discord.$post({ json: target }),
+    "notification-settings",
   );
   await res.body?.cancel();
 }
