@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useForm } from "@tanstack/react-form";
 import * as v from "valibot";
 import {
@@ -105,6 +106,7 @@ function channelOptions(channels: ChannelGroup[], selected: string) {
  */
 export default function MappingFormModal(props: Props) {
   const initial = props.initial;
+  const channelRef = useRef<HTMLSelectElement>(null);
 
   const form = useForm({
     defaultValues: {
@@ -124,6 +126,7 @@ export default function MappingFormModal(props: Props) {
     <Dialog
       open={props.open}
       onClose={props.onClose}
+      initialFocusRef={channelRef}
       title={initial ? t("liveComment.modal.titleEdit") : t("liveComment.modal.titleNew")}
       form={{
         onSubmit: (event) => {
@@ -151,6 +154,7 @@ export default function MappingFormModal(props: Props) {
           <Field label={t("liveComment.modal.channel")}>
             {(control) => (
               <Select
+                ref={channelRef}
                 id={control.id}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}

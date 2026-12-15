@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useForm } from "@tanstack/react-form";
 import * as v from "valibot";
 import { keywordRuleInputSchema } from "../../../../server/lib/schemas/keyword-rules.ts";
@@ -103,6 +103,7 @@ function validate(value: FormValue) {
 export default function RuleFormModal(props: Props) {
   const initial = props.initial;
   const periodErrorId = useId();
+  const keywordRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
     defaultValues: {
@@ -125,6 +126,7 @@ export default function RuleFormModal(props: Props) {
     <Dialog
       open={props.open}
       onClose={props.onClose}
+      initialFocusRef={keywordRef}
       title={initial ? t("keyword.modal.titleEdit") : t("keyword.modal.titleNew")}
       form={{
         onSubmit: (event) => {
@@ -153,6 +155,7 @@ export default function RuleFormModal(props: Props) {
             {(control) => (
               <Input
                 {...control}
+                ref={keywordRef}
                 type="text"
                 value={field.state.value}
                 placeholder={t("keyword.modal.keywordPlaceholder")}
