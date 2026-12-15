@@ -1,6 +1,12 @@
 export default {
   title: "番組表",
-  loading: "番組表を読み込んでいます",
+  loading: "番組表を読み込み中",
+  now: "現在",
+
+  error: {
+    title: "mirakc に接続できません",
+    description: "番組表を取得できませんでした。mirakc が動いているか確かめてください。",
+  },
 
   // 録画スケジュールの状態 (RecordingScheduleState) ごとの文言。
   // scheduled/tracking, rescheduling/failed は同じ文言になるが重複を許容する。
@@ -62,9 +68,8 @@ export default {
   channelTypeGroup: "放送波",
 
   empty: {
-    title: "{{channelType}}の放送局がありません",
-    description:
-      "チューナーが{{channelType}}に接続されていないか、放送局が見つかりません。アンテナの接続と受信設定をご確認ください。",
+    title: "{{channelType}}の局がありません",
+    description: "mirakc のチャンネル設定に{{channelType}}が入っていません。",
   },
 
   toolbar: {

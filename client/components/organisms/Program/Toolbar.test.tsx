@@ -13,6 +13,7 @@ function setup(override: Partial<ComponentProps<typeof ProgramToolbar>> = {}) {
     onChangeDate: vi.fn(),
     channelType: "GR" as const,
     onChangeChannelType: vi.fn(),
+    onNow: vi.fn(),
     now: today,
     ...override,
   };
@@ -35,5 +36,11 @@ describe("ProgramToolbar", () => {
     const { props } = setup();
     fireEvent.click(screen.getByText(channelTypeLabel("BS")));
     expect(props.onChangeChannelType).toHaveBeenCalledWith("BS");
+  });
+
+  it("「現在」を押すと onNow が呼ばれる", () => {
+    const { props } = setup();
+    fireEvent.click(screen.getByRole("button", { name: t("program.now") }));
+    expect(props.onNow).toHaveBeenCalledTimes(1);
   });
 });

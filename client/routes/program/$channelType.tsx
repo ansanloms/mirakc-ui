@@ -11,9 +11,9 @@ import {
 import { useProgramQueries } from "../../hooks/use-program-queries.ts";
 import { useNow } from "../../hooks/use-now.ts";
 import { nowEpochMs, startOfHourEpochMs, zonedFromEpochMs } from "../../lib/datetime.ts";
+import { resolvePageStatus } from "../../lib/query-status.ts";
 import { t } from "../../locales/i18n.ts";
 import ProgramDetail from "../../islands/ProgramDetail.tsx";
-import LoadingTemplate from "../../components/templates/Loading.tsx";
 import ProgramTemplate from "../../components/templates/Program.tsx";
 
 type Program = components["schemas"]["MirakurunProgram"];
@@ -111,12 +111,26 @@ function ProgramLayout() {
     });
   };
 
-  if (services.isPending || programs.isPending) {
-    return <LoadingTemplate label={t("program.loading")} />;
-  }
+  // 録画予約の取得の失敗はページをエラーにしない (予約の印が出ないだけ)。
+  const status = resolvePageStatus([services, programs]);
+  const handleRetry = () => {
+    for (const query of [services, programs]) {
+      if (query.isError) {
+        void query.refetch();
+      }
+    }
+  };
+
+  // 「現在」= ?d= を落とし、既定 (今の時の頭から 24 時間) へ戻す。?program= は保つ。
+  const handleNow = () => {
+    navigate({ search: (prev) => ({ ...prev, d: undefined }) });
+  };
 
   return (
     <ProgramTemplate
+      status={status}
+      onRetry={handleRetry}
+      onNow={handleNow}
       services={services.data ?? []}
       programs={programs.data ?? []}
       recordingSchedules={recordingSchedules.data ?? []}

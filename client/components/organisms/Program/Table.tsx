@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { Link } from "@tanstack/react-router";
 import type { components } from "../../../lib/api/schema.d.ts";
 import type { GenreKey } from "../../../lib/genre.ts";
@@ -33,6 +34,9 @@ type Props = {
    * データ源 (route) が注入する。
    */
   currentDate: Temporal.ZonedDateTime;
+
+  /** スクロールする要素 (表の外枠) への ref。呼び出し側がスクロール位置を戻すのに使う。 */
+  scrollRef?: Ref<HTMLDivElement>;
 };
 
 const GENRE_CLASS: Record<GenreKey, string> = {
@@ -78,7 +82,7 @@ export default function ProgramTable(props: Props) {
   const nowRow = Math.round((now - fromMs) / (60 * 1000)) + 2;
 
   return (
-    <div className={styles.scroll}>
+    <div className={styles.scroll} ref={props.scrollRef}>
       <div
         className={styles.grid}
         style={{

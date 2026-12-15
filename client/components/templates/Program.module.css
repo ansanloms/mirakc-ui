@@ -1,3 +1,5 @@
+@import url("../../assets/styles/media.css");
+
 /* 表 (または空の表示) と、その右端に付く詳細のパネルを包む。残りの高さを占め、パネルの基準になる。 */
 .stage {
   position: relative;
@@ -5,4 +7,34 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+}
+
+/* 読み込み中の表の骨組み。時刻の列 (表と同じ 5.6rem) と、固定 6 列。 */
+.skeleton {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.skeletonTime {
+  flex: none;
+  width: 5.6rem;
+}
+
+.skeletonColumn {
+  display: flex;
+  flex: 0 0 24rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0.4rem 0;
+
+  @media (--mobile) {
+    flex-basis: 16.8rem;
+  }
+}
+
+.skeletonHead {
+  margin-bottom: var(--space-3);
 }
