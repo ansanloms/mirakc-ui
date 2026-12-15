@@ -1,18 +1,28 @@
 @import url("../../assets/styles/media.css");
 
-/* 表 (または空の表示) と、その右に並ぶ詳細のパネルを包む。残りの高さを占める。 */
+/*
+ * 表 (または空の表示) と、その右端に付く詳細のパネルを包む。残りの高さを占め、パネルの基準になる。
+ * パネルが DOM にある間は、パネルの幅を --panel-inset で表に伝える (閉じる動きの間も保ち、外れてから戻す。
+ * 右端までスクロールした状態で閉じ始めに空きを戻すと、滑り出る途中で表が飛ぶため)。
+ * clip は、右へ滑り出るパネルが枠の外へ広げるスクロール範囲を作らないため。
+ */
 .stage {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
-  flex-direction: row;
+  flex-direction: column;
   min-height: 0;
+  overflow: clip;
+
+  &:has(> [data-panel]) {
+    --panel-inset: var(--panel-width);
+  }
 }
 
 /* 読み込み中の表の骨組み。時刻の列 (表と同じ 4.8rem) と、固定 6 列。 */
 .skeleton {
   display: flex;
   flex: 1 1 auto;
-  min-width: 0;
   min-height: 0;
   overflow: hidden;
   background: var(--color-surface);

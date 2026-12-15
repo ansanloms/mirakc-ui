@@ -1,16 +1,20 @@
 @import url("../../assets/styles/media.css");
 
-/* 結果と、その右に並ぶ番組詳細のパネルを包む。残りの高さを占める。 */
+/*
+ * 結果と、その右端に付く番組詳細のパネルを包む。残りの高さを占め、パネルの基準になる。
+ * clip は、右へ滑り出るパネルが枠の外へ広げるスクロール範囲を作らないため。
+ */
 .frame {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
-  flex-direction: row;
+  flex-direction: column;
   min-height: 0;
+  overflow: clip;
 }
 
 .page {
   flex: 1 1 auto;
-  min-width: 0;
   overflow-y: auto;
 }
 
@@ -19,11 +23,23 @@
   flex-direction: column;
   gap: var(--space-4);
   max-width: 72rem;
-  margin: 0 auto;
+
+  /* 中央寄せ。右の余白を長さで持つのは、パネルが開くときに余白を動かして見せるため (auto は動かせない)。 */
+  margin: 0 max(calc((100% - 72rem) / 2), 0rem) 0 auto;
   padding: var(--space-5) var(--space-6);
+  transition: margin-right 0.18s ease;
+
+  /* パネルが開いている間 (閉じ始めた時点で戻す)。一覧は動かさず、パネルと重なる分だけ左へ避ける。 */
+  .frame:has(> [data-panel]:not([data-closing])) & {
+    margin-right: max(calc((100% - 72rem) / 2), var(--panel-width));
+  }
 
   @media (--mobile) {
     padding: var(--space-4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 

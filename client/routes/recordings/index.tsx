@@ -76,13 +76,11 @@ function RecordingsPage() {
         })
       }
     >
-      {program !== undefined && (
-        <ProgramDetail
-          programId={program}
-          fallbackPrograms={history.data?.map((s) => s.program)}
-          onClose={() => navigate({ search: (prev) => ({ ...prev, program: undefined }) })}
-        />
-      )}
+      <ProgramDetail
+        programId={program}
+        fallbackPrograms={history.data?.map((s) => s.program)}
+        onClose={() => navigate({ search: (prev) => ({ ...prev, program: undefined }) })}
+      />
     </RecordingsTemplate>
   );
 }

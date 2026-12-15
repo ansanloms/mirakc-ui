@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import IconButton from "../atoms/IconButton.tsx";
 import { useModalDialog } from "../../hooks/use-modal-dialog.ts";
 import { t } from "../../locales/i18n.ts";
@@ -29,21 +29,51 @@ type Props = {
 
   /** 変わるたびに、パネルのときフォーカスをパネルへ移す。 */
   focusKey?: string | number;
+
+  /**
+   * パネルの開閉を動かさないか。true なら閉じたとき即座に外す。閉じ始めのたびに呼ぶ。
+   * 既定は `prefers-reduced-motion: reduce`、または `matchMedia` が無い環境 (jsdom) のとき true。
+   */
+  skipMotion?: () => boolean;
 };
 
+/** パネルが滑り出る長さ (ms)。`Panel.module.css` の `.panel` の transition (0.18s) と揃える。 */
+const CLOSE_MS = 180;
+
+/** 終わりのイベントが届かない場合に備えた、タイマーの余裕 (ms)。 */
+const CLOSE_MARGIN_MS = 70;
+
+function defaultSkipMotion() {
+  return (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 /**
- * 詳細を出す部品。広い画面は親の flex の行の右の列になるパネルで、背後を操作できる。
+ * 詳細を出す部品。広い画面は親 (`position: relative`) の右端に重なるパネルで、背後を操作できる。
+ * 本体の側は `:has(> [data-panel])` で右を空ける。閉じ始めた時点で戻すなら `:not([data-closing])` を
+ * 付け (検索・録画)、パネルが外れるまで保つなら付けない (番組表)。
  * 狭い画面は画面の下から出るシートで、native `<dialog>` に任せてモーダルになる。
  * 切り替えは画面幅で決まるので、呼び出し側が `modal` で渡す。
  */
 export default function Panel(props: Props) {
+  // 閉じる動きの間は、親が中身を空にしていても、開いていたときの最後の中身を描き続ける。
+  // open の間は毎回上書きするので、focusKey の切り替えで古い中身は残らない (同じ値を書くだけなので StrictMode の二重描画でも壊れない)。
+  const lastRef = useRef({ header: props.header, children: props.children });
+  if (props.open) {
+    lastRef.current = { header: props.header, children: props.children };
+  }
+  const shown = props.open ? props : lastRef.current;
+
   const content = (
     <>
       <header className={styles.head}>
-        <div className={styles.header}>{props.header}</div>
+        <div className={styles.header}>{shown.header}</div>
         <IconButton icon="x" label={t("common.close")} onClick={props.onClose} />
       </header>
-      <div className={styles.body}>{props.children}</div>
+      <div className={styles.body}>{shown.children}</div>
     </>
   );
 
@@ -66,6 +96,20 @@ function Aside(props: Props & { children: ReactNode }) {
   // 監視の effect を親の再描画で付け直さないよう、最新の onClose は ref で持つ。
   const onCloseRef = useRef(props.onClose);
   onCloseRef.current = props.onClose;
+  const skipMotionRef = useRef(props.skipMotion ?? defaultSkipMotion);
+  skipMotionRef.current = props.skipMotion ?? defaultSkipMotion;
+
+  // 閉じる動きの間 (open が false でも aside を残す間) は true。閉じ始めに立て、開き直しで下ろす。
+  const [closing, setClosing] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    setClosing(!open && !skipMotionRef.current());
+  }
+
+  // 閉じ始めの cleanup が、StrictMode の再実行ではなく本当の閉じ始めかを見分けるために、描画時点の open を持つ。
+  const openRef = useRef(open);
+  openRef.current = open;
 
   // フォーカスをパネルへ移す直前の、パネルの外の要素 (閉じたとき戻す先)。
   const returnRef = useRef<Element | null>(null);
@@ -106,8 +150,9 @@ function Aside(props: Props & { children: ReactNode }) {
     aside.focus({ preventScroll: true });
   }, [open, focusKey]);
 
-  // 本当に閉じたとき (パネルが DOM から外れたとき) だけ、フォーカスが行き場を失っていれば元の要素へ戻す。
-  // パネルが出たままの cleanup (StrictMode の二重実行) では何もしない。
+  // 閉じ始め (open が false になった時点。閉じる動きの間もパネルは残る) と unmount で、
+  // フォーカスが行き場を失っていれば元の要素へ戻す。フォーカスがパネルの中に残っていれば行き場なしとみなす。
+  // パネルが開いたままの cleanup (StrictMode の二重実行) では何もしない。
   useEffect(() => {
     const aside = asideRef.current;
     if (!open || !aside) {
@@ -115,27 +160,50 @@ function Aside(props: Props & { children: ReactNode }) {
     }
     return () => {
       // StrictMode の再実行は ref を外すので、ref ではなく effect 時点の要素で判定する。
-      if (aside.isConnected) {
+      if (openRef.current && aside.isConnected) {
         return;
       }
       const target = returnRef.current;
       returnRef.current = null;
-      if (!target?.isConnected || target === document.body) {
-        return;
-      }
       const active = document.activeElement;
-      if (!active || active === document.body) {
+      const lost = !active || active === document.body || aside.contains(active);
+      if (target?.isConnected && target !== document.body && lost) {
         (target as HTMLElement).focus?.();
+      } else if (active && aside.contains(active)) {
+        // 閉じる動きの間パネルは残る (inert) ので、戻す先が無ければ、中のフォーカスはここで外す。
+        (active as HTMLElement).blur?.();
       }
     };
   }, [open]);
 
-  if (!open) {
+  // 閉じる動きが終わったら外す。終わりのイベントが届かない場合に備え、長さ + 余裕のタイマーでも外す。
+  useEffect(() => {
+    if (!closing) {
+      return;
+    }
+    const timer = setTimeout(() => setClosing(false), CLOSE_MS + CLOSE_MARGIN_MS);
+    return () => clearTimeout(timer);
+  }, [closing]);
+
+  if (!open && !closing) {
     return null;
   }
 
   return (
-    <aside ref={asideRef} className={styles.panel} aria-label={props.label} tabIndex={-1}>
+    <aside
+      ref={asideRef}
+      className={styles.panel}
+      aria-label={props.label}
+      tabIndex={-1}
+      data-panel=""
+      data-closing={open ? undefined : ""}
+      inert={open ? undefined : true}
+      onTransitionEnd={(event) => {
+        if (!open && event.target === event.currentTarget) {
+          setClosing(false);
+        }
+      }}
+    >
       <div className={styles.frame}>{props.children}</div>
     </aside>
   );
