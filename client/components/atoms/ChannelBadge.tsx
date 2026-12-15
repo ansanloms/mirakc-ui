@@ -9,7 +9,7 @@ type Props = {
   /** サービス (チャンネル)。ロゴ・番号・色を導出する。 */
   service: Service;
   /** サイズ。 */
-  size?: "xs" | "sm" | "md";
+  size?: "sm" | "md" | "lg";
 };
 
 /**

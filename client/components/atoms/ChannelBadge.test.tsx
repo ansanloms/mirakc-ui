@@ -7,7 +7,7 @@ import { serviceLogoUrl, serviceNumber } from "../../lib/service.ts";
 const service = sampleServices[0]; // NHK総合, remoteControlKeyId: 1
 
 /** size を指定して描画し、ルート要素の className を返す（比較用）。 */
-function classNameOf(size?: "xs" | "sm" | "md"): string {
+function classNameOf(size?: "sm" | "md" | "lg"): string {
   const { container, unmount } = render(<ChannelBadge service={service} size={size} />);
   const className = (container.firstChild as HTMLElement).className;
   unmount();
@@ -20,13 +20,13 @@ describe("ChannelBadge", () => {
     expect(screen.getByText(String(serviceNumber(service)))).toBeTruthy();
   });
 
-  it("size 違い (xs/sm/md) でクラスが変わる", () => {
-    const xs = classNameOf("xs");
+  it("size 違い (sm/md/lg) でクラスが変わる", () => {
     const sm = classNameOf("sm");
     const md = classNameOf("md");
-    expect(xs).not.toBe(sm);
+    const lg = classNameOf("lg");
     expect(sm).not.toBe(md);
-    expect(xs).not.toBe(md);
+    expect(md).not.toBe(lg);
+    expect(sm).not.toBe(lg);
   });
 
   it("size 未指定なら md と同じクラスになる (既定値)", () => {
@@ -35,7 +35,7 @@ describe("ChannelBadge", () => {
 
   it("3 桁の局番号も描画する", () => {
     const wide = { ...service, remoteControlKeyId: 161 };
-    render(<ChannelBadge service={wide} size="xs" />);
+    render(<ChannelBadge service={wide} size="sm" />);
     expect(screen.getByText("161")).toBeTruthy();
   });
 
@@ -77,10 +77,10 @@ describe("ChannelBadge", () => {
     });
 
     it("ロゴと局番号で size ごとの枠のクラスが同じ", () => {
-      const logo = render(<ChannelBadge service={withLogo} size="xs" />);
+      const logo = render(<ChannelBadge service={withLogo} size="sm" />);
       const logoClass = (logo.container.firstChild as HTMLElement).className.split(" ");
       logo.unmount();
-      const badge = render(<ChannelBadge service={service} size="xs" />);
+      const badge = render(<ChannelBadge service={service} size="sm" />);
       const badgeClass = (badge.container.firstChild as HTMLElement).className.split(" ");
       expect(badgeClass).toEqual(expect.arrayContaining(logoClass));
     });

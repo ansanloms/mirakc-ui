@@ -5,7 +5,7 @@ import SectionTitle from "../../atoms/SectionTitle.tsx";
 import ConfirmDialog from "../../molecules/ConfirmDialog.tsx";
 import List from "../../molecules/List.tsx";
 import State from "../../molecules/State.tsx";
-import MappingCard from "../LiveComment/MappingCard.tsx";
+import MappingRow from "../LiveComment/MappingRow.tsx";
 import DefaultsButton, { type DefaultRegionOption } from "../LiveComment/DefaultsButton.tsx";
 import { useConfirmAction } from "../../../hooks/use-confirm-action.ts";
 import type { ShowToast } from "../../../hooks/use-toast.ts";
@@ -149,7 +149,7 @@ export default function LiveCommentSection(props: LiveCommentSectionProps) {
       ) : (
         <List>
           {sorted.map((mapping) => (
-            <MappingCard
+            <MappingRow
               key={mapping.id}
               mapping={mapping}
               channel={channelOf(mapping)}

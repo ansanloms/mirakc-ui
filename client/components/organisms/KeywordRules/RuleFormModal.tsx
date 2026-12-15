@@ -202,7 +202,7 @@ export default function RuleFormModal(props: Props) {
                           onClick={() => field.handleChange(toggleIn(selected, channel.id))}
                         >
                           {channel.services[0] && (
-                            <ChannelBadge service={channel.services[0]} size="xs" />
+                            <ChannelBadge service={channel.services[0]} size="sm" />
                           )}
                           <span className={styles.channelName}>{channel.name}</span>
                         </Chip>
@@ -360,7 +360,7 @@ export default function RuleFormModal(props: Props) {
                         {formatMd(entry.program.startAt)}({formatWeekday(entry.program.startAt)}){" "}
                         {formatHm(entry.program.startAt)}
                       </span>
-                      {entry.service && <ChannelBadge service={entry.service} size="xs" />}
+                      {entry.service && <ChannelBadge service={entry.service} size="sm" />}
                       <span className={styles.previewTitle}>{entry.program.name}</span>
                     </li>
                   ))}

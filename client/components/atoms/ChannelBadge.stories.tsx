@@ -14,11 +14,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const withLogo = { ...sampleServices[0], hasLogoData: true };
-const sizes = ["xs", "md", "sm"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 
 export const Default: Story = {};
+export const Large: Story = { args: { size: "lg" } };
 export const Small: Story = { args: { size: "sm" } };
-export const ExtraSmall: Story = { args: { size: "xs" } };
 
 /** ロゴあり。画像は story が差し替えた自作の 72x36。 */
 export const WithLogo: Story = {
@@ -46,7 +46,7 @@ export const AllChannels: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap" }}>
       {sampleServices.map((service) => (
-        <ChannelBadge key={service.id} service={service} size="sm" />
+        <ChannelBadge key={service.id} service={service} size="lg" />
       ))}
     </div>
   ),

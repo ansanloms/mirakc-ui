@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import MappingCard from "./MappingCard.tsx";
+import MappingRow from "./MappingRow.tsx";
 import type { LiveCommentMapping } from "../../../lib/api/live-comment-settings.ts";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
 import { commentSourceLabel } from "../../../lib/comment-source.ts";
@@ -17,7 +17,7 @@ function mappingOf(overrides: Partial<LiveCommentMapping> = {}): LiveCommentMapp
   };
 }
 
-function setup(override: Partial<Parameters<typeof MappingCard>[0]> = {}) {
+function setup(override: Partial<Parameters<typeof MappingRow>[0]> = {}) {
   const props = {
     mapping: mappingOf(),
     channel: sampleChannelGroups.find((c) => c.id === "27"),
@@ -26,10 +26,10 @@ function setup(override: Partial<Parameters<typeof MappingCard>[0]> = {}) {
     onRemove: vi.fn(),
     ...override,
   };
-  return { ...render(<MappingCard {...props} />), props };
+  return { ...render(<MappingRow {...props} />), props };
 }
 
-describe("MappingCard", () => {
+describe("MappingRow", () => {
   it("チャンネル名と取得元ごとの実況 ID を表示する", () => {
     setup({
       mapping: mappingOf({
