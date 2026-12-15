@@ -187,7 +187,14 @@ export default function RuleFormModal(props: Props) {
                   {t("keyword.modal.channels")}
                 </span>
                 {selected.length > 0 && (
-                  <Button variant="quiet" size="sm" onClick={() => field.handleChange([])}>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    aria-label={t("keyword.modal.clearSelectionOf", {
+                      label: t("keyword.modal.channels"),
+                    })}
+                    onClick={() => field.handleChange([])}
+                  >
                     {t("keyword.modal.clearSelection")}
                   </Button>
                 )}
@@ -237,7 +244,14 @@ export default function RuleFormModal(props: Props) {
                   {t("keyword.modal.genres")}
                 </span>
                 {selected.length > 0 && (
-                  <Button variant="quiet" size="sm" onClick={() => field.handleChange([])}>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    aria-label={t("keyword.modal.clearSelectionOf", {
+                      label: t("keyword.modal.genres"),
+                    })}
+                    onClick={() => field.handleChange([])}
+                  >
                     {t("keyword.modal.clearSelection")}
                   </Button>
                 )}

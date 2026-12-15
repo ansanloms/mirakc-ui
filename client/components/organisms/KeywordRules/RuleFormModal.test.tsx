@@ -202,10 +202,39 @@ describe("RuleFormModal", () => {
 
   it("チャンネルを選ぶと選択解除が出て、押すと外れる", () => {
     setup({ defaultKeyword: "ニュース" });
-    expect(screen.queryByRole("button", { name: t("keyword.modal.clearSelection") })).toBeNull();
+    const clearChannels = {
+      name: t("keyword.modal.clearSelectionOf", { label: t("keyword.modal.channels") }),
+    };
+    expect(screen.queryByRole("button", clearChannels)).toBeNull();
     fireEvent.click(screen.getByText("BS NHK"));
-    fireEvent.click(screen.getByRole("button", { name: t("keyword.modal.clearSelection") }));
+    fireEvent.click(screen.getByRole("button", clearChannels));
     expect(screen.getByText("ニュース７")).toBeTruthy();
+  });
+
+  it("チャンネルとジャンルの選択解除は欄ごとの名前で引け、押した欄だけが外れる", () => {
+    setup({ defaultKeyword: "ニュース" });
+    const clearChannels = {
+      name: t("keyword.modal.clearSelectionOf", { label: t("keyword.modal.channels") }),
+    };
+    const clearGenres = {
+      name: t("keyword.modal.clearSelectionOf", { label: t("keyword.modal.genres") }),
+    };
+    const channelChip = screen.getByText("BS NHK").closest("button")!;
+    const genreChip = screen.getByText(t("genre.news")).closest("button")!;
+    fireEvent.click(channelChip);
+    fireEvent.click(genreChip);
+    expect(screen.getAllByRole("button", clearChannels)).toHaveLength(1);
+    expect(screen.getAllByRole("button", clearGenres)).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", clearGenres));
+    expect(genreChip.getAttribute("aria-pressed")).toBe("false");
+    expect(channelChip.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", clearGenres)).toBeNull();
+
+    fireEvent.click(genreChip);
+    fireEvent.click(screen.getByRole("button", clearChannels));
+    expect(channelChip.getAttribute("aria-pressed")).toBe("false");
+    expect(genreChip.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("期間を入れるとクリアが出て、押すと両方の日付が空になる", () => {

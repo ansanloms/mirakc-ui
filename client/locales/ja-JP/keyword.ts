@@ -37,6 +37,7 @@ export default {
     periodError: "終了日は開始日より後にしてください",
     clear: "クリア",
     clearSelection: "選択を解除",
+    clearSelectionOf: "{{label}}の選択を解除",
     channels: "チャンネル",
     channelsHint: "未選択の場合はすべてのチャンネル",
     genres: "ジャンル",
