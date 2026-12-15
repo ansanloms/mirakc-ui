@@ -1,13 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
-import { useShowToast } from "../../../hooks/use-toast.ts";
 import { t } from "../../../locales/i18n.ts";
 import { $api } from "../../../lib/api/client.ts";
 import { addKeywordRule, type KeywordRuleInput } from "../../../lib/api/keyword-rules.ts";
-import { buildUpcoming } from "../../../lib/keyword-preview.ts";
 import { parseSearchText } from "../../../lib/program-search.ts";
-import { buildChannelGroups } from "../../../lib/service.ts";
+import { keywordRulesQuery } from "../../../lib/api/queries.ts";
+import { useChannelGroups } from "../../../hooks/use-channel-groups.ts";
+import { useSaveAndClose } from "../../../hooks/use-save-and-close.ts";
+import { useUpcoming } from "../../../hooks/use-upcoming.ts";
 import { useNow } from "../../../hooks/use-now.ts";
 import RuleFormModal from "../../../components/organisms/KeywordRules/RuleFormModal.tsx";
 
@@ -25,35 +24,25 @@ export const Route = createFileRoute("/recordings/keywords/new")({
 function NewKeywordRuleModal() {
   const { keyword } = Route.useSearch();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const show = useShowToast();
 
   const currentEpochMs = useNow(60_000);
   const services = $api.useQuery("get", "/services");
   const channels = $api.useQuery("get", "/channels");
   const programs = $api.useQuery("get", "/programs");
 
-  const channelGroups = useMemo(
-    () => buildChannelGroups(channels.data ?? [], services.data ?? []),
-    [channels.data, services.data],
-  );
+  const channelGroups = useChannelGroups(channels.data, services.data);
 
   const close = () => navigate({ to: "/recordings/keywords" });
 
-  const add = useMutation({
+  // 失敗では閉じず、入力を残す。文言はダイアログの中に出す (isError から決める)。
+  const add = useSaveAndClose({
     mutationFn: (input: KeywordRuleInput) => addKeywordRule(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["keyword-rules"] });
-      show(t("common.toast.added"), "success");
-      close();
-    },
-    // 失敗では閉じず、入力を残す。文言はダイアログの中に出す (isError から決める)。
+    invalidateKey: keywordRulesQuery.queryKey,
+    successMessage: t("common.toast.added"),
+    close,
   });
 
-  const upcoming = useMemo(
-    () => buildUpcoming(programs.data ?? [], services.data ?? [], currentEpochMs),
-    [programs.data, services.data, currentEpochMs],
-  );
+  const upcoming = useUpcoming(programs.data, services.data, currentEpochMs);
 
   return (
     <RuleFormModal
