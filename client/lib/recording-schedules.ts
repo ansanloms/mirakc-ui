@@ -25,6 +25,20 @@ export function mergeFinished(schedules: Schedule[], history: Schedule[] = []): 
   return [...byProgram.values()].sort((a, b) => b.program.startAt - a.program.startAt);
 }
 
+/**
+ * 番組表へ渡す一覧を作る。予約の一覧のうち finished・failed 以外はそのまま、finished・failed は
+ * `mergeFinished` の結果にする。同じ番組 (`program.id`) が今の予約にもあれば、今の予約を優先し、
+ * 履歴由来の finished・failed は除く。
+ */
+export function mergeForProgramTable(schedules: Schedule[], history: Schedule[] = []): Schedule[] {
+  const current = schedules.filter((s) => !FINISHED_STATES.includes(s.state));
+  const currentIds = new Set(current.map((s) => s.program.id));
+  return [
+    ...current,
+    ...mergeFinished(schedules, history).filter((s) => !currentIds.has(s.program.id)),
+  ];
+}
+
 /** 文言を持つ失敗の種類。生成済みの型に無い program-ended を含むため、文字列で扱う。 */
 const FAILED_REASON_TYPES: readonly string[] = [
   "start-recording-failed",

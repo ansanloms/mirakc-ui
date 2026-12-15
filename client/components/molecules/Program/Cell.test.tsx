@@ -41,7 +41,7 @@ describe("ProgramCell", () => {
   });
 
   it("予約はバッジと状態を aria-label に出す", () => {
-    for (const state of ["scheduled", "tracking", "rescheduling"] as const) {
+    for (const state of ["scheduled", "tracking"] as const) {
       const { unmount } = setup({ state });
       const button = screen.getByRole("button");
       expect(screen.getByText(t("program.cell.reserved"))).toBeTruthy();
@@ -59,14 +59,36 @@ describe("ProgramCell", () => {
     expect(button.getAttribute("aria-label")).toContain(t("program.recordingStatus.recording"));
   });
 
-  it("録画済み・失敗・状態なしは印を出さない", () => {
-    for (const state of ["finished", "failed", undefined] as const) {
+  it("再予約中は予約の枠のまま、再予約中のバッジと状態を出す", () => {
+    setup({ state: "rescheduling" });
+    const button = screen.getByRole("button");
+    expect(button.getAttribute("data-mark")).toBe("reserved");
+    expect(screen.queryByText(t("program.cell.reserved"))).toBeNull();
+    expect(screen.getByText(t("program.recordingStatus.rescheduling"))).toBeTruthy();
+    expect(button.getAttribute("aria-label")).toContain(t("program.recordingStatus.rescheduling"));
+    expect(button.getAttribute("title")).toContain(t("program.recordingStatus.rescheduling"));
+  });
+
+  it("録画済み・失敗は枠を付けず、バッジと状態を出す", () => {
+    for (const state of ["finished", "failed"] as const) {
       const { unmount } = setup({ state });
       const button = screen.getByRole("button");
+      const text = t(`program.recordingStatus.${state}`);
       expect(button.getAttribute("data-mark")).toBeNull();
-      expect(button.getAttribute("aria-label")).toBe(`${formatHm(program.startAt)} ニュース７`);
+      expect(screen.getByText(text)).toBeTruthy();
+      expect(button.getAttribute("aria-label")).toBe(
+        `${formatHm(program.startAt)} ニュース７ ${text}`,
+      );
+      expect(button.getAttribute("title")).toBe(button.getAttribute("aria-label"));
       unmount();
     }
+  });
+
+  it("状態なしは印を出さない", () => {
+    setup();
+    const button = screen.getByRole("button");
+    expect(button.getAttribute("data-mark")).toBeNull();
+    expect(button.getAttribute("aria-label")).toBe(`${formatHm(program.startAt)} ニュース７`);
   });
 
   it("終わった番組 (終了 <= 現在) に印を付ける", () => {

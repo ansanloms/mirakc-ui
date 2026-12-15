@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { failedReasonText, mergeFinished } from "./recording-schedules.ts";
+import { failedReasonText, mergeFinished, mergeForProgramTable } from "./recording-schedules.ts";
 import { buildRecordingSchedules } from "./fixtures.ts";
 import { t } from "../locales/i18n.ts";
 
@@ -71,5 +71,37 @@ describe("failedReasonText", () => {
     expect(failedReasonText(undefined)).toBeUndefined();
     expect(failedReasonText(null)).toBeUndefined();
     expect(failedReasonText({ type: "unknown" })).toBeUndefined();
+  });
+});
+
+describe("mergeForProgramTable", () => {
+  const rescheduled = { ...upcoming, program: { ...failed.program } };
+
+  it("今の予約だけなら、finished・failed も含めてそのまま使う", () => {
+    expect(mergeForProgramTable([upcoming, finished]).map((s) => [s.program.id, s.state])).toEqual([
+      [upcoming.program.id, upcoming.state],
+      [finished.program.id, "finished"],
+    ]);
+  });
+
+  it("履歴だけの finished・failed を足す", () => {
+    const result = mergeForProgramTable([upcoming], [failed]);
+    expect(result.map((s) => s.program.id)).toEqual([upcoming.program.id, failed.program.id]);
+  });
+
+  it("同じ番組が今の予約と履歴の両方にあれば、今の予約が残り履歴の failed は消える", () => {
+    const result = mergeForProgramTable([rescheduled], [failed]);
+    expect(result.map((s) => [s.program.id, s.state])).toEqual([
+      [failed.program.id, rescheduled.state],
+    ]);
+  });
+
+  it("予約の一覧の finished と履歴の finished が同じ番組なら 1 つになる", () => {
+    const result = mergeForProgramTable([finished], [finished]);
+    expect(result.map((s) => s.program.id)).toEqual([finished.program.id]);
+  });
+
+  it("履歴が undefined でも動く", () => {
+    expect(mergeForProgramTable([upcoming], undefined)).toEqual([upcoming]);
   });
 });
