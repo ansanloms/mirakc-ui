@@ -1,7 +1,5 @@
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  composes: section from "../../../assets/styles/page.module.css";
 }
 
 /* 節の見出しの下で、Discord・イベントを縦に並べる。 */

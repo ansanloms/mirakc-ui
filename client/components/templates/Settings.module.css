@@ -1,8 +1,7 @@
 @import url("../../assets/styles/media.css");
 
 .page {
-  flex: 1 1 auto;
-  overflow-y: auto;
+  composes: page from "../../assets/styles/page.module.css";
 }
 
 .pageInner {
@@ -37,9 +36,7 @@
 
 /* 読み込み中の節。見出しと骨組みの間は、実際の節と揃える。 */
 .skeletonSection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  composes: section from "../../assets/styles/page.module.css";
 }
 
 .skeletonBody {

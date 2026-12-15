@@ -1,0 +1,44 @@
+@import url("./media.css");
+
+/*
+ * 一覧系の templates (検索・録画・キーワード録画・設定) のページ枠。
+ * 各 templates の `.module.css` が `composes` で取り込む。共有するのは、全ファイルで同じ宣言だけ。
+ * 同じプロパティを各ファイル側にも書かない (出現順に依存させないため)。
+ */
+
+/*
+ * 結果と、その右端に付く番組詳細のパネルを包む。残りの高さを占め、パネルの基準になる。
+ * clip は、右へ滑り出るパネルが枠の外へ広げるスクロール範囲を作らないため。
+ */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+}
+
+.page {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+/* margin は各ファイルが持つ。 */
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 72rem;
+  padding: var(--space-5) var(--space-6);
+
+  @media (--mobile) {
+    padding: var(--space-4);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
