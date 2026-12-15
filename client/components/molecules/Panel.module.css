@@ -1,17 +1,38 @@
 @import url("../../assets/styles/media.css");
 
-/* パネル。親の flex の行の右の列になり、本体はその分だけ縮む。 */
+/*
+ * パネル。親の position: relative の枠に対して右端へ付く。
+ * 開くときは右から滑り込み、閉じるときは data-closing が付いて右へ滑り出る。
+ */
 .panel {
-  flex: none;
-  width: 40rem;
-  min-height: 0;
+  position: absolute;
+  z-index: var(--z-index-panel);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--panel-width);
+  max-width: 100%;
   border-left: 1px solid var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text);
+  box-shadow: var(--shadow-dialog);
   overflow: hidden;
+  transition: translate 0.18s ease;
 
   &:focus {
     outline: none;
+  }
+
+  @starting-style {
+    translate: 100% 0;
+  }
+
+  &[data-closing] {
+    translate: 100% 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 

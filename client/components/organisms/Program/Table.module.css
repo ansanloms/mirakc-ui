@@ -2,10 +2,10 @@
 
 .scroll {
   flex: 1 1 auto;
-  min-width: 0;
   min-height: 0;
   overflow: auto;
   scroll-padding-top: var(--head-height);
+  scroll-padding-right: var(--panel-inset, 0);
   scroll-padding-left: var(--time-col);
   background: var(--color-surface);
 
@@ -25,7 +25,10 @@
 .inner {
   display: flex;
   flex-direction: column;
-  width: calc(var(--time-col) + var(--services) * var(--column-basis));
+
+  /* 右の空きは、パネルが表の右端の列に重なっても、その列をスクロールで出せるようにする (--panel-inset はパネルを包む枠が決める)。
+   * 幅は transition させない。遷移させると、開いた直後の scrollIntoView が、まだ伸びていない幅に丸められて選んだセルまで寄らない。 */
+  width: calc(var(--time-col) + var(--services) * var(--column-basis) + var(--panel-inset, 0rem));
   min-width: 100%;
 }
 

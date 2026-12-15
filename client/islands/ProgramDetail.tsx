@@ -22,7 +22,7 @@ type Props = {
 };
 
 /**
- * 番組詳細。番組表・検索・録画の一覧が、本体と同じ枠の中に並べて置く。programId から番組を引き、
+ * 番組詳細。番組表・検索・録画の一覧が、本体と同じ枠の中に重ねて置く。programId から番組を引き、
  * 録画予約の追加と取り消しを行う。番組表に無い番組 (放送が終わった等) は、予約が持つ番組、次に fallbackPrograms で出す。
  */
 export default function ProgramDetail({ programId, onClose, fallbackPrograms }: Props) {
@@ -34,7 +34,10 @@ export default function ProgramDetail({ programId, onClose, fallbackPrograms }: 
   // 放送状態 (未開始/放送中/終了) を分単位で追従させる。
   const currentDate = zonedFromEpochMs(useNow(60_000));
 
-  const { services, programs, recordingSchedules } = useProgramQueries();
+  // 開いていない間は取得しない (録画の画面は、番組表の取得を持たない)。
+  const { services, programs, recordingSchedules } = useProgramQueries({
+    enabled: programId !== undefined,
+  });
   const addRecordingSchedule = $api.useMutation("post", "/recording/schedules");
   const removeRecordingSchedule = $api.useMutation("delete", "/recording/schedules/{program_id}");
 

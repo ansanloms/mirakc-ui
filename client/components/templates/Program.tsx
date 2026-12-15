@@ -64,13 +64,13 @@ type Props = {
   /** 開いている番組の id (URL の ?program=)。そのセルが見える位置へ、番組ごとに 1 回だけ寄せる。 */
   selectedProgramId?: number;
 
-  /** 詳細のパネル用のスロット。表と同じ枠の、右の列に入る。 */
+  /** 詳細のパネル用のスロット。表と同じ枠に入り、右端に重なる。 */
   children?: ReactNode;
 };
 
 /**
  * 番組表ページ。ツールバー・凡例・グリッドを束ねる。詳細のパネルは
- * route が描画し、`children` として表の右に並ぶ。
+ * route が描画し、`children` として表の右端に重なる。
  */
 export default function Program(props: Props) {
   const channelType = props.channelType;

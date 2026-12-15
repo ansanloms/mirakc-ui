@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import Panel from "./Panel.tsx";
 import { t } from "../../locales/i18n.ts";
 
@@ -39,6 +39,14 @@ describe("Panel (パネル)", () => {
     expect(screen.getByText("頭")).toBeTruthy();
     expect(screen.getByText("本体")).toBeTruthy();
     expect(container.querySelector("dialog")).toBeNull();
+  });
+
+  it("aside には data-panel が付き、dialog には付かない", () => {
+    const aside = setup();
+    expect(aside.container.querySelector("aside")?.hasAttribute("data-panel")).toBe(true);
+    aside.unmount();
+    const sheet = setup({ modal: true });
+    expect(sheet.container.querySelector("[data-panel]")).toBeNull();
   });
 
   it("open=false では描かない", () => {
@@ -239,5 +247,131 @@ describe("Panel (シート)", () => {
     const { container, rerender, props } = setup({ modal: true });
     rerender(<Panel {...props} open={false} />);
     expect(container.querySelector("dialog")?.open).toBe(false);
+  });
+});
+
+describe("Panel (閉じる動き)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const withMotion = { skipMotion: () => false };
+
+  it("閉じると data-closing が付いて残り、inert になる", () => {
+    const { container, rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} />);
+    const aside = container.querySelector("aside");
+    expect(aside?.hasAttribute("data-closing")).toBe(true);
+    expect(aside?.hasAttribute("inert")).toBe(true);
+  });
+
+  it("終わりのイベントで外れる", () => {
+    const { container, rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} />);
+    fireEvent.transitionEnd(container.querySelector("aside") as Element);
+    expect(container.querySelector("aside")).toBeNull();
+  });
+
+  it("中の要素の終わりのイベントでは外れない", () => {
+    const { container, rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} />);
+    fireEvent.transitionEnd(screen.getByText("本体"));
+    expect(container.querySelector("aside")).not.toBeNull();
+  });
+
+  it("イベントが届かなくてもタイマーで外れる", () => {
+    vi.useFakeTimers();
+    const { container, rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} />);
+    expect(container.querySelector("aside")).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(container.querySelector("aside")).toBeNull();
+  });
+
+  it("閉じる途中で開き直すと data-closing が外れて残る", () => {
+    vi.useFakeTimers();
+    const { container, rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} />);
+    rerender(<Panel {...props} open={true} />);
+    const aside = container.querySelector("aside");
+    expect(aside?.hasAttribute("data-closing")).toBe(false);
+    expect(aside?.hasAttribute("inert")).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(container.querySelector("aside")).not.toBeNull();
+  });
+
+  it("閉じ始めの時点でフォーカスを元の要素へ戻す", () => {
+    const trigger = focusTrigger();
+    const { rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} />);
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
+
+  it("focusKey が変わるだけでは data-closing を付けない", () => {
+    const { container, rerender, props } = setup({ ...withMotion, focusKey: 1 });
+    rerender(<Panel {...props} focusKey={2} />);
+    expect(container.querySelector("aside")?.hasAttribute("data-closing")).toBe(false);
+  });
+
+  it("閉じる動きの間は、親が中身を空にしても最後の中身が残り、外れた後は無い", () => {
+    const { container, rerender, props } = setup(withMotion);
+    rerender(<Panel {...props} open={false} header={undefined} children={undefined} />);
+    expect(screen.getByText("頭")).toBeTruthy();
+    expect(screen.getByText("本体")).toBeTruthy();
+    fireEvent.transitionEnd(container.querySelector("aside") as Element);
+    expect(container.querySelector("aside")).toBeNull();
+    expect(screen.queryByText("本体")).toBeNull();
+  });
+
+  it("開いたまま中身が切り替わると新しい中身を出し、閉じる間はその中身が残る", () => {
+    const { rerender, props } = setup({ ...withMotion, focusKey: 1 });
+    rerender(<Panel {...props} focusKey={2} header={<span>頭2</span>} children={<p>本体2</p>} />);
+    expect(screen.queryByText("本体")).toBeNull();
+    expect(screen.getByText("本体2")).toBeTruthy();
+    rerender(
+      <Panel
+        {...props}
+        open={false}
+        focusKey={undefined}
+        header={undefined}
+        children={undefined}
+      />,
+    );
+    expect(screen.getByText("頭2")).toBeTruthy();
+    expect(screen.getByText("本体2")).toBeTruthy();
+  });
+
+  it("StrictMode でも、閉じる動きの間は最後の中身が残る", () => {
+    const props = {
+      open: true,
+      onClose: vi.fn(),
+      label: "詳細",
+      modal: false,
+      header: <span>頭</span>,
+      children: <p>本体</p>,
+      skipMotion: () => false,
+    };
+    const { rerender } = render(
+      <StrictMode>
+        <Panel {...props} />
+      </StrictMode>,
+    );
+    rerender(
+      <StrictMode>
+        <Panel {...props} open={false} header={undefined} children={undefined} />
+      </StrictMode>,
+    );
+    expect(screen.getByText("本体")).toBeTruthy();
+  });
+
+  it("動かさない判定のときは、閉じると即座に外れる", () => {
+    const { container, rerender, props } = setup({ skipMotion: () => true });
+    rerender(<Panel {...props} open={false} />);
+    expect(container.querySelector("aside")).toBeNull();
   });
 });

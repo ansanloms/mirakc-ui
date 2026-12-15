@@ -273,6 +273,9 @@
   --color-genre-other-fill: light-dark(oklch(95.5% 0.005 260deg), oklch(30% 0.008 260deg));
   --color-genre-other-ink: light-dark(oklch(32% 0.02 260deg), oklch(93% 0.01 260deg));
 
+  /* 番組詳細のパネルの幅 (パネル本体と、本体の側が空ける幅で共有する) */
+  --panel-width: 40rem;
+
   /* ============================================================
      z-index レイヤー。全 z-index をここで一元管理する。
      注意: z-index は「同一スタッキングコンテキスト内」でのみ比較される。
@@ -284,6 +287,7 @@
   --z-index-grid-time: 20; /* 番組表 時刻列 (sticky left) */
   --z-index-grid-header: 30; /* 番組表 サービス見出し (sticky top) */
   --z-index-grid-corner: 40; /* 番組表 左上角 (sticky top-left) */
+  --z-index-panel: 50; /* 番組詳細のパネル (表の sticky の最大 40 より上、ツールバーより下) */
   --z-index-toolbar: 60; /* 番組表ツールバー */
   --z-index-dropdown: 80; /* 日付ピッカー等のポップアウト */
 
