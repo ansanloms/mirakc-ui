@@ -91,3 +91,42 @@ test("duplicateAssignments: 重複した (取得元, ID) の割り当てをす�
   assert.deepEqual(duplicateAssignments([a, b, { ...a }, c, { ...a }]), [a, { ...a }, { ...a }]);
   assert.deepEqual(duplicateAssignments([]), []);
 });
+
+test("liveCommentMappingInputSchema: assignments / enabled は省略可で既定値になる", () => {
+  const result = v.safeParse(liveCommentMappingInputSchema, { channel: "BS15_0" });
+  assert.ok(result.success);
+  assert.deepEqual(result.output, { channel: "BS15_0", assignments: [], enabled: true });
+});
+
+test("liveCommentMappingInputSchema: enabled を保持する", () => {
+  const result = v.safeParse(liveCommentMappingInputSchema, {
+    channel: "27",
+    assignments: [{ source: "nx-jikkyo", channelId: "jk1" }],
+    enabled: false,
+  });
+  assert.ok(result.success);
+  assert.equal(result.output.enabled, false);
+});
+
+test("liveCommentMappingInputSchema: channel は必須", () => {
+  assert.ok(!v.safeParse(liveCommentMappingInputSchema, {}).success);
+  assert.ok(!v.safeParse(liveCommentMappingInputSchema, { channel: "" }).success);
+});
+
+test("liveCommentMappingInputSchema: nicolive に jk 形式の ID は不可", () => {
+  assert.ok(
+    !v.safeParse(liveCommentMappingInputSchema, {
+      channel: "27",
+      assignments: [{ source: "nicolive", channelId: "jk1" }],
+    }).success,
+  );
+});
+
+test("liveCommentMappingInputSchema: 未知の取得元は不可 (enum 検証)", () => {
+  assert.ok(
+    !v.safeParse(liveCommentMappingInputSchema, {
+      channel: "27",
+      assignments: [{ source: "unknown", channelId: "ch1" }],
+    }).success,
+  );
+});

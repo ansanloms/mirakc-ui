@@ -16,7 +16,6 @@
  *   - nx-jikkyo : 実況チャンネル番号 "jk1"
  */
 import * as v from "valibot";
-import { issueMessage } from "./schemas/common.ts";
 import {
   duplicateAssignments,
   isValidChannelId,
@@ -48,20 +47,4 @@ export type LiveCommentMappingInput = v.InferOutput<typeof liveCommentMappingInp
  */
 export function isLiveCommentMapping(value: unknown): value is LiveCommentMapping {
   return v.is(storedLiveCommentMappingSchema, value);
-}
-
-export type ParseResult =
-  | { ok: true; input: LiveCommentMappingInput }
-  | { ok: false; error: string };
-
-/**
- * API 入力を入力スキーマ (schemas/live-comment-settings.ts) で検証する。channel と
- * 割り当ての ID は trim 済みになる。
- */
-export function parseLiveCommentMappingInput(value: unknown): ParseResult {
-  const parsed = v.safeParse(liveCommentMappingInputSchema, value);
-  if (!parsed.success) {
-    return { ok: false, error: issueMessage(parsed.issues) };
-  }
-  return { ok: true, input: parsed.output };
 }

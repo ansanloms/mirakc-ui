@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  isKeywordRule,
-  type KeywordRule,
-  matchesKeywordRule,
-  parseKeywordRuleInput,
-} from "./keyword-rules.ts";
+import { isKeywordRule, type KeywordRule, matchesKeywordRule } from "./keyword-rules.ts";
 
 function rule(overrides: Partial<KeywordRule> = {}): KeywordRule {
   return {
@@ -98,76 +93,6 @@ test("matchesKeywordRule: genres 空は全ジャンル、指定時は lv1 の交
   assert.deepStrictEqual(matchesKeywordRule(rule({ genres: [0] }), target({ genres: [] })), false);
 });
 
-test("parseKeywordRuleInput: 正常系は trim と既定値を適用する", () => {
-  const result = parseKeywordRuleInput({ keyword: "  サッカー  " });
-  assert.deepStrictEqual(result, {
-    ok: true,
-    input: {
-      keyword: "サッカー",
-      from: undefined,
-      to: undefined,
-      channels: [],
-      genres: [],
-      enabled: true,
-    },
-  });
-});
-
-test("parseKeywordRuleInput: 全項目指定", () => {
-  const result = parseKeywordRuleInput({
-    keyword: "ドラマ",
-    from: "2026-01-01T00:00:00+09:00",
-    to: "2026-01-31T23:59:59+09:00",
-    channels: ["27", "25"],
-    genres: [3, 7],
-    enabled: false,
-  });
-  assert.deepStrictEqual(result.ok, true);
-  if (result.ok) {
-    assert.deepStrictEqual(result.input.from, "2026-01-01T00:00:00+09:00");
-    assert.deepStrictEqual(result.input.to, "2026-01-31T23:59:59+09:00");
-    assert.deepStrictEqual(result.input.channels, ["27", "25"]);
-    assert.deepStrictEqual(result.input.genres, [3, 7]);
-    assert.deepStrictEqual(result.input.enabled, false);
-  }
-});
-
-test("parseKeywordRuleInput: 不正値は ok:false", () => {
-  const invalid: unknown[] = [
-    null,
-    {},
-    { keyword: "" },
-    { keyword: "   " },
-    { keyword: 1 },
-    { keyword: "x", from: "2026/01/01" },
-    { keyword: "x", to: "abc" },
-    // オフセット無し (RFC 3339 でない) は不正。
-    { keyword: "x", from: "2026-01-01" },
-    // 開始 > 終了 (同日は許容)。
-    {
-      keyword: "x",
-      from: "2026-01-02T00:00:00+09:00",
-      to: "2026-01-01T23:59:59+09:00",
-    },
-    // channels は文字列配列。数値要素は不正。
-    { keyword: "x", channels: [1] },
-    { keyword: "x", channels: "x" },
-    { keyword: "x", genres: [16] },
-    { keyword: "x", genres: [-1] },
-    { keyword: "x", enabled: "yes" },
-  ];
-  for (const value of invalid) {
-    assert.deepStrictEqual(parseKeywordRuleInput(value).ok, false, JSON.stringify(value));
-  }
-
-  const sameDay = parseKeywordRuleInput({
-    keyword: "x",
-    from: "2026-01-01T00:00:00+09:00",
-    to: "2026-01-01T23:59:59+09:00",
-  });
-  assert.deepStrictEqual(sameDay.ok, true);
-});
-
 test("isKeywordRule: 正当な保存値を受け入れる", () => {
   assert.deepStrictEqual(isKeywordRule(rule()), true);
   assert.deepStrictEqual(
@@ -241,16 +166,6 @@ test("isKeywordRule: スキーマを通っても Temporal で解釈できない 
   for (const value of ["2026-02-30T00:00:00Z", "2026-01-01 00:00:00 +09:00"]) {
     assert.deepStrictEqual(isKeywordRule({ ...rule(), from: value }), false, `from: ${value}`);
     assert.deepStrictEqual(isKeywordRule({ ...rule(), to: value }), false, `to: ${value}`);
-  }
-});
-
-test("parseKeywordRuleInput: date-time の構造検証は同じ受理範囲", () => {
-  // 受理側は後段の Temporal 検証を通る値だけで確かめる (構造検証を通ったことが目的)。
-  for (const from of ["2026-01-01T00:00:00Z", "2026-01-01T00:00:00.123+09:00"]) {
-    assert.deepStrictEqual(parseKeywordRuleInput({ keyword: "x", from }).ok, true, from);
-  }
-  for (const from of REJECTED_DATE_TIMES) {
-    assert.deepStrictEqual(parseKeywordRuleInput({ keyword: "x", from }).ok, false, from);
   }
 });
 

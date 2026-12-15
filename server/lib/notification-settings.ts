@@ -7,12 +7,10 @@
  * server/store/notification-settings.ts (SQLite) が担う。
  */
 import * as v from "valibot";
-import { issueMessage } from "./schemas/common.ts";
 import {
   isValidDiscordWebhookUrl,
   NOTIFICATION_EVENT_KEYS,
   notificationSettingsSchema,
-  requestPutNotificationSettingsSchema,
 } from "./schemas/notification-settings.ts";
 
 export { isValidDiscordWebhookUrl, NOTIFICATION_EVENT_KEYS };
@@ -76,18 +74,4 @@ export function hasEnabledDestination(
   key: NotificationEventKey,
 ): boolean {
   return settings[key] && isValidDiscordWebhookUrl(settings.discordWebhookUrl);
-}
-
-export type ParseResult = { ok: true; input: NotificationSettings } | { ok: false; error: string };
-
-/**
- * API 入力を入力スキーマ (schemas/notification-settings.ts) で検証する。URL は trim 済みで、
- * トグルは未指定なら false。
- */
-export function parseNotificationSettingsInput(value: unknown): ParseResult {
-  const parsed = v.safeParse(requestPutNotificationSettingsSchema, value);
-  if (!parsed.success) {
-    return { ok: false, error: issueMessage(parsed.issues) };
-  }
-  return { ok: true, input: parsed.output };
 }

@@ -6,7 +6,6 @@ import {
   isValidDiscordWebhookUrl,
   normalizeNotificationSettings,
   type NotificationSettings,
-  parseNotificationSettingsInput,
 } from "./notification-settings.ts";
 
 test("normalize: 新形状はそのまま通す", () => {
@@ -73,65 +72,7 @@ test("normalize: 不正な形は null", () => {
   assert.deepStrictEqual(normalizeNotificationSettings({ discordWebhookUrl: 1 }), null);
 });
 
-test("parse: 正常系は trim と既定値 (未指定トグル false) を適用する", () => {
-  const result = parseNotificationSettingsInput({
-    discordWebhookUrl: " https://discord.com/api/webhooks/123/abc ",
-    onStart: true,
-    onEnd: false,
-  });
-  assert.deepStrictEqual(result, {
-    ok: true,
-    input: {
-      discordWebhookUrl: "https://discord.com/api/webhooks/123/abc",
-      onSchedule: false,
-      onStart: true,
-      onEnd: false,
-      onFail: false,
-      onRemove: false,
-    },
-  });
-});
-
-test("parse: 全イベント OFF なら discordWebhookUrl 空でも保存できる", () => {
-  const result = parseNotificationSettingsInput({
-    discordWebhookUrl: "",
-    onSchedule: false,
-    onStart: false,
-    onEnd: false,
-    onFail: false,
-    onRemove: false,
-  });
-  assert.deepStrictEqual(result.ok, true);
-});
-
-test("parse: いずれかのイベントが有効なら discordWebhookUrl 必須", () => {
-  for (const key of ["onSchedule", "onStart", "onEnd", "onFail", "onRemove"]) {
-    const result = parseNotificationSettingsInput({ discordWebhookUrl: "", [key]: true });
-    assert.deepStrictEqual(
-      result,
-      { ok: false, error: "discordWebhookUrl: is required when notification is enabled" },
-      key,
-    );
-  }
-});
-
-test("parse: url/token を含む入力は検証エラー", () => {
-  assert.deepStrictEqual(
-    parseNotificationSettingsInput({ url: "https://example.com/x", token: "" }).ok,
-    false,
-  );
-  assert.deepStrictEqual(
-    parseNotificationSettingsInput({ discordWebhookUrl: "", token: "tk" }).ok,
-    false,
-  );
-});
-
-test("parse: 不正な型は ok:false", () => {
-  const invalid: unknown[] = [null, { discordWebhookUrl: 1 }, { onStart: "yes" }, { onFail: 1 }];
-  for (const value of invalid) {
-    assert.deepStrictEqual(parseNotificationSettingsInput(value).ok, false, JSON.stringify(value));
-  }
-
+test("DEFAULT_NOTIFICATION_SETTINGS: 既定値", () => {
   assert.deepStrictEqual(DEFAULT_NOTIFICATION_SETTINGS.onSchedule, false);
   assert.deepStrictEqual(DEFAULT_NOTIFICATION_SETTINGS.discordWebhookUrl, "");
 });
@@ -167,14 +108,6 @@ test("isValidDiscordWebhookUrl: discord(app).com の webhook 形式のみ true",
     isValidDiscordWebhookUrl("https://discord.com/api/webhooks/abc/tok"),
     false,
   );
-});
-
-test("parse: discordWebhookUrl が非空なら形式を検証する", () => {
-  const result = parseNotificationSettingsInput({
-    discordWebhookUrl: "https://example.com/not-a-webhook",
-    onStart: false,
-  });
-  assert.deepStrictEqual(result.ok, false);
 });
 
 test("hasEnabledDestination: トグル ON かつ妥当な Discord Webhook URL で true", () => {
