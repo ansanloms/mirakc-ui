@@ -19,7 +19,7 @@ html {
 
 body {
   font: var(--font-size-body) var(--font-family-default);
-  line-height: 1.6;
+  line-height: var(--line-height-body);
   color: var(--color-text);
   background-color: var(--color-bg);
   -webkit-font-smoothing: antialiased;

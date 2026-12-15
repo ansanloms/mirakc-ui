@@ -3,10 +3,8 @@
 :root {
   /* font family */
   --font-family-default:
-    "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic", "Meiryo", sans-serif;
-  --font-family-mono:
-    ui-monospace, monospace, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic",
-    "Meiryo", sans-serif;
+    system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-family-mono: var(--font-family-default);
 
   /* font size (1rem = 10px) */
   --font-size-caption: 1.2rem; /* 12px */
@@ -16,7 +14,7 @@
 
   /* line height */
   --line-height-caption: 1.6rem;
-  --line-height-body: 2.4rem;
+  --line-height-body: 2rem;
   --line-height-title: 2.8rem;
 
   /* space (4px grid) */
