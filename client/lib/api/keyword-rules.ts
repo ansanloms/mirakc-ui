@@ -8,7 +8,7 @@
  * は省略できる。
  */
 import type { InferRequestType, InferResponseType } from "hono/client";
-import { internalApi } from "./internal.ts";
+import { ensureOk, internalApi } from "./internal.ts";
 
 type Api = ReturnType<typeof internalApi>["keyword-rules"];
 
@@ -17,18 +17,9 @@ export type KeywordRule = InferResponseType<Api["$get"], 200>[number];
 /** 既定値つきのキー (channels / genres / enabled) は省略できる。 */
 export type KeywordRuleInput = InferRequestType<Api["$post"]>["json"];
 
-// 成功 (ok: true) の応答だけに型を絞る。失敗は throw。
-async function ensureOk<R extends Response>(res: R): Promise<Extract<R, { ok: true }>> {
-  if (!res.ok) {
-    await res.body?.cancel();
-    throw new Error(`keyword-rules api failed: ${res.status}`);
-  }
-  return res as Extract<R, { ok: true }>;
-}
-
 /** ルール一覧を取得する。 */
 export async function fetchKeywordRules(fetchFn?: typeof fetch): Promise<KeywordRule[]> {
-  const res = await ensureOk(await internalApi(fetchFn)["keyword-rules"].$get());
+  const res = await ensureOk(await internalApi(fetchFn)["keyword-rules"].$get(), "keyword-rules");
   return await res.json();
 }
 
@@ -37,7 +28,10 @@ export async function addKeywordRule(
   input: KeywordRuleInput,
   fetchFn?: typeof fetch,
 ): Promise<KeywordRule> {
-  const res = await ensureOk(await internalApi(fetchFn)["keyword-rules"].$post({ json: input }));
+  const res = await ensureOk(
+    await internalApi(fetchFn)["keyword-rules"].$post({ json: input }),
+    "keyword-rules",
+  );
   return await res.json();
 }
 
@@ -52,6 +46,7 @@ export async function updateKeywordRule(
       param: { id: encodeURIComponent(id) },
       json: input,
     }),
+    "keyword-rules",
   );
   return await res.json();
 }
@@ -62,6 +57,7 @@ export async function removeKeywordRule(id: string, fetchFn?: typeof fetch): Pro
     await internalApi(fetchFn)["keyword-rules"][":id"].$delete({
       param: { id: encodeURIComponent(id) },
     }),
+    "keyword-rules",
   );
   await res.body?.cancel();
 }
