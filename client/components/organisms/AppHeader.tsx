@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import { Link } from "@tanstack/react-router";
 import { t } from "../../locales/i18n.ts";
 import Icon from "../atoms/Icon.tsx";
+import { iconButtonClassName } from "../atoms/iconButtonClassName.ts";
 import SearchField from "../molecules/SearchField.tsx";
 import { type AppCurrent, appNavItems } from "./app-nav.ts";
 import styles from "./AppHeader.module.css";
@@ -86,7 +87,7 @@ export default function AppHeader(props: Props) {
         ))}
       <Link
         to="/settings"
-        className={styles.settings}
+        className={iconButtonClassName({ className: styles.settings })}
         aria-label={t("nav.settings")}
         aria-current={props.current === "settings" ? "page" : undefined}
       >

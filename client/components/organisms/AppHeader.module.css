@@ -170,29 +170,14 @@
   }
 }
 
-/* IconButton の plain と同じ寸法。 */
+/*
+ * IconButton の plain の見た目に、選択中の見た目だけを足す。hover 付きの規則の `:not(:disabled)` は、
+ * IconButton の `.button:hover:not(:disabled)` より詳細度を上げ、hover 中も選択中の色を保つためのもの。
+ */
 .settings {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: var(--control-height);
-  height: var(--control-height);
-  border-radius: var(--radius-2);
-  color: var(--color-text-dim);
-  transition:
-    background-color var(--duration-fast),
-    color var(--duration-fast);
-
-  &:hover {
-    background-color: var(--color-surface-2);
-  }
-
-  &[aria-current="page"] {
+  &[aria-current="page"],
+  &[aria-current="page"]:hover:not(:disabled) {
     background-color: var(--color-accent-soft);
     color: var(--color-accent-ink);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
   }
 }

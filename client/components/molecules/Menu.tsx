@@ -3,14 +3,14 @@ import type { FocusEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObj
 import Icon from "../atoms/Icon.tsx";
 import styles from "./Menu.module.css";
 
-export type MenuOption = {
+type MenuOption = {
   value: string;
   label: ReactNode;
   /** 行の右に出す補足の文字。 */
   caption?: ReactNode;
 };
 
-export type MenuGroup = {
+type MenuGroup = {
   /** 節の見出しと `aria-label`。 */
   label: string;
   options: MenuOption[];
@@ -44,7 +44,7 @@ export type MenuSingleProps = {
   groups?: never;
 };
 
-export type MenuGroupedProps = {
+type MenuGroupedProps = {
   /** 節に分けて並べる。選んだらその節の `onSelect` を呼んで閉じる。 */
   groups: MenuGroup[];
   options?: never;
