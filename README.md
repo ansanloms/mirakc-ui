@@ -23,8 +23,8 @@ all from your browser.
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/detail.png" alt="Program details and recording reservation" width="100%"><br>
-      <sub>Program details &amp; recording reservation</sub>
+      <img src="docs/screenshots/detail.png" alt="Program details panel and recording reservation" width="100%"><br>
+      <sub>Program details panel &amp; recording reservation</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/watch.png" alt="Live viewing" width="100%"><br>
