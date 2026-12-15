@@ -29,7 +29,20 @@ function buildChannels(services: Service[], programs: Program[], now: number): C
           p.startAt <= now &&
           now < p.startAt + p.duration,
       );
-      return { service, program, progress: program ? programProgress(program, now) : 0 };
+      const nextProgram = program
+        ? programs.find(
+            (p) =>
+              p.networkId === service.networkId &&
+              p.serviceId === service.serviceId &&
+              p.startAt === program.startAt + program.duration,
+          )
+        : undefined;
+      return {
+        service,
+        program,
+        nextProgram,
+        progress: program ? programProgress(program, now) : 0,
+      };
     });
 }
 

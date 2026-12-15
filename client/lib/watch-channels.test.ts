@@ -84,4 +84,28 @@ describe("airingChannels", () => {
   it("放送経過割合を付ける", () => {
     expect(airingChannels([main], programs, "GR", 1500)[0].progress).toBe(0.5);
   });
+
+  it("同じ局で今の番組の後に始まる、名前のある番組のうち最初のものを nextProgram に付ける", () => {
+    const list = [
+      program({ id: 10, startAt: 1000, duration: 1000 }),
+      program({ id: 12, startAt: 3000, duration: 1000, name: "後" }),
+      program({ id: 11, startAt: 2000, duration: 1000, name: "次" }),
+      program({ id: 13, startAt: 2000, duration: 500, name: undefined }),
+      program({ id: 14, startAt: 2000, duration: 500, serviceId: 1025, name: "別の局" }),
+    ];
+    expect(airingChannels([main], list, "GR", 1500)[0].nextProgram?.id).toBe(11);
+  });
+
+  it("今の番組が終わる前に始まる番組は nextProgram にしない", () => {
+    const list = [program({ id: 10 }), program({ id: 11, startAt: 1500, name: "重なり" })];
+    expect(airingChannels([main], list, "GR", 1500)[0].nextProgram).toBeUndefined();
+  });
+
+  it("次の番組が無ければ nextProgram は付かない", () => {
+    expect(airingChannels([main], programs, "GR", 1500)[0].nextProgram).toBeUndefined();
+  });
+
+  it("番組がまだ無い (undefined) 間は nextProgram を付けない", () => {
+    expect(airingChannels([main], undefined, "GR", 1500)[0].nextProgram).toBeUndefined();
+  });
 });

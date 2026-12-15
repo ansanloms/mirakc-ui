@@ -10,6 +10,7 @@ const channels: ChannelEntry[] = [
   {
     service: sampleServices[0],
     program: samplePrograms[0],
+    nextProgram: samplePrograms[1],
     progress: 0.4,
   },
   {
@@ -24,6 +25,20 @@ const channels: ChannelEntry[] = [
 ];
 
 describe("SelectTab", () => {
+  it("次の番組を行へ渡す", () => {
+    render(
+      <SelectTab
+        channelType="GR"
+        onChangeChannelType={() => {}}
+        channels={channels}
+        onSelect={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText(t("watch.select.next", { title: samplePrograms[1].name! })),
+    ).toBeTruthy();
+  });
+
   it("channel type タブ (地上波/BS/CS/スカパー！) を描画する", () => {
     render(
       <SelectTab

@@ -12,6 +12,7 @@ const meta = {
   args: {
     service,
     program,
+    nextProgram: samplePrograms[2],
     progress: 0.4,
     active: false,
     onSelect: () => {},
@@ -33,14 +34,26 @@ export const Default: Story = {};
 
 export const Active: Story = { args: { active: true } };
 
+/** 次の番組が無い局。「次:」の行は出ない。 */
+export const NoNext: Story = { args: { nextProgram: undefined } };
+
 /** 番組情報が無い局。棒は出ない。 */
-export const NoProgram: Story = { args: { program: undefined, progress: 0 } };
+export const NoProgram: Story = {
+  args: { program: undefined, nextProgram: undefined, progress: 0 },
+};
+
+/** ジャンルの無い番組。時刻だけが出る。 */
+export const NoGenre: Story = { args: { program: { ...program, genres: undefined } } };
 
 export const LongTitle: Story = {
   args: {
     program: {
       ...program,
       name: "とても長い番組名が一行に収まらないときは末尾を省略して見せる特別編成スペシャル",
+    },
+    nextProgram: {
+      ...samplePrograms[2],
+      name: "とても長い次の番組名が一行に収まらないときは末尾を省略して見せる特別編成スペシャル",
     },
   },
 };

@@ -51,6 +51,15 @@
   white-space: nowrap;
 }
 
+.meta,
+.next {
+  overflow: hidden;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .none {
   font-weight: 400;
   color: var(--color-text-dim);

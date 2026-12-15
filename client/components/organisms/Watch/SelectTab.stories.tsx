@@ -8,6 +8,7 @@ const channels: ChannelEntry[] = sampleServices
   .map((service) => ({
     service,
     program: samplePrograms.find((p) => p.id === service.id * 10 + 1),
+    nextProgram: samplePrograms.find((p) => p.id === service.id * 10 + 2),
     progress: 0.45,
   }));
 

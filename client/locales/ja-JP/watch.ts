@@ -14,6 +14,10 @@ export default {
     description: "mirakc のチャンネル設定に{{channelType}}が入っていません。",
   },
 
+  select: {
+    next: "次: {{title}}",
+  },
+
   tab: {
     select: "チャンネル",
     live: "実況",
