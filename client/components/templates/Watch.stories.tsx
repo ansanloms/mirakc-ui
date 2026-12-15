@@ -95,6 +95,11 @@ type Story = StoryObj<typeof meta>;
 /** canvas: Watch */
 export const Default: Story = {};
 
+/** 局の一覧を取得中。canvas: WatchLoading */
+export const Loading: Story = {
+  args: { loading: true, service: undefined, program: undefined, channels: [] },
+};
+
 /** canvas: WatchLive */
 export const Live: Story = { args: { tab: "live" } };
 

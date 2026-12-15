@@ -5,8 +5,6 @@ import { useLiveComments } from "../hooks/use-live-comments.ts";
 import { useNow } from "../hooks/use-now.ts";
 import { type ChannelType, DEFAULT_CHANNEL_TYPE } from "../lib/service.ts";
 import { airingChannels, findAiring } from "../lib/watch-channels.ts";
-import { t } from "../locales/i18n.ts";
-import LoadingTemplate from "../components/templates/Loading.tsx";
 import WatchTemplate from "../components/templates/Watch.tsx";
 import type { ChannelEntry } from "../components/organisms/Watch/SelectTab.tsx";
 import type { TabId } from "../components/organisms/Watch/TabPanel.tsx";
@@ -66,10 +64,6 @@ export default function Watch(props: Props) {
 
   const live = useLiveComments(selectedService?.id);
 
-  if (services.isPending) {
-    return <LoadingTemplate label={t("watch.loading")} />;
-  }
-
   // A 方式 (#11): mirakc-ui 内部の transcode API を叩く。audioTrack / quality は
   // URL クエリでサーバへ渡され、値変化のたびに streamUrl が変わって Player の
   // effect が再 init する。
@@ -83,6 +77,7 @@ export default function Watch(props: Props) {
 
   return (
     <WatchTemplate
+      loading={services.isPending}
       streamUrl={streamUrl}
       audioTrackIndex={props.audioTrackIndex}
       onAudioTrackChange={props.onAudioTrackChange}
