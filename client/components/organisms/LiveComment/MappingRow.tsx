@@ -54,9 +54,9 @@ function mappingCaption(mapping: LiveCommentMapping): string {
 /**
  * 実況コメント割り当ての行。有効/停止スイッチ・チャンネル (バッジ + 名前)・
  * 取得元ごとの実況チャンネル ID の補足文・編集・削除 (確認は template のダイアログ) を持つ。
- * RuleCard (キーワード録画) と同じ構成。
+ * RuleRow (キーワード録画) と同じ構成。
  */
-export default function MappingCard(props: Props) {
+export default function MappingRow(props: Props) {
   const mapping = props.mapping;
   const service = props.channel?.services[0];
   const channelName = props.channel?.name ?? mapping.channel;
@@ -73,7 +73,7 @@ export default function MappingCard(props: Props) {
             disabled={props.disabled}
             onToggle={props.onToggle}
           />
-          {service && <ChannelBadge service={service} size="xs" />}
+          {service && <ChannelBadge service={service} size="sm" />}
         </>
       }
       title={channelName}

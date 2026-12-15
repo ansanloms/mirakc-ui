@@ -39,7 +39,7 @@ export default function ChannelRow(props: Props) {
       onClick={props.onSelect}
     >
       <span className={styles.head}>
-        <ChannelBadge service={props.service} size="xs" />
+        <ChannelBadge service={props.service} size="sm" />
         <span className={styles.service}>{props.service.name}</span>
       </span>
       <span className={styles.info}>

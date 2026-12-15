@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import RuleCard from "./RuleCard.tsx";
+import RuleRow from "./RuleRow.tsx";
 import type { KeywordRule } from "../../../lib/api/keyword-rules.ts";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
@@ -17,7 +17,7 @@ function ruleOf(overrides: Partial<KeywordRule> = {}): KeywordRule {
   };
 }
 
-function setup(override: Partial<Parameters<typeof RuleCard>[0]> = {}) {
+function setup(override: Partial<Parameters<typeof RuleRow>[0]> = {}) {
   const props = {
     rule: ruleOf(),
     channels: sampleChannelGroups,
@@ -27,10 +27,10 @@ function setup(override: Partial<Parameters<typeof RuleCard>[0]> = {}) {
     onRemove: vi.fn(),
     ...override,
   };
-  return { ...render(<RuleCard {...props} />), props };
+  return { ...render(<RuleRow {...props} />), props };
 }
 
-describe("RuleCard", () => {
+describe("RuleRow", () => {
   it("キーワードをかぎ括弧なしで表示する", () => {
     setup();
     expect(screen.getByText("ニュース")).toBeTruthy();

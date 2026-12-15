@@ -6,7 +6,7 @@ import type { ChannelGroup } from "../../lib/service.ts";
 import { buildUpcoming } from "../../lib/keyword-preview.ts";
 import Button from "../atoms/Button.tsx";
 import RecordingsHead from "../organisms/Recordings/Head.tsx";
-import RuleCard from "../organisms/KeywordRules/RuleCard.tsx";
+import RuleRow from "../organisms/KeywordRules/RuleRow.tsx";
 import { t } from "../../locales/i18n.ts";
 import ConfirmDialog from "../molecules/ConfirmDialog.tsx";
 import List from "../molecules/List.tsx";
@@ -147,7 +147,7 @@ export default function KeywordRules(props: Props) {
           {ready && rules.length > 0 && (
             <List>
               {rules.map((rule) => (
-                <RuleCard
+                <RuleRow
                   key={rule.id}
                   rule={rule}
                   channels={props.channels ?? NO_CHANNELS}

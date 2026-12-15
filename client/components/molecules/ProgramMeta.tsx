@@ -19,7 +19,7 @@ export default function ProgramMeta(props: Props) {
     <span className={styles.meta}>
       {props.service && (
         <span className={styles.service}>
-          <ChannelBadge service={props.service} size="xs" />
+          <ChannelBadge service={props.service} size="sm" />
           {props.service.name}
         </span>
       )}

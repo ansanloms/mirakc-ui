@@ -34,15 +34,15 @@
   object-fit: contain;
 }
 
-/* xs・md の寸法はデザインの局の印 (小・大) を 2:1 に揃えたもの。 */
-.xs {
+/* sm・lg の寸法はデザインの局の印 (小・大) を 2:1 に揃えたもの。 */
+.sm {
   width: 3.2rem;
   height: 1.6rem;
   font-size: var(--font-size-caption);
   border-radius: var(--radius-1);
 }
 
-.sm {
+.lg {
   width: 6.4rem;
   height: 3.2rem;
   font-size: var(--font-size-subheading);

@@ -98,7 +98,7 @@ function ruleCaption(rule: KeywordRule, channels: ChannelGroup[], matchCount: nu
  * キーワード自動録画ルールのカード。有効/停止トグル・条件の補足文・一致件数・
  * 編集・削除 (確認は template のダイアログ) を持つ。
  */
-export default function RuleCard(props: Props) {
+export default function RuleRow(props: Props) {
   const rule = props.rule;
 
   return (

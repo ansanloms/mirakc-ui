@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import MappingCard from "./MappingCard.tsx";
+import MappingRow from "./MappingRow.tsx";
 import List from "../../molecules/List.tsx";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
 
 const channel = sampleChannelGroups.find((c) => c.id === "27");
 
 const meta = {
-  title: "organisms/LiveComment/MappingCard",
-  component: MappingCard,
+  title: "organisms/LiveComment/MappingRow",
+  component: MappingRow,
   decorators: [
     (Story) => (
       <div style={{ padding: 24, maxWidth: 640 }}>
@@ -33,7 +33,7 @@ const meta = {
     onEdit: () => {},
     onRemove: () => {},
   },
-} satisfies Meta<typeof MappingCard>;
+} satisfies Meta<typeof MappingRow>;
 
 export default meta;
 

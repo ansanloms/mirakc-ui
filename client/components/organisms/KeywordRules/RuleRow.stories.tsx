@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import RuleCard from "./RuleCard.tsx";
+import RuleRow from "./RuleRow.tsx";
 import List from "../../molecules/List.tsx";
 import { sampleChannelGroups } from "../../../lib/fixtures.ts";
 
 const meta = {
-  title: "organisms/KeywordRules/RuleCard",
-  component: RuleCard,
+  title: "organisms/KeywordRules/RuleRow",
+  component: RuleRow,
   decorators: [
     (Story) => (
       <div style={{ padding: 24, maxWidth: 640 }}>
@@ -32,7 +32,7 @@ const meta = {
     onEdit: () => {},
     onRemove: () => {},
   },
-} satisfies Meta<typeof RuleCard>;
+} satisfies Meta<typeof RuleRow>;
 
 export default meta;
 
