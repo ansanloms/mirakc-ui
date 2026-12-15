@@ -1,7 +1,7 @@
 .error {
   margin: 0;
   font-size: var(--font-size-caption);
-  line-height: 1.6rem;
+  line-height: var(--line-height-caption);
   color: var(--color-now);
 }
 

@@ -12,6 +12,6 @@
   margin: var(--space-2) 0 0;
   padding: 0 var(--space-1);
   font-size: var(--font-size-caption);
-  line-height: 1.6rem;
+  line-height: var(--line-height-caption);
   color: var(--color-text-faint);
 }

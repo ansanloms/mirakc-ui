@@ -127,7 +127,7 @@
   left: 0;
   z-index: var(--z-index-grid-time);
   grid-column: 1;
-  padding-top: 0.4rem;
+  padding-top: var(--space-1);
   background: var(--color-surface);
   color: var(--color-text-dim);
   font-family: var(--font-family-mono);

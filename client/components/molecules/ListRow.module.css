@@ -64,7 +64,7 @@
 .caption {
   display: block;
   font-size: var(--font-size-caption);
-  line-height: 1.6rem;
+  line-height: var(--line-height-caption);
   color: var(--color-text-dim);
   word-break: keep-all;
   overflow-wrap: anywhere;

@@ -3,7 +3,7 @@
 /* 反転色。地と文字をテーマの逆にするので、ライトでもダークでも読める。 */
 .toast {
   position: fixed;
-  bottom: 2.4rem;
+  bottom: var(--space-5);
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-index-toolbar);
@@ -26,7 +26,7 @@
 
   /* 下のナビの上に出す。 */
   @media (--mobile) {
-    bottom: calc(2.4rem + var(--bottom-nav-height));
+    bottom: calc(var(--space-5) + var(--bottom-nav-height));
   }
 
   /* 操作ボタンが無いときは右も左と同じ余白。 */

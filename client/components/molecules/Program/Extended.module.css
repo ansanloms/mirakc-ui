@@ -1,6 +1,6 @@
 .list {
   display: grid;
-  gap: 0.4rem;
+  gap: var(--space-1);
 }
 
 .term {
@@ -9,6 +9,6 @@
 }
 
 .definition {
-  margin-left: 1.6rem;
+  margin-left: var(--space-4);
   font-size: var(--font-size-caption);
 }

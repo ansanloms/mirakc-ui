@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  padding: 0.4rem 0.8rem;
+  padding: var(--space-1) var(--space-2);
   border: none;
   border-radius: var(--radius-1);
   font: inherit;
@@ -37,10 +37,10 @@
 
 .body {
   position: sticky;
-  top: calc(var(--head-height, 0rem) + 0.4rem);
+  top: calc(var(--head-height, 0rem) + var(--space-1));
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-1);
 }
 
 .head {
@@ -57,7 +57,7 @@
   font-variant-numeric: tabular-nums;
   font-size: var(--font-size-caption);
   font-weight: 500;
-  line-height: 1.6rem;
+  line-height: var(--line-height-caption);
 }
 
 .badge {
