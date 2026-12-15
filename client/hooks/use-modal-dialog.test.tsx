@@ -1,13 +1,25 @@
-import { StrictMode } from "react";
+import { StrictMode, createRef } from "react";
+import type { RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { useModalDialog } from "./use-modal-dialog.ts";
 
-function Host(props: { open: boolean; onClose: () => void }) {
-  const dialog = useModalDialog({ open: props.open, onClose: props.onClose });
+function Host(props: {
+  open: boolean;
+  onClose: () => void;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+}) {
+  const dialog = useModalDialog({
+    open: props.open,
+    onClose: props.onClose,
+    initialFocusRef: props.initialFocusRef,
+  });
   return (
     <dialog ref={dialog.ref} aria-label="d" {...dialog.handlers}>
-      <button type="button">中</button>
+      <button type="button">先頭</button>
+      <button type="button" ref={props.initialFocusRef as RefObject<HTMLButtonElement | null>}>
+        中
+      </button>
     </dialog>
   );
 }
@@ -39,5 +51,19 @@ describe("useModalDialog (unmount)", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(dialog.open).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("useModalDialog (initialFocusRef)", () => {
+  it("開くと initialFocusRef の要素にフォーカスが当たる", () => {
+    const ref = createRef<HTMLElement>();
+    const { rerender } = render(<Host open={false} onClose={() => {}} initialFocusRef={ref} />);
+    rerender(<Host open onClose={() => {}} initialFocusRef={ref} />);
+    expect(document.activeElement).toBe(ref.current);
+  });
+
+  it("initialFocusRef が無くても開ける", () => {
+    render(<Host open onClose={() => {}} />);
+    expect((screen.getByRole("dialog") as HTMLDialogElement).open).toBe(true);
   });
 });

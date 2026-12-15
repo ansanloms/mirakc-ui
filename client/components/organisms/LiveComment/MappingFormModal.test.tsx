@@ -39,6 +39,11 @@ function submit(container: HTMLElement) {
 }
 
 describe("MappingFormModal", () => {
+  it("開くとチャンネル選択にフォーカスが当たる", () => {
+    setup();
+    expect(document.activeElement).toBe(screen.getByLabelText(t("liveComment.modal.channel")));
+  });
+
   it("error を渡すと alert で出し、渡さなければ出さない", () => {
     const { unmount } = setup();
     expect(screen.queryByRole("alert")).toBeNull();

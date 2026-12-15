@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import { useId } from "react";
 import IconButton from "../atoms/IconButton.tsx";
 import { useModalDialog } from "../../hooks/use-modal-dialog.ts";
@@ -29,11 +29,14 @@ type Props = {
 
   /** false の間は利用者の操作で閉じない (Esc・幕・閉じるボタン)。送信中などに使う。 */
   dismissible?: boolean;
+
+  /** 開いた直後にフォーカスを当てる要素。主操作か先頭の入力欄を渡す。無ければ先頭の操作できる要素 (閉じるボタン) に当たる。 */
+  initialFocusRef?: RefObject<HTMLElement | null>;
 };
 
 /**
  * 入力と確認のダイアログ。native `<dialog>` に頭 (題と閉じるボタン)・本体・足を載せる。
- * フォーカスの移動と復帰は `showModal()` に任せる。モバイルは画面の下に付くシートになる。
+ * 開いた直後のフォーカスは `initialFocusRef` で決め、復帰は `showModal()` に任せる。モバイルは画面の下に付くシートになる。
  */
 export default function Dialog(props: Props) {
   const titleId = useId();
@@ -42,6 +45,7 @@ export default function Dialog(props: Props) {
     open: props.open,
     onClose: props.onClose,
     dismissible,
+    initialFocusRef: props.initialFocusRef,
   });
 
   const content = (

@@ -1,4 +1,4 @@
-import type { MouseEvent, PointerEvent, SyntheticEvent } from "react";
+import type { MouseEvent, PointerEvent, RefObject, SyntheticEvent } from "react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 type Options = {
@@ -10,6 +10,9 @@ type Options = {
 
   /** false の間は利用者の操作で閉じない。 */
   dismissible?: boolean;
+
+  /** 開いた直後にフォーカスを当てる要素。無ければブラウザの既定 (先頭の操作できる要素) に任せる。 */
+  initialFocusRef?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -25,6 +28,13 @@ export function useModalDialog(options: Options) {
   openRef.current = options.open;
   const dismissibleRef = useRef(dismissible);
   dismissibleRef.current = dismissible;
+  const initialFocusRef = useRef(options.initialFocusRef);
+  initialFocusRef.current = options.initialFocusRef;
+
+  const showModal = () => {
+    dialogRef.current?.showModal();
+    initialFocusRef.current?.current?.focus();
+  };
 
   // unmount 中の印。開いたまま unmount されるときは自分で close() してフォーカスを戻す。
   // その close イベントは利用者の操作ではないので、ハンドラは何もしない。
@@ -47,7 +57,7 @@ export function useModalDialog(options: Options) {
       return;
     }
     if (options.open && !dialog.open) {
-      dialog.showModal();
+      showModal();
     } else if (!options.open && dialog.open) {
       dialog.close();
     }
@@ -72,7 +82,7 @@ export function useModalDialog(options: Options) {
     if (dismissibleRef.current) {
       options.onClose();
     } else {
-      dialogRef.current?.showModal();
+      showModal();
     }
   };
 

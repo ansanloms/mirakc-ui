@@ -20,6 +20,12 @@ describe("ConfirmDialog", () => {
     expect(screen.getByRole("button", { name: "キャンセル" })).toBeTruthy();
   });
 
+  it("開くと確定ボタンにフォーカスが当たる (danger でも)", () => {
+    const { rerender } = render(<ConfirmDialog {...base} open={false} danger />);
+    rerender(<ConfirmDialog {...base} open danger />);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "削除" }));
+  });
+
   it("説明が無ければ説明を出さない", () => {
     const { container } = render(<ConfirmDialog {...base} />);
     expect(container.querySelector("p")).toBeNull();

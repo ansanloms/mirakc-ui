@@ -37,6 +37,11 @@ function submit(container: HTMLElement) {
 }
 
 describe("RuleFormModal", () => {
+  it("開くとキーワード欄にフォーカスが当たる", () => {
+    setup();
+    expect(document.activeElement).toBe(keywordInput());
+  });
+
   it("新規: キーワードが空なら保存できずプレビューは案内文", () => {
     setup();
     expect(screen.getByText(t("keyword.modal.titleNew"))).toBeTruthy();
