@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import Icon from "./Icon.tsx";
 import type { IconName } from "./icons.ts";
-import styles from "./IconButton.module.css";
+import { iconButtonClassName } from "./iconButtonClassName.ts";
 
 type Props = Omit<ComponentProps<"button">, "children"> & {
   /** Lucide のアイコン名。 */
@@ -26,9 +26,7 @@ export default function IconButton({
   return (
     <button
       type="button"
-      className={[styles.button, styles[variant], danger ? styles.danger : "", className]
-        .filter(Boolean)
-        .join(" ")}
+      className={iconButtonClassName({ variant, danger, className })}
       data-variant={variant}
       aria-label={label}
       {...rest}
