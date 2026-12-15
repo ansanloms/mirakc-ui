@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDefaultMappings, planDefaultApply } from "./live-comment-defaults.ts";
 import { isValidChannelId } from "../../server/lib/live-comment-settings.ts";
 import type { LiveCommentMappingInput } from "./api/live-comment-settings.ts";
@@ -130,6 +130,10 @@ describe("planDefaultApply", () => {
 });
 
 describe("applyDefaultMappings", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const existing = new Set(["27", "26", "BS15_0"]);
 
   it("取り直しは 1 回で、plan の順に 1 件ずつ追加し、件数を返す", async () => {
@@ -160,24 +164,29 @@ describe("applyDefaultMappings", () => {
     expect(add.mock.calls.map(([input]) => input.channel)).toEqual(["26", "BS15_0"]);
   });
 
-  it("取り直しに失敗したら、何も追加せず failed を返す", async () => {
+  it("取り直しに失敗したら、何も追加せず failed を返し、原因を console.error に残す", async () => {
+    const error = new Error("fail");
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const add = vi.fn(async (_input: LiveCommentMappingInput) => undefined);
     const result = await applyDefaultMappings({
       defaults,
       existingChannelIds: existing,
       fetchRegistered: async () => {
-        throw new Error("fail");
+        throw error;
       },
       add,
     });
     expect(result).toEqual({ added: 0, failed: true });
     expect(add).not.toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith("failed to fetch live comment mappings:", error);
   });
 
-  it("追加が途中で失敗したら、そこで止めて追加済みの件数と failed を返す", async () => {
+  it("追加が途中で失敗したら、そこで止めて追加済みの件数と failed を返し、原因を console.error に残す", async () => {
+    const error = new Error("fail");
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const add = vi.fn(async (input: LiveCommentMappingInput) => {
       if (input.channel === "26") {
-        throw new Error("fail");
+        throw error;
       }
     });
     const result = await applyDefaultMappings({
@@ -188,6 +197,7 @@ describe("applyDefaultMappings", () => {
     });
     expect(result).toEqual({ added: 1, failed: true });
     expect(add).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenCalledWith("failed to add live comment mapping:", error);
   });
 
   it("追加するものが無ければ、add を呼ばず { added: 0, failed: false }", async () => {

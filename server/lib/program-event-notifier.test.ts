@@ -84,10 +84,14 @@ test("onScheduleCreated / onScheduleRemoved: 失敗は握ってログに出す",
   });
   await notifier.onScheduleCreated({ program: { id: 1 } });
   await notifier.onScheduleRemoved(1);
-  assert.deepStrictEqual(error.mock.calls[0].arguments[0], "[main] schedule notification failed:");
+  const heads = error.mock.calls.map((c) => c.arguments[0]);
   assert.deepStrictEqual(
-    error.mock.calls[1].arguments[0],
-    "[main] unschedule notification failed:",
+    heads.filter((h) => h === "[main] schedule notification failed:").length,
+    1,
+  );
+  assert.deepStrictEqual(
+    heads.filter((h) => h === "[main] unschedule notification failed:").length,
+    1,
   );
 });
 

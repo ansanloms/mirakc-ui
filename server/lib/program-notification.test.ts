@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { mock, test } from "node:test";
+import { MirakcHttpError } from "./mirakc.ts";
 import { notifyProgramEvent } from "./program-notification.ts";
 import { fakeFetch, fetchResolving } from "../test-helpers.ts";
 
@@ -58,7 +59,9 @@ test("notifyProgramEvent: 番組名・チャンネル名・放送時間を入れ
   );
 });
 
-test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル名抜きで通知する", async () => {
+test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル名抜きで通知する", async (t) => {
+  const errorLog = mock.method(console, "error", () => {});
+  t.after(() => errorLog.mock.restore());
   const startAt = Temporal.Instant.from("2026-01-01T18:04:00Z").epochMilliseconds;
   const fetchFn = fakeFetch((input) => {
     const url = String(input);
@@ -95,6 +98,13 @@ test("notifyProgramEvent: サービス一覧が取れなくてもチャンネル
     notifications[0].message,
     "録画を開始しました。\n2026/01/02 03:04 〜 03:34",
   );
+  const logged = errorLog.mock.calls.filter(
+    (c) =>
+      c.arguments[0] === "[mirakc-events] failed to fetch services:" &&
+      c.arguments[1] instanceof MirakcHttpError &&
+      c.arguments[1].status === 500,
+  );
+  assert.deepStrictEqual(logged.length, 1);
 });
 
 test("notifyProgramEvent: program 直渡しなら /programs を引かない", async () => {
@@ -169,7 +179,9 @@ test("notifyProgramEvent: failed / unscheduled の文言を出し分ける", asy
   assert.deepStrictEqual(notifications[1].message, "録画予約を削除しました。");
 });
 
-test("notifyProgramEvent: 番組情報が取れなくても通知は出す", async () => {
+test("notifyProgramEvent: 番組情報が取れなくても通知は出す", async (t) => {
+  const errorLog = mock.method(console, "error", () => {});
+  t.after(() => errorLog.mock.restore());
   const fetchFn = fetchResolving("ng", 404);
 
   const notifications: { title: string }[] = [];
@@ -188,4 +200,11 @@ test("notifyProgramEvent: 番組情報が取れなくても通知は出す", asy
 
   assert.deepStrictEqual(notifications.length, 1);
   assert.deepStrictEqual(notifications[0].title.includes("456"), true);
+  const logged = errorLog.mock.calls.filter(
+    (c) =>
+      c.arguments[0] === "[mirakc-events] failed to fetch program:" &&
+      c.arguments[1] instanceof MirakcHttpError &&
+      c.arguments[1].status === 404,
+  );
+  assert.deepStrictEqual(logged.length, 1);
 });

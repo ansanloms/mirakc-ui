@@ -24,6 +24,9 @@ updates:
       # TypeScript 7 は openapi-typescript が対応するまで上げない (.claude/rules/project.md)。
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # hono 5 は hono-openapi が対応するまで上げない。1.6.0 は hono 5 で export が消えた checkOptionalParameter を import する。
+      - dependency-name: "hono"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

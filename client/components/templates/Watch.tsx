@@ -97,9 +97,11 @@ export default function Watch(props: Props) {
     return (
       <div className={styles.grid} aria-busy="true">
         <main className={styles.main}>
-          <div className={styles.loadingPlayer} role="status">
-            <span aria-hidden="true" className={styles.spinner} />
-            <span>{t("watch.buffering.label")}</span>
+          <div className={styles.playerSlot}>
+            <div className={styles.loadingPlayer} role="status">
+              <span aria-hidden="true" className={styles.spinner} />
+              <span>{t("watch.buffering.label")}</span>
+            </div>
           </div>
           <div className={styles.loadingInfo}>
             <Skeleton width="40%" height="1.6rem" />
@@ -108,19 +110,21 @@ export default function Watch(props: Props) {
           </div>
         </main>
 
-        <TabPanel tab={props.tab} onChangeTab={props.onChangeTab}>
-          <div className={styles.loadingList}>
-            {Array.from({ length: LOADING_ROWS }, (_, index) => (
-              <div key={index} className={styles.loadingRow}>
-                <Skeleton width="4rem" height="2.4rem" />
-                <div className={styles.loadingRowText}>
-                  <Skeleton width="35%" height="1.2rem" />
-                  <Skeleton width="80%" height="1.6rem" />
+        <div className={styles.side}>
+          <TabPanel tab={props.tab} onChangeTab={props.onChangeTab}>
+            <div className={styles.loadingList}>
+              {Array.from({ length: LOADING_ROWS }, (_, index) => (
+                <div key={index} className={styles.loadingRow}>
+                  <Skeleton width="4rem" height="2.4rem" />
+                  <div className={styles.loadingRowText}>
+                    <Skeleton width="35%" height="1.2rem" />
+                    <Skeleton width="80%" height="1.6rem" />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </TabPanel>
+              ))}
+            </div>
+          </TabPanel>
+        </div>
       </div>
     );
   }
@@ -128,51 +132,55 @@ export default function Watch(props: Props) {
   return (
     <div className={styles.grid}>
       <main className={styles.main}>
-        <WatchPlayer
-          streamUrl={props.streamUrl}
-          audioTrackIndex={props.audioTrackIndex}
-          onAudioTrackChange={props.onAudioTrackChange}
-          audios={props.audios}
-          quality={props.quality}
-          onQualityChange={props.onQualityChange}
-          captionVisible={props.captionVisible}
-          onCaptionToggle={props.onCaptionToggle}
-          serviceSelectedAt={props.serviceSelectedAt}
-          service={service}
-          comments={props.comments}
-        />
+        <div className={styles.playerSlot}>
+          <WatchPlayer
+            streamUrl={props.streamUrl}
+            audioTrackIndex={props.audioTrackIndex}
+            onAudioTrackChange={props.onAudioTrackChange}
+            audios={props.audios}
+            quality={props.quality}
+            onQualityChange={props.onQualityChange}
+            captionVisible={props.captionVisible}
+            onCaptionToggle={props.onCaptionToggle}
+            serviceSelectedAt={props.serviceSelectedAt}
+            service={service}
+            comments={props.comments}
+          />
+        </div>
         {service && <NowPlaying service={service} program={program} now={props.now} />}
       </main>
 
-      <TabPanel
-        tab={props.tab}
-        onChangeTab={props.onChangeTab}
-        liveCount={
-          props.liveStatus === "unconfigured" || props.liveStatus === "idle"
-            ? undefined
-            : props.comments.length
-        }
-      >
-        {props.tab === "select" && (
-          <SelectTab
-            channelType={props.channelType}
-            onChangeChannelType={props.onChangeChannelType}
-            channels={props.channels}
-            activeServiceId={props.activeServiceId}
-            onSelect={props.onSelectService}
-          />
-        )}
-        {props.tab === "live" && (
-          <LiveCommentTab
-            status={props.liveStatus}
-            sources={sortCommentSources(props.liveSources).map(commentSourceLabel)}
-            comments={props.comments}
-            onReconnect={props.onReconnectLive}
-            settingsLinkProps={props.settingsLinkProps}
-          />
-        )}
-        {props.tab === "info" && <InfoTab program={program} service={service} now={props.now} />}
-      </TabPanel>
+      <div className={styles.side}>
+        <TabPanel
+          tab={props.tab}
+          onChangeTab={props.onChangeTab}
+          liveCount={
+            props.liveStatus === "unconfigured" || props.liveStatus === "idle"
+              ? undefined
+              : props.comments.length
+          }
+        >
+          {props.tab === "select" && (
+            <SelectTab
+              channelType={props.channelType}
+              onChangeChannelType={props.onChangeChannelType}
+              channels={props.channels}
+              activeServiceId={props.activeServiceId}
+              onSelect={props.onSelectService}
+            />
+          )}
+          {props.tab === "live" && (
+            <LiveCommentTab
+              status={props.liveStatus}
+              sources={sortCommentSources(props.liveSources).map(commentSourceLabel)}
+              comments={props.comments}
+              onReconnect={props.onReconnectLive}
+              settingsLinkProps={props.settingsLinkProps}
+            />
+          )}
+          {props.tab === "info" && <InfoTab program={program} service={service} now={props.now} />}
+        </TabPanel>
+      </div>
     </div>
   );
 }

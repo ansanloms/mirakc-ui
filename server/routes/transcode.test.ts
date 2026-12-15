@@ -78,7 +78,14 @@ test("MIRAKC_URL 未設定なら 503 を text/plain で返す", async () => {
   assert.deepEqual(fetchCalls, []);
 });
 
-for (const id of ["abc", "..%2Fchannels%2FGR%2F27", "1.5", "Infinity", "9007199254740993"]) {
+for (const id of [
+  "abc",
+  "..%2Fchannels%2FGR%2F27",
+  "1.5",
+  "Infinity",
+  "9007199254740993",
+  "0x1f",
+]) {
   test(`不正な id (${id}) は 400 を text/plain で返し、上流へ fetch しない`, async () => {
     const { deps, fetchCalls } = depsOf();
     const res = await createTranscodeRoutes(deps).request(`/services/${id}`);
