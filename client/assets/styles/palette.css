@@ -93,6 +93,7 @@
   --color-on-video: #fff;
   --color-on-video-dim: rgb(255 255 255 / 80%);
   --color-video-scrim: rgb(0 0 0 / 60%);
+  --color-video-glass: rgb(16 20 28 / 56%);
   --color-video-scrim-strong: rgb(0 0 0 / 72%);
   --color-video-scrim-solid: rgb(0 0 0 / 92%);
   --color-video-line: rgb(255 255 255 / 20%);
@@ -316,6 +317,7 @@
   --z-index-player-error: 5; /* 再生エラーオーバーレイ */
   --z-index-player-controls: 6; /* コントロール (受信中 / エラーより前面) */
   --z-index-player-comments-toggle: 6; /* コメント開閉タブ (右端) */
+  --z-index-behind: -1; /* 親の中の背面 (まとまりのすりガラス) */
 }
 
 @media (--mobile) {

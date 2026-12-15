@@ -305,7 +305,7 @@ export default function WatchPlayer(props: Props) {
           onPointerLeave={handleControlsPointerLeave}
         >
           <div className={styles.ctrlRow}>
-            <div className={styles.volumeGroup}>
+            <div className={`${styles.group} ${styles.volumeGroup}`}>
               <button
                 type="button"
                 className={styles.cbtn}
@@ -328,65 +328,72 @@ export default function WatchPlayer(props: Props) {
 
             <span className={styles.spacer} />
 
-            <button
-              type="button"
-              className={`${styles.cbtn} ${styles.cc} ${props.captionVisible ? styles.ccOn : ""}`}
-              onClick={props.onCaptionToggle}
-              aria-label={props.captionVisible ? t("watch.caption.hide") : t("watch.caption.show")}
-              aria-pressed={props.captionVisible}
-            >
-              <Icon name="captions" size={24} />
-            </button>
-
-            <div className={styles.menuWrap}>
+            <div className={styles.group}>
               <button
-                ref={menuAnchorRef}
                 type="button"
-                className={`${styles.cbtn} ${styles.txt}`}
-                onClick={() => setMenuOpen((v) => !v)}
-                aria-label={t("watch.settings.label")}
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
+                className={`${styles.cbtn} ${styles.cc} ${props.captionVisible ? styles.ccOn : ""}`}
+                onClick={props.onCaptionToggle}
+                aria-label={
+                  props.captionVisible ? t("watch.caption.hide") : t("watch.caption.show")
+                }
+                aria-pressed={props.captionVisible}
               >
-                <Icon name="sliders-horizontal" size={22} />
-                {props.quality}
+                <Icon name="captions" size={24} />
               </button>
-              <Menu
-                open={menuOpen}
-                onClose={() => setMenuOpen(false)}
-                label={t("watch.settings.label")}
-                placement="top"
-                align="end"
-                tone="video"
-                anchorRef={menuAnchorRef}
-                groups={[
-                  {
-                    label: t("watch.quality.label"),
-                    // qualities は低い順。メニューは高い順 (canvas と同じ) に並べる。
-                    options: [...qualities].reverse().map((q) => ({ value: q, label: q })),
-                    value: props.quality,
-                    onSelect: (value) => props.onQualityChange(value as Quality),
-                  },
-                  {
-                    label: t("watch.audio.label"),
-                    options: audioOptions.map((i) => ({ value: String(i), label: audioLabel(i) })),
-                    value: String(props.audioTrackIndex),
-                    onSelect: (value) => props.onAudioTrackChange(Number(value)),
-                  },
-                ]}
-              />
-            </div>
 
-            <button
-              type="button"
-              className={styles.cbtn}
-              onClick={handleToggleFullscreen}
-              aria-label={
-                isFullscreen ? t("watch.player.exitFullscreen") : t("watch.player.fullscreen")
-              }
-            >
-              <Icon name={isFullscreen ? "minimize" : "maximize"} size={22} />
-            </button>
+              <div className={styles.menuWrap}>
+                <button
+                  ref={menuAnchorRef}
+                  type="button"
+                  className={`${styles.cbtn} ${styles.txt}`}
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-label={t("watch.settings.label")}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                >
+                  <Icon name="sliders-horizontal" size={22} />
+                  {props.quality}
+                </button>
+                <Menu
+                  open={menuOpen}
+                  onClose={() => setMenuOpen(false)}
+                  label={t("watch.settings.label")}
+                  placement="top"
+                  align="end"
+                  tone="video"
+                  anchorRef={menuAnchorRef}
+                  groups={[
+                    {
+                      label: t("watch.quality.label"),
+                      // qualities は低い順。メニューは高い順 (canvas と同じ) に並べる。
+                      options: [...qualities].reverse().map((q) => ({ value: q, label: q })),
+                      value: props.quality,
+                      onSelect: (value) => props.onQualityChange(value as Quality),
+                    },
+                    {
+                      label: t("watch.audio.label"),
+                      options: audioOptions.map((i) => ({
+                        value: String(i),
+                        label: audioLabel(i),
+                      })),
+                      value: String(props.audioTrackIndex),
+                      onSelect: (value) => props.onAudioTrackChange(Number(value)),
+                    },
+                  ]}
+                />
+              </div>
+
+              <button
+                type="button"
+                className={styles.cbtn}
+                onClick={handleToggleFullscreen}
+                aria-label={
+                  isFullscreen ? t("watch.player.exitFullscreen") : t("watch.player.fullscreen")
+                }
+              >
+                <Icon name={isFullscreen ? "minimize" : "maximize"} size={22} />
+              </button>
+            </div>
           </div>
         </div>
       </div>

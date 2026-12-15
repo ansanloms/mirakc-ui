@@ -66,7 +66,6 @@
   bottom: 0;
   z-index: var(--z-index-player-controls);
   padding: var(--space-2);
-  background: var(--color-video-scrim);
   opacity: 0;
 
   /* 隠れている間は見えないボタンがクリックを拾わないようにする。 */
@@ -130,10 +129,11 @@
   z-index: var(--z-index-player-comments-toggle);
   width: 3.2rem;
   height: 7.6rem;
-  border: none;
+  border: 1px solid var(--color-video-line);
+  border-right: 0;
   border-radius: var(--radius-3) 0 0 var(--radius-3);
-  background: var(--color-video-scrim);
-  backdrop-filter: blur(6px);
+  background: var(--color-video-glass);
+  backdrop-filter: var(--glass-blur);
   color: var(--color-on-video);
   cursor: pointer;
   display: grid;
@@ -145,13 +145,18 @@
     background var(--duration-fast);
 
   &:hover {
-    background: color-mix(in srgb, var(--color-video-bg) 85%, transparent);
+    background: color-mix(in srgb, var(--color-video-glass), var(--color-on-video) 16%);
   }
 
   &:focus-visible,
   .controlsVisible & {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-video-scrim-solid);
+    backdrop-filter: none;
   }
 }
 
@@ -169,7 +174,36 @@
 .ctrlRow {
   display: flex;
   align-items: center;
+  gap: var(--space-2);
+}
+
+/* 操作のまとまり。帯ではなく、まとまりごとに映像を透かす。 */
+.group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-3);
+
+  /* すりガラスは疑似要素に置く。本体に backdrop-filter を付けると、配下の
+     position: fixed (Menu のシートと幕) の基準と backdrop root になる。 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-behind);
+    border: 1px solid var(--color-video-line);
+    border-radius: inherit;
+    background: var(--color-video-glass);
+    backdrop-filter: var(--glass-blur);
+    pointer-events: none;
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--color-video-scrim-solid);
+      backdrop-filter: none;
+    }
+  }
 }
 
 .cbtn {
@@ -212,13 +246,13 @@
 }
 
 .volumeGroup {
-  display: inline-flex;
-  align-items: center;
   min-width: 0;
 }
 
-/* 帯が狭いときは空き (.spacer) が先に尽き、そのあとスライダが 4rem まで縮む。 */
+/* 幅が狭いときは空き (.spacer) が先に尽き、そのあとスライダが 4rem まで縮む。
+   右の余白は、スライダがまとまりの右端に詰まらないようにする。 */
 .volumeSlider {
+  margin-right: var(--space-3);
   flex: 0 1 8rem;
   min-width: 4rem;
   height: 0.4rem;
