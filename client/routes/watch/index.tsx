@@ -1,6 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { defaultQuality } from "../../../server/lib/quality.ts";
+import { useSelectWatchService } from "../../hooks/use-select-watch-service.ts";
 import { defaultWatchSearch } from "../../lib/watch-search.ts";
 import { t } from "../../locales/i18n.ts";
 import Watch from "../../islands/Watch.tsx";
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/watch/")({
 });
 
 function WatchIndexPage() {
-  const navigate = useNavigate();
+  const onSelectService = useSelectWatchService();
 
   useEffect(() => {
     document.title = t("watch.title");
@@ -19,18 +19,11 @@ function WatchIndexPage() {
   // サービス未選択の状態。サービスリストから選ぶと /watch/$serviceId へ遷移する。
   return (
     <Watch
-      audioTrackIndex={0}
-      quality={defaultQuality}
-      captionVisible
+      audioTrackIndex={defaultWatchSearch.audioTrack}
+      quality={defaultWatchSearch.quality}
+      captionVisible={defaultWatchSearch.caption}
       serviceSelectedAt={0}
-      onSelectService={(service) =>
-        navigate({
-          to: "/watch/$serviceId",
-          params: { serviceId: String(service.id) },
-          search: defaultWatchSearch,
-          state: { selected: true },
-        })
-      }
+      onSelectService={onSelectService}
       onAudioTrackChange={() => {}}
       onQualityChange={() => {}}
       onCaptionToggle={() => {}}
