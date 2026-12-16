@@ -72,6 +72,7 @@ export default {
     exitFullscreen: "フルスクリーン解除",
     pip: "ピクチャーインピクチャー",
     exitPip: "タブに戻す",
+    screenshot: "スクリーンショット",
     pipActive: "ピクチャーインピクチャーで再生中",
   },
   error: {
