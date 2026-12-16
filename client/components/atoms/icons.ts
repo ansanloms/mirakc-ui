@@ -1,5 +1,6 @@
 import {
   ArrowDown,
+  Camera,
   Captions,
   Check,
   ChevronDown,
@@ -32,6 +33,7 @@ import {
 
 export const icons = {
   "arrow-down": ArrowDown,
+  camera: Camera,
   captions: Captions,
   check: Check,
   "chevron-down": ChevronDown,

@@ -59,6 +59,8 @@ function setup() {
   }
   class CanvasMainThreadRenderer {
     destroy = vi.fn();
+    canvas = document.createElement("canvas");
+    getPresentationCanvas = vi.fn(() => this.canvas);
     constructor() {
       renderers.push(this);
     }
@@ -124,6 +126,16 @@ describe("useStreamPlayer", () => {
     expect(s.controllers[0].detachFeeder).toHaveBeenCalled();
     expect(s.controllers[0].detachRenderer).toHaveBeenCalledWith(s.renderers[0]);
     expect(s.renderers[0].destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it("getCaptionCanvas は初期化後に renderer の canvas を返し、初期化前と unmount 後は null", async () => {
+    const s = setup();
+    const { result, unmount } = renderHook(() => useStreamPlayer(s.options()));
+    expect(result.current.getCaptionCanvas()).toBeNull();
+    await waitFor(() => expect(s.player.play).toHaveBeenCalledTimes(1));
+    expect(result.current.getCaptionCanvas()).toBe(s.renderers[0].canvas);
+    unmount();
+    expect(result.current.getCaptionCanvas()).toBeNull();
   });
 
   it("初期化の途中で unmount したら、プレイヤーを作らない", async () => {

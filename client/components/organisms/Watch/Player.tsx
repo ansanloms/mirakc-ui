@@ -15,6 +15,8 @@ import {
   type DocumentPictureInPictureLike,
 } from "./usePictureInPicture.ts";
 import { ignoreRejection, useStreamPlayer } from "./useStreamPlayer.ts";
+import { captureFrame, saveBlob } from "./screenshot.ts";
+import { formatYmdHms, nowEpochMs } from "../../../lib/datetime.ts";
 import { qualities, type Quality } from "../../../../server/lib/quality.ts";
 
 /**
@@ -90,6 +92,14 @@ type Props = {
    * null (未対応) なら PiP ボタンを出さない。テスト時は差し替える。
    */
   documentPictureInPicture?: DocumentPictureInPictureLike | null;
+
+  /**
+   * スクリーンショットの保存。既定はブラウザのダウンロード。テスト時は差し替える。
+   */
+  saveScreenshot?: (blob: Blob, filename: string) => void;
+
+  /** 現在時刻 (epoch ms)。スクリーンショットのファイル名に使う。テスト時は差し替える。 */
+  now?: () => number;
 };
 
 const defaultLockOrientation = async (): Promise<void> => {
@@ -227,6 +237,7 @@ export default function WatchPlayer(props: Props) {
     error,
     buffering,
     retry: handleRetry,
+    getCaptionCanvas,
   } = useStreamPlayer({
     streamUrl: props.streamUrl,
     captionVisible: props.captionVisible,
@@ -269,6 +280,24 @@ export default function WatchPlayer(props: Props) {
       if (entering && typeof entering.then === "function") {
         ignoreRejection(entering.then(() => lockOrientation()));
       }
+    }
+  };
+
+  const handleScreenshot = async () => {
+    try {
+      const blob = await captureFrame({
+        video: videoRef.current,
+        captionCanvas: props.captionVisible ? getCaptionCanvas() : null,
+      });
+      if (!blob) {
+        console.error("[WatchPlayer] screenshot failed: no frame");
+        return;
+      }
+      const save = props.saveScreenshot ?? saveBlob;
+      const now = props.now ?? nowEpochMs;
+      save(blob, `mirakc-ui-${formatYmdHms(now())}.png`);
+    } catch (e) {
+      console.error("[WatchPlayer] screenshot failed", e);
     }
   };
 
@@ -451,6 +480,15 @@ export default function WatchPlayer(props: Props) {
                 ]}
               />
             </div>
+
+            <button
+              type="button"
+              className={styles.cbtn}
+              onClick={handleScreenshot}
+              aria-label={t("watch.player.screenshot")}
+            >
+              <Icon name="camera" size={22} />
+            </button>
 
             {pip.supported && (
               <button

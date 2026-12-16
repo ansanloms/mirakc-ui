@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { t } from "../../../locales/i18n.ts";
 
@@ -26,6 +26,7 @@ type Aribb24Controller = {
 
 type Aribb24Renderer = {
   destroy: () => void;
+  getPresentationCanvas: () => HTMLCanvasElement;
 };
 
 /** プレイヤーのエラー表示情報。 */
@@ -310,5 +311,11 @@ export function useStreamPlayer(options: Options) {
     setRetryNonce((n) => n + 1);
   };
 
-  return { error, buffering, retry };
+  // 字幕レンダラが描いている canvas。初期化前と破棄後は null。
+  const getCaptionCanvas = useCallback(
+    () => aribb24Ref.current?.renderer.getPresentationCanvas() ?? null,
+    [],
+  );
+
+  return { error, buffering, retry, getCaptionCanvas };
 }

@@ -5,6 +5,14 @@ import styles from "./Player.module.css";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
 import { commentSourceTag } from "../../../lib/comment-source.ts";
+import { formatYmdHms } from "../../../lib/datetime.ts";
+import { captureFrame } from "./screenshot.ts";
+
+// jsdom は canvas を描けないので、フレームの合成は差し替える。
+vi.mock("./screenshot.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./screenshot.ts")>()),
+  captureFrame: vi.fn(),
+}));
 
 // Player.tsx は `import("mpegts.js")` (esm.sh URL) / `import("aribb24.js")` (npm)
 // を動的 import する。mpegts.js は vitest.config.ts の test.alias でローカル
@@ -452,6 +460,44 @@ describe("WatchPlayer", () => {
       fireEvent.pointerLeave(player, { pointerType: "mouse", buttons: 1 });
       expect(visible()).toBe(false);
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+  });
+
+  describe("スクリーンショット", () => {
+    it("ボタンで撮影し、注入した時刻のファイル名で保存する", async () => {
+      const blob = new Blob(["png"]);
+      vi.mocked(captureFrame).mockResolvedValueOnce(blob);
+      const saveScreenshot = vi.fn();
+      const now = () => Temporal.Instant.from("2026-12-16T03:04:05Z").epochMilliseconds;
+      render(<WatchPlayer {...baseProps({ saveScreenshot, now })} />);
+
+      fireEvent.click(screen.getByRole("button", { name: t("watch.player.screenshot") }));
+      await waitFor(() => expect(saveScreenshot).toHaveBeenCalledTimes(1));
+      expect(saveScreenshot).toHaveBeenCalledWith(blob, `mirakc-ui-${formatYmdHms(now())}.png`);
+    });
+
+    it("フレームが取れなければ保存しない", async () => {
+      vi.mocked(captureFrame).mockResolvedValueOnce(null);
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const saveScreenshot = vi.fn();
+      render(<WatchPlayer {...baseProps({ saveScreenshot })} />);
+
+      fireEvent.click(screen.getByRole("button", { name: t("watch.player.screenshot") }));
+      await waitFor(() => expect(error).toHaveBeenCalled());
+      expect(saveScreenshot).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it("字幕 OFF なら字幕 canvas を渡さない", async () => {
+      vi.mocked(captureFrame).mockResolvedValueOnce(null);
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      render(<WatchPlayer {...baseProps({ captionVisible: false })} />);
+
+      fireEvent.click(screen.getByRole("button", { name: t("watch.player.screenshot") }));
+      await waitFor(() => expect(captureFrame).toHaveBeenCalled());
+      expect(vi.mocked(captureFrame).mock.lastCall?.[0].captionCanvas).toBeNull();
+      await waitFor(() => expect(error).toHaveBeenCalled());
+      error.mockRestore();
     });
   });
 
