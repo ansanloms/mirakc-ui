@@ -25,6 +25,7 @@
 - 表示文言: `client/locales/` と `server/locales/` で管理する。ログと API のエラーメッセージは表示文言ではないので対象外。
 - トランスコード: ライブ視聴のトランスコードは ffmpeg・tsreadex を mirakc-ui 内部で実行する方式で確定している（[#11](https://github.com/ansanloms/mirakc-ui/issues/11)・[#16](https://github.com/ansanloms/mirakc-ui/issues/16)）。
 - 日時: server の整形と現在時刻は `server/lib/datetime.ts` に集め、タイムゾーンは引数で受け取る。client 側の規約は `components.md` の「日時」にある。
+- PWA: manifest とアイコンだけを持ち、service worker は入れない。理由: 画面はすべて `/api` に依存し、オフラインで動く機能が無い。`client/public/` の PNG は `icon.svg`・`icon-maskable.svg` から手で書き出したもので、SVG を変えたら書き出し直す。
 
 ## Node / npm 構成の注意点
 

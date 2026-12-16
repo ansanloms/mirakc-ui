@@ -78,6 +78,10 @@ the settings survive container recreation.
 
 After launching, open <http://localhost:8888/>.
 
+mirakc-ui can be installed as an app (PWA) from the browser. Browsers only
+offer installation over HTTPS or on `localhost`, so it is not available when you
+open mirakc-ui over plain HTTP on a LAN address.
+
 ## Hardware encoding (VAAPI)
 
 Live viewing transcodes to H.264 with ffmpeg. By default the encoder is
