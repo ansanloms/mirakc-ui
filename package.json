@@ -31,7 +31,7 @@
   "dependencies": {
     "@hono/node-server": "2.1.11",
     "@valibot/to-json-schema": "1.8.1",
-    "hono": "4.13.24",
+    "hono": "4.13.28",
     "hono-openapi": "1.6.0",
     "valibot": "1.6.0"
   },
