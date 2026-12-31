@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LiveComment } from "../../../lib/live-comment.ts";
 import { t } from "../../../locales/i18n.ts";
 import Button from "../../atoms/Button.tsx";
@@ -40,29 +40,59 @@ export default function CommentFeed({
   const lastTop = useRef(0);
   const [away, setAway] = useState(false);
 
+  // 最後に見た feed の寸法。領域の拡大でブラウザが scrollTop を切り詰めた scroll を、
+  // 手動の上スクロールと取り違えないために使う。
+  const size = useRef({ width: -1, height: -1 });
+
+  const scrollToEnd = useCallback((el: HTMLElement) => {
+    el.scrollTop = el.scrollHeight;
+    lastTop.current = el.scrollTop;
+    size.current = { width: el.clientWidth, height: el.clientHeight };
+    setAway(false);
+  }, []);
+
   // DOM が伸びたのと同じ処理の中で末尾へ送る。useEffect だと、伸びた後・送る前に
   // scroll イベントが処理され、末尾から離れたと誤判定する。
   useLayoutEffect(() => {
     const el = feedRef.current;
     if (el && (onVideo || stick.current)) {
-      el.scrollTop = el.scrollHeight;
-      lastTop.current = el.scrollTop;
-      setAway(false);
+      scrollToEnd(el);
     }
-  }, [comments, onVideo]);
+  }, [comments, onVideo, scrollToEnd]);
+
+  // 表示領域の寸法が変わると scrollTop は据え置きのまま末尾から外れるので、追従中は送り直す。
+  useEffect(() => {
+    const el = feedRef.current;
+    if (!el || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (onVideo || stick.current) {
+        scrollToEnd(el);
+      } else {
+        size.current = { width: el.clientWidth, height: el.clientHeight };
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onVideo, scrollToEnd]);
 
   const onScroll = () => {
     const el = feedRef.current;
     if (el) {
+      const resized =
+        el.clientWidth !== size.current.width || el.clientHeight !== size.current.height;
       if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) {
         stick.current = true;
         setAway(false);
-      } else if (el.scrollTop < lastTop.current) {
+      } else if (!resized && el.scrollTop < lastTop.current) {
         // 追加や自動スクロールでは scrollTop は小さくならない。上へ動いたときだけ離脱。
+        // 寸法が変わった scroll は、ブラウザの切り詰めの可能性があるので除く。
         stick.current = false;
         setAway(true);
       }
       lastTop.current = el.scrollTop;
+      size.current = { width: el.clientWidth, height: el.clientHeight };
     }
   };
 

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, type Mock, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import CommentFeed from "./CommentFeed.tsx";
 import { sampleLiveComments } from "../../../lib/fixtures.ts";
 import { t } from "../../../locales/i18n.ts";
@@ -14,8 +14,11 @@ function feedOf(): HTMLElement {
 /** スクロール位置を擬似的に再現する (happy-dom は layout を持たないため)。 */
 function defineScroll(
   el: HTMLElement,
-  metrics: { scrollHeight: number; clientHeight: number; scrollTop: number },
+  metrics: { scrollHeight: number; clientHeight: number; scrollTop: number; clientWidth?: number },
 ) {
+  if (metrics.clientWidth !== undefined) {
+    Object.defineProperty(el, "clientWidth", { value: metrics.clientWidth, configurable: true });
+  }
   Object.defineProperty(el, "scrollHeight", {
     value: metrics.scrollHeight,
     configurable: true,
@@ -144,6 +147,96 @@ describe("CommentFeed", () => {
       grow(feed, 1200);
       rerender(<CommentFeed comments={more(1)} />);
       expect(feed.scrollTop).toBe(1200);
+    });
+  });
+
+  describe("リサイズ", () => {
+    const jump = () => screen.queryByRole("button", { name: t("watch.live.jumpToLatest") });
+    const observers: { callback: () => void; observe: Mock; disconnect: Mock }[] = [];
+
+    function stubResizeObserver() {
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          observe = vi.fn();
+          disconnect = vi.fn();
+          constructor(callback: () => void) {
+            observers.push({ callback, observe: this.observe, disconnect: this.disconnect });
+          }
+        },
+      );
+    }
+
+    const fire = () => act(() => observers[observers.length - 1].callback());
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      observers.length = 0;
+    });
+
+    it("追従中に寸法が変わると末尾へ送る", () => {
+      stubResizeObserver();
+      render(<CommentFeed comments={comments} />);
+      const feed = feedOf();
+      expect(observers[0].observe).toHaveBeenCalledWith(feed);
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 700 });
+      fireEvent.scroll(feed);
+
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 200, scrollTop: 700 });
+      fire();
+      expect(feed.scrollTop).toBe(1000);
+    });
+
+    it("寸法が変わった直後の scrollTop が減った scroll では離れない", () => {
+      stubResizeObserver();
+      render(<CommentFeed comments={comments} />);
+      const feed = feedOf();
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 700 });
+      fireEvent.scroll(feed);
+
+      // 領域が広がり、ブラウザが scrollTop を切り詰めた scroll
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 500, scrollTop: 400 });
+      fireEvent.scroll(feed);
+      expect(jump()).toBeNull();
+    });
+
+    it("上へ動かして離れた後のリサイズでは scrollTop を変えない", () => {
+      stubResizeObserver();
+      render(<CommentFeed comments={comments} />);
+      const feed = feedOf();
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 700 });
+      fireEvent.scroll(feed);
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 300, scrollTop: 300 });
+      fireEvent.scroll(feed);
+      expect(jump()).toBeTruthy();
+
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 200, scrollTop: 300 });
+      fire();
+      expect(feed.scrollTop).toBe(300);
+      expect(jump()).toBeTruthy();
+    });
+
+    it("onVideo でもリサイズで末尾へ送る", () => {
+      stubResizeObserver();
+      render(<CommentFeed comments={comments} onVideo />);
+      const feed = feedOf();
+      defineScroll(feed, { scrollHeight: 1000, clientHeight: 200, scrollTop: 100 });
+      fire();
+      expect(feed.scrollTop).toBe(1000);
+    });
+
+    it("unmount で disconnect する", () => {
+      stubResizeObserver();
+      const { unmount } = render(<CommentFeed comments={comments} />);
+      const { disconnect } = observers[0];
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    });
+
+    it("ResizeObserver が無い環境でも描画できる", () => {
+      vi.stubGlobal("ResizeObserver", undefined);
+      render(<CommentFeed comments={comments} />);
+      expect(screen.getByText(comments[0].text)).toBeTruthy();
     });
   });
 
